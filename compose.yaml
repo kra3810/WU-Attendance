@@ -1,0 +1,11 @@
+services:
+  attendance:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_PATH: /data/attendance.sqlite
+    volumes:
+      - attendance-data:/data
+volumes:
+  attendance-data:

@@ -1,0 +1,10 @@
+data/
+.serena/
+.git/
+node_modules/
+tests/
+*.sqlite
+*.sqlite-*
+.env
+.env.*
+!.env.example

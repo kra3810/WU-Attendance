@@ -1,0 +1,12 @@
+data/
+*.sqlite
+*.sqlite-*
+node_modules/
+.serena/
+.DS_Store
+.env
+.env.local
+.env.*.local
+.env.*
+!.env.example
+supabase/functions/.env
