@@ -385,6 +385,9 @@
       .wu-table-wrap.has-responsive-records:not(.wu-score-wrap) {
         max-height: none !important;
       }
+      .wu-table-wrap.admin-directory-wrap.has-responsive-records {
+        max-height: min(68vh, 760px) !important;
+      }
     }
     button, input, select, textarea { font: inherit; }
     button, [role="button"], select { -webkit-tap-highlight-color: transparent; }
@@ -3586,7 +3589,6 @@
       if (subtitle) subtitle.textContent = `${currentUser.code} • ${unit?.name || currentUser.name}`;
       const searchEl = document.getElementById('unitAllStudentsSearch');
       if (searchEl) searchEl.value = '';
-      unitAllStudentsPage = 1;
       renderUnitAllStudents();
       const m = document.getElementById('unitStudentsModal');
       if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
@@ -4202,8 +4204,10 @@
         return;
       }
       const units = new Map(getAllUnits().map(unit => [unit.code, unit.name]));
+      const assignmentIndex = buildStudentUnitCodesIndex();
       const matches = (state.students || []).map(student => {
-        const codes = getStudentAssignedUnitCodes(student);
+        const assigned = assignmentIndex.get(student.id);
+        const codes = assigned?.hasRows ? [...assigned.codes] : (student.unitCode ? [student.unitCode] : []);
         const text = [student.id, student.name, student.firstName, student.lastName, student.faculty,
           student.phone, student.enrolledSport, ...codes, ...codes.map(code => units.get(code) || '')]
           .filter(Boolean).join(' ').toLocaleLowerCase('th-TH');
