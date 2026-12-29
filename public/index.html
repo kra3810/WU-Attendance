@@ -1690,7 +1690,8 @@
       min-width: 0;
     }
     #loginView > div {
-      width: min(100%, 32rem);
+      width: 100%;
+      max-width: 32rem;
       min-width: 0;
     }
     #appShell > header { width: 100%; max-width: 100%; }
@@ -1698,7 +1699,7 @@
     #appShell > header > nav,
     #mainNavTabs {
       width: 100%;
-      max-width: min(100%, 90rem);
+      max-width: 90rem;
       min-width: 0;
     }
     #appShell > header > .mx-auto { align-items: center; }
@@ -1726,7 +1727,7 @@
     }
     #appShell > main {
       width: 100%;
-      max-width: min(100%, 90rem);
+      max-width: 90rem;
       padding-left: var(--wu-page-gutter);
       padding-right: var(--wu-page-gutter);
     }
@@ -1798,18 +1799,27 @@
     #appShell textarea { resize: vertical; }
     #appShell input[type="file"] { width: 100%; }
     #appShell .modal-card {
-      width: min(100%, 48rem);
+      width: 100%;
+      max-width: 48rem;
       min-width: 0;
-      max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+      max-height: calc(100vh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
       overflow: auto;
       overscroll-behavior: contain;
       -webkit-overflow-scrolling: touch;
     }
     #contactLetterDialog {
-      max-width: min(32rem, calc(100vw - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
-      max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+      width: calc(100vw - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+      max-width: 32rem;
+      max-height: calc(100vh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
       overflow: auto;
       overscroll-behavior: contain;
+    }
+
+    @supports (height: 100dvh) {
+      #appShell .modal-card,
+      #contactLetterDialog {
+        max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+      }
     }
 
     /* Admin navigation remains reachable without compressing tab labels. */
@@ -1992,7 +2002,7 @@
       #loginView > div { margin-top: 8px; margin-bottom: 8px; }
       #appShell .modal-card,
       #contactLetterDialog {
-        max-height: calc(100dvh - 16px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+        max-height: calc(100vh - 16px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
       }
     }
 
@@ -2002,10 +2012,12 @@
       #contactLetterDialog button {
         -webkit-tap-highlight-color: transparent;
       }
-      #appShell button:not(.wu-cell-actions button),
+      #appShell button,
       #loginView button {
         min-height: 42px;
       }
+      #appShell .wu-cell-actions button,
+      #appShell td button { min-height: 36px; }
     }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
