@@ -64,7 +64,7 @@ test('admin full reset stays disabled unless the trial flag is enabled', async (
   }
 });
 
-test('full reset endpoint requires Admin session and restores the complete default state', async () => {
+test('trial reset endpoint works without a separate Admin login and restores the complete default state', async () => {
   const previous = process.env.TRIAL_RESET_ENABLED;
   process.env.TRIAL_RESET_ENABLED = 'true';
   const store = createSupabaseMemoryStore(sampleData());
@@ -74,28 +74,9 @@ test('full reset endpoint requires Admin session and restores the complete defau
       payload.logs = [];
       payload.sports = [{ code: 'G01', name: 'คืนค่าเริ่มต้น', password: '1234' }];
 
-      const unauthorized = await fetch(baseUrl + '/api/admin/reset-all', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ confirmation: 'RESET_ALL_WU_ATTENDANCE_DATA', data: payload })
-      });
-      assert.equal(unauthorized.status, 403);
-      assert.equal(store.receivedReset, null);
-
-      const login = await fetch(baseUrl + '/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ role: 'admin', username: 'admin', password: 'admin1234' })
-      });
-      assert.equal(login.status, 200);
-      const cookie = login.headers.get('set-cookie').split(';')[0];
-
       const response = await fetch(baseUrl + '/api/admin/reset-all', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Cookie: cookie
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ confirmation: 'RESET_ALL_WU_ATTENDANCE_DATA', data: payload })
       });
       assert.equal(response.status, 200);
