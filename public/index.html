@@ -942,7 +942,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="min-w-0">
             <p class="text-sm font-bold text-rose-800">เครื่องมือทดสอบระบบ</p>
-            <p class="mt-0.5 text-[11px] text-rose-700">กรอก Username และ Password ของ Admin ในช่องเข้าสู่ระบบด้านบน แล้วกดปุ่มนี้เพื่อยืนยันและรีเซ็ต</p>
+            <p class="mt-0.5 text-[11px] text-rose-700">กดปุ่มนี้เพื่อรีเซ็ตข้อมูลทดสอบทั้งหมด</p>
           </div>
           <button type="button" id="loginResetButton" onclick="resetDemoData()" class="shrink-0 rounded-xl bg-rose-600 hover:bg-rose-700 px-4 py-2.5 text-xs font-bold text-white shadow-sm">รีเซ็ตข้อมูลทดสอบทั้งหมด</button>
         </div>
@@ -5698,32 +5698,11 @@
         return;
       }
 
-      const username = document.getElementById('loginUsername')?.value.trim() || '';
-      const password = document.getElementById('loginPassword')?.value || '';
-      if (!username || !password) {
-        showLoginResetMessage('กรุณากรอก Username และ Password ของ Admin ในช่องล็อกอินก่อน หรือกดปุ่ม Admin เพื่อเติมข้อมูลทดสอบ', false);
-        return;
-      }
-
       const button = document.getElementById('loginResetButton');
       if (button) button.disabled = true;
-      let adminSessionCreated = false;
       try {
-        const loginResponse = await fetch('./api/auth/login', {
-          method: 'POST',
-          cache: 'no-store',
-          credentials: 'same-origin',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ role: 'admin', username, password })
-        });
-        const loginResult = await loginResponse.json().catch(() => ({}));
-        if (!loginResponse.ok) {
-          throw new Error(loginResult.message || 'ยืนยันบัญชี Admin ไม่สำเร็จ');
-        }
-        if (!loginResult.token) throw new Error('เซิร์ฟเวอร์ไม่ได้ส่ง session token กลับมา');
-        sessionStorage.setItem('wu_api_session', loginResult.token);
-        adminSessionCreated = true;
-
+        const resetData = buildDefaultState();
+        resetData.event = state?.event ? structuredClone(state.event) : null;
         const resetResponse = await fetch('./api/admin/reset-all', {
           method: 'POST',
           cache: 'no-store',
@@ -5731,7 +5710,7 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             confirmation: 'RESET_ALL_WU_ATTENDANCE_DATA',
-            data: buildDefaultState()
+            data: resetData
           })
         });
         const resetResult = await resetResponse.json().catch(() => ({}));
@@ -5749,18 +5728,6 @@
       } catch (error) {
         showLoginResetMessage(error?.message || 'รีเซ็ตข้อมูลไม่สำเร็จ', false);
       } finally {
-        if (adminSessionCreated) {
-          try {
-            await fetch('./api/auth/logout', {
-              method: 'POST',
-              cache: 'no-store',
-              credentials: 'same-origin'
-            });
-          } catch {}
-          try { sessionStorage.removeItem('wu_api_session'); } catch {}
-          const passwordField = document.getElementById('loginPassword');
-          if (passwordField) passwordField.value = '';
-        }
         if (button) button.disabled = false;
       }
     }
