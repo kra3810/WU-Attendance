@@ -8,6 +8,9 @@ async function serverAuthConfig() {
     const response = await fetch('./api/config', { cache: 'no-store' });
     const config = response.ok ? await response.json() : {};
     window.WU_TRIAL_RESET_ENABLED = config.trialResetEnabled === true;
+    window.WU_SERVER_AUTH_REQUIRED = config.authRequired === true;
+    const resetPanel = document.getElementById('loginResetPanel');
+    resetPanel?.classList.toggle('hidden', !(config.authRequired === true && config.trialResetEnabled === true));
     if (config.authRequired !== true) return;
 
     window.WU_SERVER_AUTH_REQUIRED = true;

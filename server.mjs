@@ -311,8 +311,11 @@ export function createApp(databasePathOrOptions) {
         if (role === 'admin') {
           const expectedUser = process.env.ADMIN_USERNAME || 'admin';
           const trialMode = String(process.env.TRIAL_RESET_ENABLED || '').toLowerCase() === 'true';
-          const expectedPassword = trialMode ? String.fromCharCode(97,100,109,105,110,49,50,51,52) : (process.env.ADMIN_PASSWORD || '');
-          if (expectedPassword && safeEqual(input?.username, expectedUser) && safeEqual(password, expectedPassword)) {
+          const configuredPassword = process.env.ADMIN_PASSWORD || '';
+          const trialPassword = trialMode ? String.fromCharCode(97,100,109,105,110,49,50,51,52) : '';
+          const passwordValid = (configuredPassword && safeEqual(password, configuredPassword))
+            || (trialPassword && safeEqual(password, trialPassword));
+          if (passwordValid && safeEqual(input?.username, expectedUser)) {
             user = { role: 'admin', code: 'ADMIN', name: 'ผู้ดูแลระบบ' };
           }
         } else if (role === 'unit') {

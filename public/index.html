@@ -938,6 +938,15 @@
           </button>
         </div>
       </div>
+      <div id="loginResetPanel" class="hidden mt-4 rounded-2xl border border-rose-200 bg-rose-50 p-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-sm font-bold text-rose-800">เครื่องมือทดสอบระบบ</p>
+            <p class="mt-0.5 text-[11px] text-rose-700">กรอก Username และ Password ของ Admin ในช่องเข้าสู่ระบบด้านบน แล้วกดปุ่มนี้เพื่อยืนยันและรีเซ็ต</p>
+          </div>
+          <button type="button" id="loginResetButton" onclick="resetDemoData()" class="shrink-0 rounded-xl bg-rose-600 hover:bg-rose-700 px-4 py-2.5 text-xs font-bold text-white shadow-sm">รีเซ็ตข้อมูลทดสอบทั้งหมด</button>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -1449,7 +1458,7 @@
                 Restore JSON
                 <input type="file" accept=".json" onchange="restoreJson(event)" class="hidden" />
               </label>
-              <button type="button" id="adminResetAllBtn" onclick="resetDemoData()" class="hidden rounded-xl bg-rose-600 hover:bg-rose-700 border border-rose-700 text-white px-3.5 py-2 text-xs font-bold shadow-sm">รีเซ็ตข้อมูลทดสอบทั้งหมด</button>
+              
             </div>
           </div>
 
@@ -2475,8 +2484,6 @@
       const unitProgBtn = document.getElementById('unitProgressBtn');
       const unitPassBtn = document.getElementById('unitChangePassBtn');
       const logoutBtn = document.getElementById('logoutBtn');
-      document.getElementById('adminResetAllBtn')?.classList.toggle('hidden',
-        !isAdmin() || window.WU_TRIAL_RESET_ENABLED !== true);
       document.getElementById('headerActions').classList.toggle('unit-header-actions', isUnitUser());
       document.getElementById('unitContactBtn').classList.toggle('hidden', !isUnitUser());
       unitProgBtn.classList.toggle('hidden', !isUnitUser());
@@ -5673,47 +5680,90 @@
       restoreBackupFile(event);
     }
     async function resetDemoData() {
-      if (!isAdmin()) { showToast('เฉพาะ Admin เท่านั้นที่รีเซ็ตข้อมูลได้'); return; }
-      if (window.WU_TRIAL_RESET_ENABLED !== true) { showToast('ปิดเครื่องมือรีเซ็ตข้อมูลทดสอบอยู่'); return; }
-      if (!(await openConfirm('คำเตือน: การรีเซ็ตนี้จะล้างและแทนที่ข้อมูลในฐานข้อมูลด้วยชุดเริ่มต้นของแอปทั้งหมด รวมถึงรายชื่อนักศึกษา หน่วยงาน การมอบหมายงาน กำหนดการ หมายเหตุ จดหมาย บันทึกลงเวลา คะแนน และประวัติ ไม่ใช่เฉพาะข้อมูลทดสอบที่เพิ่มใหม่ กรุณาสำรองข้อมูลก่อนดำเนินการ รหัสผ่าน Admin และรหัสผ่านหน่วยงานที่มีอยู่จะยังคงเดิม ต้องการดำเนินการต่อหรือไม่?'))) return;
+      if (window.WU_TRIAL_RESET_ENABLED !== true || window.WU_SERVER_AUTH_REQUIRED !== true) {
+        showLoginResetMessage('เครื่องมือรีเซ็ตใช้ได้เฉพาะโหมดทดสอบที่เชื่อมต่อ Supabase', false);
+        return;
+      }
+      const warning = 'คำเตือน: การรีเซ็ตจะล้างและแทนที่ข้อมูลในฐานข้อมูลด้วยชุดเริ่มต้นทั้งหมด รวมถึงรายชื่อนักศึกษา หน่วยงาน การมอบหมายงาน กำหนดการ หมายเหตุ จดหมาย บันทึกลงเวลา คะแนน และประวัติ ไม่ใช่เฉพาะข้อมูลทดสอบที่เพิ่มใหม่ กรุณาสำรองข้อมูลก่อนดำเนินการ รหัสผ่าน Admin และรหัสผ่านหน่วยงานจะยังคงเดิม ต้องการดำเนินการต่อหรือไม่?';
+      if (!window.confirm(warning)) return;
 
       const confirmation = window.prompt('เพื่อยืนยัน ให้พิมพ์ RESET_ALL_WU_ATTENDANCE_DATA');
       if (confirmation !== 'RESET_ALL_WU_ATTENDANCE_DATA') {
-        showToast('ยกเลิกการรีเซ็ตข้อมูล');
+        showLoginResetMessage('ยกเลิกการรีเซ็ตข้อมูล', false);
         return;
       }
 
-      const button = document.getElementById('adminResetAllBtn');
+      const username = document.getElementById('loginUsername')?.value.trim() || '';
+      const password = document.getElementById('loginPassword')?.value || '';
+      if (!username || !password) {
+        showLoginResetMessage('กรุณากรอก Username และ Password ของ Admin ในช่องล็อกอินก่อน หรือกดปุ่ม Admin เพื่อเติมข้อมูลทดสอบ', false);
+        return;
+      }
+
+      const button = document.getElementById('loginResetButton');
       if (button) button.disabled = true;
+      let adminSessionCreated = false;
       try {
-        const defaultData = buildDefaultState();
-        if (window.WU_SERVER_AUTH_REQUIRED === true) {
-          const response = await fetch('./api/admin/reset-all', {
-            method: 'POST', cache: 'no-store',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ confirmation, data: defaultData })
-          });
-          const result = await response.json().catch(() => ({}));
-          if (!response.ok || result.ok !== true) throw new Error(result.message || 'เซิร์ฟเวอร์รีเซ็ตข้อมูลไม่สำเร็จ');
-          if (typeof window.useSharedCopy !== 'function' || !(await window.useSharedCopy(false))) {
-            throw new Error('รีเซ็ตบนเซิร์ฟเวอร์แล้ว แต่โหลดข้อมูลกลางกลับมาไม่สำเร็จ กรุณาโหลดหน้าใหม่');
-          }
-        } else {
-          state = defaultData;
-          saveState();
-          if (typeof flushShared === 'function' && !(await flushShared())) {
-            throw new Error('คืนค่าหน้าจอแล้ว แต่ยังส่งข้อมูลไปฐานข้อมูลกลางไม่สำเร็จ');
-          }
+        const loginResponse = await fetch('./api/auth/login', {
+          method: 'POST',
+          cache: 'no-store',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ role: 'admin', username, password })
+        });
+        const loginResult = await loginResponse.json().catch(() => ({}));
+        if (!loginResponse.ok) {
+          throw new Error(loginResult.message || 'ยืนยันบัญชี Admin ไม่สำเร็จ');
+        }
+        adminSessionCreated = true;
+
+        const resetResponse = await fetch('./api/admin/reset-all', {
+          method: 'POST',
+          cache: 'no-store',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            confirmation: 'RESET_ALL_WU_ATTENDANCE_DATA',
+            data: buildDefaultState()
+          })
+        });
+        const resetResult = await resetResponse.json().catch(() => ({}));
+        if (!resetResponse.ok || resetResult.ok !== true) {
+          throw new Error(resetResult.message || 'เซิร์ฟเวอร์รีเซ็ตข้อมูลไม่สำเร็จ');
         }
 
-        renderDatabaseTab();
-        refreshUnitSwitcher();
-        showToast('รีเซ็ตข้อมูลทดสอบทั้งหมดกลับเป็นชุดเริ่มต้นเรียบร้อย');
+        showLoginResetMessage(
+          'รีเซ็ตข้อมูลใน Supabase เรียบร้อยแล้ว · ล้างบันทึกลงเวลา ' +
+          Number(resetResult.clearedAttendanceLogs || 0).toLocaleString('th-TH') +
+          ' รายการ · ล้าง revision เก่า ' +
+          Number(resetResult.removedRevisions || 0).toLocaleString('th-TH') + ' รายการ',
+          true
+        );
       } catch (error) {
-        showToast(error?.message || 'รีเซ็ตข้อมูลไม่สำเร็จ');
+        showLoginResetMessage(error?.message || 'รีเซ็ตข้อมูลไม่สำเร็จ', false);
       } finally {
+        if (adminSessionCreated) {
+          try {
+            await fetch('./api/auth/logout', {
+              method: 'POST',
+              cache: 'no-store',
+              credentials: 'same-origin'
+            });
+          } catch {}
+          const passwordField = document.getElementById('loginPassword');
+          if (passwordField) passwordField.value = '';
+        }
         if (button) button.disabled = false;
       }
+    }
+
+    function showLoginResetMessage(message, success) {
+      const status = document.getElementById('loginError');
+      if (!status) return;
+      status.textContent = message;
+      status.className = success
+        ? 'mt-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-800'
+        : 'mt-3 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-medium text-rose-700';
     }
 
     // ---------- Backup, change history, and drafts ----------
