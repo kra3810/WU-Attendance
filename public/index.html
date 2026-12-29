@@ -1483,6 +1483,42 @@
 @media(max-width:620px){#tab-database #event-admin-section-benefits #meritCategoryCapsEditor{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(max-width:420px){#tab-database #event-admin-section-benefits #meritCategoryCapsEditor{grid-template-columns:minmax(0,1fr)!important}}
 </style>
+<style id="admin-tab-isolation-and-spacing">
+/* Keep every database sub-page and event section isolated; never reveal sibling panels. */
+#tab-database .db-panel[hidden],
+#db-event>.event-admin-section[hidden]{display:none!important}
+/* Staffing target table: content-height by default, scroll only after its max height. */
+#tab-database #staffingPlanSection .wf-plan-workspace{align-items:start!important;align-content:start!important}
+#tab-database #staffingPlanSection .wf-plan-data{
+  display:block!important;align-self:start!important;height:max-content!important;
+  min-height:0!important;max-height:none!important;flex:none!important;
+}
+#tab-database #staffingPlanSection .staffing-targets-scroll{
+  display:block!important;width:100%!important;height:auto!important;min-height:0!important;
+  max-height:390px!important;overflow:auto!important;flex:none!important;
+}
+#tab-database #staffingPlanSection .staffing-targets-scroll table{
+  height:auto!important;min-height:0!important;
+}
+/* Stronger but balanced category color, without adding extra labels or decoration. */
+#tab-database #event-admin-section-benefits #meritCategoryCapsEditor>.merit-cap-card{
+  background:var(--cap-bg)!important;border-color:var(--cap-line)!important;
+  box-shadow:0 2px 8px rgba(42,35,55,.06)!important;
+}
+#tab-database #event-admin-section-benefits #meritCategoryCapsEditor>.merit-cap-card:before{
+  width:5px!important;opacity:1!important;
+}
+#tab-database #event-admin-section-benefits #meritCategoryCapsEditor>.merit-cap-card>span{
+  color:#302b3d!important;font-weight:800!important;
+}
+#tab-database #event-admin-section-benefits #meritCategoryCapsEditor>.merit-cap-card>span i{
+  background:var(--cap-color)!important;color:#fff!important;border-color:transparent!important;
+}
+#tab-database #event-admin-section-benefits #meritCategoryCapsEditor>.merit-cap-card>input{
+  border-color:var(--cap-line)!important;color:var(--cap-color)!important;
+  background:#fff!important;font-weight:850!important;
+}
+</style>
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen antialiased selection:bg-purple-200 selection:text-purple-900">
 
@@ -2424,7 +2460,7 @@
                     <th class="p-3">รหัส</th>
                     <th class="p-3">ประเภท</th>
                     <th class="p-3">ชื่อหน่วยงาน / ชนิดกีฬา</th>
-                    <th class="p-3 text-right">เป้าหมายคน</th>
+                    
                     <th class="p-3">รูปแบบวันปฏิบัติงาน</th>
                     <th class="p-3">สถานะบัญชี</th>
                     <th class="p-3 text-right">จัดการ</th>
@@ -2502,7 +2538,7 @@
             <div class="flex flex-wrap items-end justify-between gap-3">
               <div>
                 <h3 class="text-base font-bold text-slate-900">ทะเบียนรายชื่อนักศึกษา</h3>
-                <p class="mt-0.5 text-xs text-slate-500">ค้นหาจากรหัส ชื่อ คณะ หน่วยงาน หรือวิชากีฬา รายชื่อทั้งหมดอยู่ในรายการเดียว เลื่อนดูต่อเนื่องได้</p>
+                <p class="mt-0.5 text-xs text-slate-500">ทะเบียนหลักหนึ่งแถวต่อนักศึกษาหนึ่งคน สำหรับค้นหาและแก้ไขข้อมูลนักศึกษา; รายการมอบหมายจริงแยกจัดการในหมวดกำลังคนและมอบหมาย</p>
               </div>
               <span id="dbStudentResultCount" class="rounded-full bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-800">0 รายชื่อ</span>
             </div>
@@ -5131,9 +5167,12 @@
       const valid = ['overview', 'staffing', 'benefits', 'schedule', 'review'];
       const selected = valid.includes(section) ? section : 'overview';
       document.querySelectorAll('#db-event > .event-admin-section').forEach(panel => {
-        panel.classList.toggle('hidden', panel.dataset.eventSection !== selected);
+        const active = panel.dataset.eventSection === selected;
+        panel.hidden = !active;
+        panel.classList.toggle('hidden', !active);
+        panel.setAttribute('aria-hidden', String(!active));
       });
-      document.querySelectorAll('.event-section-btn').forEach(button => {
+      document.querySelectorAll('#db-event .event-section-btn').forEach(button => {
         const active = button.dataset.eventSectionBtn === selected;
         button.className = 'event-section-btn rounded-xl px-3.5 py-2 text-xs font-semibold ' +
           (active ? 'bg-indigo-700 text-white' : 'bg-white text-slate-700 border border-slate-200');
@@ -5146,8 +5185,17 @@
     }
 
     function switchDbTab(sub) {
-      document.querySelectorAll('.db-panel').forEach(panel => panel.classList.add('hidden'));
-      document.getElementById('db-' + sub)?.classList.remove('hidden');
+      document.querySelectorAll('#tab-database .db-panel').forEach(panel => {
+        panel.hidden = true;
+        panel.classList.add('hidden');
+        panel.setAttribute('aria-hidden', 'true');
+      });
+      const activePanel = document.getElementById('db-' + sub);
+      if (activePanel) {
+        activePanel.hidden = false;
+        activePanel.classList.remove('hidden');
+        activePanel.setAttribute('aria-hidden', 'false');
+      }
       if (sub === 'backup') renderBackupPanel();
       if (sub === 'event') {
         renderEventAdminForms();
@@ -5964,11 +6012,11 @@
       if (box) {
         const categories = state.meritCategories || [];
         const tones = [
-          ['#47796c','#d9e8e1','#f1f6f3'],
-          ['#58779b','#dbe5ef','#f1f5f9'],
-          ['#796b96','#e2dce9','#f5f2f8'],
-          ['#9a805d','#e9dfd2','#f8f4ee'],
-          ['#956e7c','#e8dce1','#f7f2f4']
+          ['#286a58','#bdd9cc','#e2f0e9'],
+          ['#315f91','#c0d1e4','#e2ebf6'],
+          ['#6b4d94','#cfc1e0','#eae3f3'],
+          ['#8a5d24','#dfcaa8','#f3e8d6'],
+          ['#934a63','#dfc0cb','#f2e3e9']
         ];
         box.innerHTML = MERIT_CATEGORIES.map((name, index) => {
           const item = categories.find(category => category.name === name);
@@ -6220,7 +6268,7 @@
             <td class="p-3 font-mono font-bold whitespace-nowrap">${escapeHtml(u.code)}</td>
             <td class="p-3 whitespace-nowrap">${u.type === 'sport' ? '<span class="inline-flex rounded-full bg-indigo-100 text-indigo-800 px-2.5 py-0.5 text-[11px] font-bold">ฝ่ายกีฬา</span>' : '<span class="inline-flex rounded-full bg-purple-100 text-purple-800 px-2.5 py-0.5 text-[11px] font-bold">ฝ่ายงาน</span>'}</td>
             <td class="p-3 font-medium">${escapeHtml(u.name)}</td>
-            <td class="p-3 text-right whitespace-nowrap">${Number(u.requestedStudents || 0).toLocaleString('th-TH')}</td>
+            
             <td class="p-3 text-xs text-slate-600 whitespace-nowrap">${escapeHtml(dateLabel)}</td>
             <td class="p-3 font-mono text-xs text-slate-700 whitespace-nowrap">
               <span class="font-semibold">${escapeHtml(latestPass)}</span>
@@ -6231,7 +6279,7 @@
               <button type="button" onclick="deleteMergedUnit('${u.type}','${escapeHtml(u.code)}')" class="rounded-lg bg-rose-50 text-rose-700 px-2.5 py-1 text-xs font-semibold">ลบ</button>
             </td>
           </tr>`;
-      }).join('') || `<tr><td colspan="7" class="p-8 text-center text-slate-400">ไม่พบหน่วยงานที่ค้นหา</td></tr>`;
+      }).join('') || `<tr><td colspan="6" class="p-8 text-center text-slate-400">ไม่พบหน่วยงานที่ค้นหา</td></tr>`;
     }
 
     function fillUnitToForm(type, code) {
