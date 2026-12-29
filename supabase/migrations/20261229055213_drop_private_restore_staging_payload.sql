@@ -1,0 +1,1 @@
+DROP TABLE IF EXISTS app_private.restore_staging_payload;
