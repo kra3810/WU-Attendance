@@ -914,13 +914,13 @@
 
       <!-- 5 Quick Demo Login Buttons -->
       <div id="quickDemoLogins" class="mt-6 pt-5 border-t border-slate-200">
-        <p class="text-xs font-semibold text-slate-500 mb-2.5">ปุ่มทดสอบล็อกอินด่วน (Quick Demo Fill)</p>
+        <p class="text-xs font-semibold text-slate-500 mb-2.5">ปุ่มทดสอบล็อกอินด่วน (Quick Login)</p>
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-          <button type="button" onclick="quickStaffLogin('admin', '')" class="rounded-xl border border-slate-300 bg-slate-100 px-3 py-2 text-left hover:bg-slate-200 transition">
+          <button type="button" onclick="quickStaffLoginFromButton(this, 'admin')" class="rounded-xl border border-slate-300 bg-slate-100 px-3 py-2 text-left hover:bg-slate-200 transition">
             <div class="text-xs font-bold text-slate-900">Admin</div>
             <div class="text-[10px] text-slate-600">admin / admin1234</div>
           </button>
-          <button type="button" onclick="quickStaffLogin('checker', '')" class="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-left hover:bg-emerald-100 transition">
+          <button type="button" onclick="quickStaffLoginFromButton(this, 'checker')" class="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-left hover:bg-emerald-100 transition">
             <div class="text-xs font-bold text-emerald-800">Checker</div>
             <div class="text-[10px] text-emerald-700">checker / check1234</div>
           </button>
@@ -2378,15 +2378,16 @@
       b.textContent = i.type === 'password' ? 'แสดง' : 'ซ่อน';
     }
 
+    function quickStaffLoginFromButton(button, username) {
+      const label = button?.children?.[1]?.textContent || '';
+      const password = label.includes('/') ? label.slice(label.indexOf('/') + 1).trim() : '';
+      quickStaffLogin(username, password);
+    }
+
     function quickStaffLogin(u, p) {
       switchLoginMode('staff');
       document.getElementById('loginUsername').value = u;
-      if (['admin', 'checker'].includes(String(u).toLowerCase())) {
-        const entered = window.prompt('กรอกรหัสผ่าน ' + String(u).toUpperCase());
-        if (entered === null) return;
-        p = entered;
-      }
-      document.getElementById('loginPassword').value = p;
+      document.getElementById('loginPassword').value = p || '';
       handleStaffLogin();
     }
 
@@ -6277,7 +6278,7 @@
         watchResponsiveTables();
         if (!backupSnapshots.length && backupDb) queueAutoBackup(null);
         if (document.body.dataset.autoCheck) {
-          quickStaffLogin('admin', '');
+          quickStaffLoginFromButton(document.querySelector('#quickDemoLogins button'), 'admin');
         }
       } catch (error) {
         const banner = document.getElementById('globalErrorBanner');
