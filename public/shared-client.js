@@ -260,7 +260,6 @@ async function flushShared() {
           }
           let merged;
           try {
-            sharedMerge.checkConcurrentAttendance(sent, state, result.data);
             merged = sharedMerge.mergeState(sent, state, result.data);
           } catch {
             sharedConflict = true; sharedPending = true; persistSharedPending();
@@ -292,7 +291,6 @@ async function flushShared() {
         setSharedConfirmedLogs(result.data);
         let merged;
         try {
-          sharedMerge.checkConcurrentAttendance(sent, state, result.data);
           merged = sharedMerge.mergeState(sent, state, result.data);
         } catch {
           sharedConflict = true; sharedPending = true; persistSharedPending();
