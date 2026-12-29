@@ -1394,6 +1394,42 @@
  #tab-database #event-admin-section-benefits .merit-daily-limit-panel label{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:420px){#tab-database #event-admin-section-benefits #meritCategoryCapsEditor{grid-template-columns:minmax(0,1fr)}}
+
+/* Remove the artificial blank region: the registry follows its real row count. */
+#tab-database #studentAssignmentSection .wf-assignment-workspace{align-items:start!important}
+#tab-database #studentAssignmentSection .wf-registry-column{align-self:start!important}
+#tab-database #studentAssignmentSection .wf-registry-panel{
+  height:auto!important;min-height:0!important;align-self:start!important;
+}
+#tab-database #studentAssignmentSection .assignment-registry-scroll{
+  flex:0 0 auto!important;height:auto!important;min-height:0!important;
+  max-height:min(64vh,700px)!important;overflow:auto!important;
+}
+/* Five score categories get distinct, clearly visible tints while keeping one soft palette. */
+#tab-database #event-admin-section-benefits #meritCategoryCapsEditor>.merit-cap-card{
+  background:linear-gradient(145deg,var(--cap-tint) 0%,#fff 96%)!important;
+  border-color:var(--cap-line)!important;
+  box-shadow:0 3px 12px rgba(47,35,67,.055)!important;
+}
+#tab-database #event-admin-section-benefits #meritCategoryCapsEditor>.merit-cap-card:before{
+  width:5px;opacity:1;border-radius:5px 0 0 5px;
+}
+#tab-database #event-admin-section-benefits #meritCategoryCapsEditor>.merit-cap-card>span{
+  color:var(--cap-color)!important;font-weight:850!important;
+}
+#tab-database #event-admin-section-benefits #meritCategoryCapsEditor>.merit-cap-card>span i{
+  background:var(--cap-color)!important;color:#fff!important;
+  box-shadow:0 2px 5px color-mix(in srgb,var(--cap-color) 20%,transparent);
+}
+#tab-database #event-admin-section-benefits #meritCategoryCapsEditor>.merit-cap-card>input{
+  border-color:var(--cap-line)!important;background:#fff!important;
+  box-shadow:0 1px 3px rgba(47,35,67,.045)!important;
+}
+#tab-database #event-admin-section-benefits #meritCategoryCapsEditor>.merit-cap-card:nth-child(1){--cap-color:#397d70;--cap-line:#bcded3;--cap-tint:#e8f4ef}
+#tab-database #event-admin-section-benefits #meritCategoryCapsEditor>.merit-cap-card:nth-child(2){--cap-color:#456f9c;--cap-line:#c4d8ed;--cap-tint:#eaf1f9}
+#tab-database #event-admin-section-benefits #meritCategoryCapsEditor>.merit-cap-card:nth-child(3){--cap-color:#765c9b;--cap-line:#d5c8e8;--cap-tint:#f0ebf7}
+#tab-database #event-admin-section-benefits #meritCategoryCapsEditor>.merit-cap-card:nth-child(4){--cap-color:#936c3e;--cap-line:#e5d2b6;--cap-tint:#f7f0e5}
+#tab-database #event-admin-section-benefits #meritCategoryCapsEditor>.merit-cap-card:nth-child(5){--cap-color:#965e70;--cap-line:#e4cbd3;--cap-tint:#f7edf0}
 </style>
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen antialiased selection:bg-purple-200 selection:text-purple-900">
