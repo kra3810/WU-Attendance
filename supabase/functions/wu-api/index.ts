@@ -272,7 +272,6 @@ async function commitState({ baseRevision, data: inputData, history: inputHistor
       if (!cachedBase) cachedBase = await readRevision(baseRevision);
       if (!cachedBase.data) return { conflict: true, message: "สำเนาต้นทางหมดอายุ", current };
       try {
-        checkConcurrentAttendance(cachedBase.data, data, current.data);
         data = mergeState(cachedBase.data, data, current.data);
       } catch (error) {
         if (error instanceof MergeConflict) return { conflict: true, message: error.message, current };
@@ -363,25 +362,6 @@ function mergeState(base, ours, theirs, path = "") {
     return result;
   }
   throw new MergeConflict(path);
-}
-function extractIntervals(text) {
-  const minutes = value => Number(value.slice(0, 2)) * 60 + Number(value.slice(3));
-  return [...String(text || "").matchAll(/(\d{2}:\d{2})\s*[-–]\s*(\d{2}:\d{2})/g)]
-    .map(match => [minutes(match[1]), minutes(match[2])]).filter(([a, b]) => b > a);
-}
-function checkConcurrentAttendance(base, ours, theirs) {
-  const ids = new Set((base?.logs || []).map(log => log.id));
-  const otherNew = (theirs?.logs || []).filter(log => !ids.has(log.id));
-  for (const a of (ours?.logs || []).filter(log => !ids.has(log.id))) {
-    for (const b of otherNew) {
-      if (a.id === b.id || a.studentId !== b.studentId || a.date !== b.date) continue;
-      const bothManual = Number.isFinite(a.manualPoints) && Number.isFinite(b.manualPoints);
-      const overlaps = extractIntervals(a.timeText).some(([x, y]) =>
-        extractIntervals(b.timeText).some(([u, v]) => x < v && u < y));
-      if ((bothManual && a.unitCode === b.unitCode) || overlaps)
-        throw new MergeConflict("logs[" + a.studentId + " " + a.date + "]");
-    }
-  }
 }
 function scopeState(source, session) {
   const data = stripUnitPasswords(source);
@@ -682,7 +662,7 @@ async function handleApi(req) {
       entries, deletedIds, unitCode: session.role === "unit" ? session.unitCode : null,
       actor: session.code, history
     });
-    if (result.conflict) return jsonResponse(req, 409, { message: result.message || "ช่วงเวลาลงเวลาซ้อนกับรายการอื่น" });
+    if (result.conflict) return jsonResponse(req, 409, { message: result.message || "มีรายการเดียวกันถูกแก้ไขพร้อมกัน กรุณาโหลดข้อมูลล่าสุดแล้วบันทึกอีกครั้ง" });
     return jsonResponse(req, 200, {
       ok: true, revision: result.revision, upserted: result.upserted,
       deleted: result.deleted, historyAdded: result.historyAdded
