@@ -664,7 +664,7 @@
       <div class="flex items-start justify-between gap-2 pb-3 border-b border-slate-100">
         <div>
           <h3 class="text-base font-bold text-slate-900">แก้ไขข้อมูลนักศึกษา</h3>
-          <p class="text-[11px] text-slate-500">ปรับปรุงหน่วยงาน, วิชากีฬา, สิทธิ์คะแนน และด้านคะแนนรายวัน</p>
+          <p class="text-[11px] text-slate-500">ปรับปรุงข้อมูลหน่วยงาน วิชากีฬา และด้านคะแนนรายวัน</p>
         </div>
         <button type="button" onclick="closeEditStudentModal()" class="rounded-xl bg-slate-100 hover:bg-slate-200 px-3 py-1 text-xs font-semibold text-slate-700">ปิด</button>
       </div>
@@ -673,13 +673,6 @@
         <div>
           <label for="editStuId" class="block text-xs font-semibold text-slate-700 mb-1">รหัสนักศึกษา</label>
           <input id="editStuId" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono" />
-        </div>
-        <div>
-          <label for="editStuEligible" class="block text-xs font-semibold text-slate-700 mb-1">สิทธิ์คะแนนความดี</label>
-          <select id="editStuEligible" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm">
-            <option value="true">มีสิทธิ์คะแนนความดี</option>
-            <option value="false">ไม่มีสิทธิ์คะแนนความดี</option>
-          </select>
         </div>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1160,7 +1153,7 @@
                 </label>
               </div>
               <button type="button" onclick="applyBulkManualScore()" class="rounded-xl bg-indigo-700 hover:bg-indigo-800 px-4 py-2 text-xs font-semibold text-white">ใส่คะแนนเดียวกันให้ทุกคนที่แสดง</button>
-              <p class="text-xs text-indigo-800">ใช้กับนักศึกษาที่มีสิทธิ์ทุกคนในตารางของวันที่เลือก ตามตัวกรองหน่วยงานและคำค้นหา ปุ่มนี้จะเลือกเฉพาะคนที่แสดงและแทนค่าที่กรอกไว้ กดบันทึกคะแนนด้านล่างเมื่อเรียบร้อย</p>
+              <p class="text-xs text-indigo-800">ใช้กับนักศึกษาทุกคนในตารางของวันที่เลือก ตามตัวกรองหน่วยงานและคำค้นหา ปุ่มนี้จะเลือกเฉพาะคนที่แสดงและแทนค่าที่กรอกไว้ กดบันทึกคะแนนด้านล่างเมื่อเรียบร้อย</p>
             </div>
           </div>
         </div>
@@ -1568,10 +1561,6 @@
                 <label class="wu-field"><span>คณะ / สำนักวิชา</span><input id="addStuFaculty" placeholder="คณะ / สำนักวิชา" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" /></label>
                 <label class="wu-field"><span>หน่วยงาน</span><select id="addStuUnitCode" onchange="refreshStudentPlanEditor('add')" class="rounded-xl border border-purple-300 bg-white px-3 py-2 text-sm font-medium"></select></label>
                 <label class="wu-field"><span>วิชาที่ลงเรียน</span><input id="addStuEnrolledSport" type="text" list="uniCoursesList" placeholder="วิชากีฬาที่ลงเรียน" class="rounded-xl border border-teal-300 bg-white px-3 py-2 text-sm" /></label>
-                <label class="wu-field"><span>สิทธิ์คะแนนความดี</span><select id="addStuEligible" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm">
-                  <option value="true">มีสิทธิ์คะแนนความดี</option>
-                  <option value="false">ไม่มีสิทธิ์คะแนนความดี</option>
-                </select></label>
                 <label class="wu-field"><span>เบอร์โทรศัพท์</span><input id="addStuPhone" placeholder="เบอร์ติดต่อ" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" /></label>
                 <label class="wu-field"><span>ขนาดเสื้อ</span><input id="addStuShirtSize" placeholder="เช่น M (40/27)" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" /></label>
               </div>
@@ -1599,7 +1588,7 @@
                 <input id="excelImportInput" type="file" accept=".xlsx,.xls,.csv,.txt" onchange="importExcelOrCsv(event)" class="w-full sm:w-auto max-w-full min-w-0 text-xs file:mr-2 file:rounded-xl file:border-0 file:bg-purple-700 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-purple-800" />
                 <button type="button" onclick="downloadSampleCsvMulti()" class="rounded-xl bg-white border border-purple-300 text-purple-800 px-3 py-1.5 text-xs font-semibold">ดาวน์โหลดไฟล์ตัวอย่าง CSV</button>
               </div>
-              <p class="text-xs text-purple-900">รูปแบบใหม่ใช้รหัสหน่วยงาน ชื่อหน่วยงาน รหัสนักศึกษา ชื่อสกุล คณะ กีฬาที่ลงเรียน สิทธิ์ แล้วตามด้วยหัวคอลัมน์วันที่ เช่น 2027-01-19 ใส่ด้านคะแนนเป็นเลข 1–5 หรือชื่อด้านคะแนน เว้นว่างในวันที่ไม่ได้ทำงาน เพิ่มคอลัมน์วันที่ได้ตามต้องการ วันที่ต้องอยู่ในเดือนมกราคม 2570</p>
+              <p class="text-xs text-purple-900">รูปแบบใหม่ใช้รหัสหน่วยงาน ชื่อหน่วยงาน รหัสนักศึกษา ชื่อสกุล คณะ กีฬาที่ลงเรียน แล้วตามด้วยหัวคอลัมน์วันที่ เช่น 2027-01-19 ใส่ด้านคะแนนเป็นเลข 1–5 หรือชื่อด้านคะแนน เว้นว่างในวันที่ไม่ได้ทำงาน เพิ่มคอลัมน์วันที่ได้ตามต้องการ วันที่ต้องอยู่ในเดือนมกราคม 2570</p>
               <label class="flex items-start gap-2 text-xs text-purple-900">
                 <input id="importSyncUnitDates" type="checkbox" class="mt-0.5" />
                 <span>ปรับวันที่ปฏิบัติงานของแต่ละหน่วยงานตามไฟล์ด้วย (ใช้วันที่ที่มีด้านคะแนนในแถวของหน่วยงานนั้น)</span>
@@ -1627,8 +1616,7 @@
                     <th class="p-2.5">รหัสนักศึกษา</th>
                     <th class="p-2.5">ชื่อ-สกุล</th>
                     <th class="p-2.5">คณะ</th>
-                    <th class="p-2.5 text-center">สิทธิ์</th>
-                    <th class="p-2.5">ด้านคะแนนรายวัน</th>
+                            <th class="p-2.5">ด้านคะแนนรายวัน</th>
                     <th class="p-2.5">วิชากีฬาที่ลงเรียน</th>
                     <th class="p-2.5 text-right">จัดการ</th>
                   </tr>
@@ -2127,8 +2115,7 @@
       const manualDays = new Set(myLogs.filter(l => Number.isFinite(l.manualPoints))
         .map(l => l.date + '|' + l.unitCode));
 
-      if (stu && stu.eligible) {
-        myLogs.forEach(l => {
+      myLogs.forEach(l => {
           const manual = Number.isFinite(l.manualPoints);
           if (!manual && manualDays.has(l.date + '|' + l.unitCode)) {
             logAwardedMap[l.id] = 0;
@@ -2150,9 +2137,6 @@
           catTotals[idx] = Math.round((catTotals[idx] + awarded) * 10) / 10;
           logAwardedMap[l.id] = awarded;
         });
-      } else {
-        myLogs.forEach(l => { logAwardedMap[l.id] = 0; });
-      }
 
       const totalPoints = Math.round(catTotals.reduce((a, b) => a + b, 0) * 10) / 10;
       return { catTotals, totalPoints, logAwardedMap, myLogs };
@@ -2285,13 +2269,13 @@
       };
 
       const students = [
-        { id: '68100001', name: 'นายสมชาย ใจดี', faculty: 'สำนักวิชาวิศวกรรมศาสตร์และเทคโนโลยี', unitCode: 'G01', enrolledSport: 'PED-101 ฟุตบอลเพื่อสุขภาพ', eligible: true, meritCategory: MERIT_CATEGORIES[1], dateSource: 'unit', workPlan: {} },
-        { id: '68100002', name: 'นางสาวสมหญิง รักเรียน', faculty: 'สำนักวิชาพยาบาลศาสตร์', unitCode: 'G01', enrolledSport: 'PED-102 แบดมินตัน', eligible: true, meritCategory: MERIT_CATEGORIES[2], dateSource: 'unit', workPlan: {} },
-        { id: '68100003', name: 'นายธนากร ภูมิใจ', faculty: 'สำนักวิชาวิทยาศาสตร์', unitCode: 'G01', enrolledSport: 'PED-103 วอลเลย์บอล', eligible: true, meritCategory: MERIT_CATEGORIES[0], dateSource: 'unit', workPlan: {} },
-        { id: '68100004', name: 'นายภูริภัทร แสงทอง', faculty: 'สำนักวิชาสารสนเทศศาสตร์', unitCode: 'G01', enrolledSport: 'PED-104 บาสเกตบอล', eligible: true, meritCategory: MERIT_CATEGORIES[3], dateSource: 'unit', workPlan: {} },
-        { id: '68100101', name: 'นายกิตติพงศ์ วัฒนา', faculty: 'สำนักวิชาสารสนเทศศาสตร์', unitCode: 'D01', enrolledSport: 'PED-102 แบดมินตัน', eligible: true, meritCategory: MERIT_CATEGORIES[2], dateSource: 'unit', workPlan: {} },
-        { id: '68100102', name: 'นางสาวปิยะดา สุขสันต์', faculty: 'สำนักวิชาการจัดการ', unitCode: 'D01', enrolledSport: 'PED-103 วอลเลย์บอล', eligible: true, meritCategory: MERIT_CATEGORIES[3], dateSource: 'unit', workPlan: {} },
-        { id: '68100201', name: 'นายณัฐพล ศรีสวัสดิ์', faculty: 'สำนักวิชาวิทยาศาสตร์', unitCode: 'G02', enrolledSport: 'PED-105 ว่ายน้ำ', eligible: true, meritCategory: MERIT_CATEGORIES[1], dateSource: 'unit', workPlan: {} }
+        { id: '68100001', name: 'นายสมชาย ใจดี', faculty: 'สำนักวิชาวิศวกรรมศาสตร์และเทคโนโลยี', unitCode: 'G01', enrolledSport: 'PED-101 ฟุตบอลเพื่อสุขภาพ', meritCategory: MERIT_CATEGORIES[1], dateSource: 'unit', workPlan: {} },
+        { id: '68100002', name: 'นางสาวสมหญิง รักเรียน', faculty: 'สำนักวิชาพยาบาลศาสตร์', unitCode: 'G01', enrolledSport: 'PED-102 แบดมินตัน', meritCategory: MERIT_CATEGORIES[2], dateSource: 'unit', workPlan: {} },
+        { id: '68100003', name: 'นายธนากร ภูมิใจ', faculty: 'สำนักวิชาวิทยาศาสตร์', unitCode: 'G01', enrolledSport: 'PED-103 วอลเลย์บอล', meritCategory: MERIT_CATEGORIES[0], dateSource: 'unit', workPlan: {} },
+        { id: '68100004', name: 'นายภูริภัทร แสงทอง', faculty: 'สำนักวิชาสารสนเทศศาสตร์', unitCode: 'G01', enrolledSport: 'PED-104 บาสเกตบอล', meritCategory: MERIT_CATEGORIES[3], dateSource: 'unit', workPlan: {} },
+        { id: '68100101', name: 'นายกิตติพงศ์ วัฒนา', faculty: 'สำนักวิชาสารสนเทศศาสตร์', unitCode: 'D01', enrolledSport: 'PED-102 แบดมินตัน', meritCategory: MERIT_CATEGORIES[2], dateSource: 'unit', workPlan: {} },
+        { id: '68100102', name: 'นางสาวปิยะดา สุขสันต์', faculty: 'สำนักวิชาการจัดการ', unitCode: 'D01', enrolledSport: 'PED-103 วอลเลย์บอล', meritCategory: MERIT_CATEGORIES[3], dateSource: 'unit', workPlan: {} },
+        { id: '68100201', name: 'นายณัฐพล ศรีสวัสดิ์', faculty: 'สำนักวิชาวิทยาศาสตร์', unitCode: 'G02', enrolledSport: 'PED-105 ว่ายน้ำ', meritCategory: MERIT_CATEGORIES[1], dateSource: 'unit', workPlan: {} }
       ];
 
       const logs = [
@@ -3341,8 +3325,8 @@
       const category = document.getElementById('bulkManualCategory').value;
       const raw = document.getElementById('bulkManualPoints').value;
       if (!validManualScore(raw, category)) return showToast('กรุณาระบุด้านและคะแนนให้ถูกต้องตามเพดานที่ตั้งไว้', 'error');
-      const students = getFilteredWorkStudents().filter(s => s.eligible);
-      if (!students.length) return showToast('ไม่มีนักศึกษาที่มีสิทธิ์ในตารางที่แสดง', 'warn');
+      const students = getFilteredWorkStudents();
+      if (!students.length) return showToast('ไม่พบรายชื่อนักศึกษาในตารางที่แสดง', 'warn');
       selectedStudentIds.clear();
       students.forEach(s => {
         const key = workStudentKey(s.unitCode, s.id);
@@ -3382,22 +3366,21 @@
         const selectionKey = workStudentKey(s.unitCode, s.id);
         const checked = selectedStudentIds.has(selectionKey);
         const attr = ' data-student-id="' + escapeHtml(s.id) + '" data-unit-code="' + escapeHtml(s.unitCode) + '"';
-        const disabled = s.eligible ? '' : ' disabled';
         const unit = findUnit(s.unitCode);
         const saved = isWorkStudentSaved(s, savedKeys);
         return '<tr class="hover:bg-slate-50 ' + (saved ? 'work-student-saved ' : '') + (checked ? 'work-student-selected' : '') + '">' +
-          '<td class="p-3"><input type="checkbox"' + attr + (checked ? ' checked' : '') + (disabled ? ' disabled' : '') +
+          '<td class="p-3"><input type="checkbox"' + attr + (checked ? ' checked' : '') + 
           ' onchange="toggleSelectWorkStu(this.dataset.studentId,this.dataset.unitCode)" class="w-4 h-4 accent-purple-700"></td>' +
           '<td class="p-3">' + renderUnitBadge(s.unitCode) + '<div class="text-xs text-slate-600">' + escapeHtml(unit?.name || '') + '</div></td>' +
           '<td class="p-3 font-mono">' + escapeHtml(s.id) + '</td><td class="p-3">' + escapeHtml(s.name) + '</td>' +
           '<td class="p-3">' + escapeHtml(s.faculty || '-') + '</td>' +
-          '<td class="p-3"><select aria-label="ด้านคะแนน" data-field="category"' + attr + disabled +
+          '<td class="p-3"><select aria-label="ด้านคะแนน" data-field="category"' + attr +
           ' onchange="updateManualScoreDraft(this)" class="w-full sm:w-auto min-w-0 max-w-full rounded-lg border border-slate-300 bg-white p-2">' +
           MERIT_CATEGORIES.map(c => '<option value="' + escapeHtml(c) + '"' + (c === category ? ' selected' : '') + '>' + escapeHtml(c) + '</option>').join('') +
           '</select></td><td class="p-3"><input type="number" aria-label="คะแนนที่กำหนด" min="0" step="0.1" max="' + getDailyMax() +
-          '" data-field="points"' + attr + ' value="' + escapeHtml(points) + '" placeholder="คะแนน"' + disabled +
+          '" data-field="points"' + attr + ' value="' + escapeHtml(points) + '" placeholder="คะแนน"' +
           ' oninput="updateManualScoreDraft(this)" class="w-full sm:w-24 rounded-lg border border-slate-300 p-2"></td>' +
-          '<td class="p-3 text-xs">' + (!s.eligible ? 'ไม่มีสิทธิ์คะแนน' : hasPending ? 'รอส่งข้อมูลกลาง' : manual ? 'กำหนดแล้ว ' + formatScoreValue(manual.manualPoints) + ' คะแนน' : logs.length ? 'มีรายการเวลาแล้ว' : 'ยังไม่บันทึก') +
+          '<td class="p-3 text-xs">' + (hasPending ? 'รอส่งข้อมูลกลาง' : manual ? 'กำหนดแล้ว ' + formatScoreValue(manual.manualPoints) + ' คะแนน' : logs.length ? 'มีรายการเวลาแล้ว' : 'ยังไม่บันทึก') +
           (manual?.scoreReason ? '<div class="wu-score-reason mt-1 whitespace-normal text-slate-500">ที่มา: ' + escapeHtml(manual.scoreReason) + '</div>' : '') + '</td></tr>';
       }).join('') || '<tr><td colspan="8" class="p-8 text-center text-slate-400">ไม่พบรายชื่อนักศึกษาในวันที่เลือก</td></tr>';
       document.getElementById('selectedStuCount').textContent = selectedStudentIds.size;
@@ -3429,7 +3412,6 @@
             <th class="p-3 whitespace-nowrap">รหัสนักศึกษา</th>
             <th class="p-3 whitespace-nowrap">ชื่อ-สกุล</th>
             <th class="p-3 whitespace-nowrap">คณะ</th>
-            <th class="p-3 text-center whitespace-nowrap">สิทธิ์คะแนน</th>
             <th class="p-3 whitespace-nowrap">ด้านคะแนนวันนี้</th>
             <th class="p-3 whitespace-nowrap">วิชากีฬาที่ลงเรียน</th>
             <th class="p-3 text-center whitespace-nowrap">สถานะวันนี้</th>
@@ -3437,7 +3419,7 @@
         `;
       }
 
-      const colSpan = unitMode ? 6 : 9;
+      const colSpan = unitMode ? 6 : 8;
       document.getElementById('workStudentsTbody').innerHTML = list.map(s => {
         const selectionKey = workStudentKey(s.unitCode, s.id);
         const checked = selectedStudentIds.has(selectionKey);
@@ -3462,7 +3444,6 @@
             <td class="p-3 font-mono text-xs font-semibold whitespace-nowrap">${escapeHtml(s.id)}</td>
             <td class="p-3 font-medium whitespace-nowrap">${escapeHtml(s.name)}</td>
             <td class="p-3 text-xs text-slate-600 whitespace-nowrap">${escapeHtml(s.faculty || '-')}</td>
-            <td class="p-3 text-center whitespace-nowrap">${!s.eligibilityConfirmed ? '<span class="rounded-full bg-amber-100 px-2 py-0.5 text-amber-800 font-semibold">รอยืนยัน</span>' : s.eligible ? '<span class="text-emerald-700 font-semibold">มีสิทธิ์</span>' : '<span class="text-slate-400">ไม่มีสิทธิ์</span>'}</td>
             <td class="p-3 text-xs text-indigo-800 whitespace-nowrap">${escapeHtml(todayCat)}</td>
             <td class="p-3 whitespace-nowrap">${renderCourseBadge(s.enrolledSport)}</td>
             <td class="p-3 text-center whitespace-nowrap">${saved ? `<span class="rounded-full bg-emerald-100 text-emerald-800 px-2.5 py-0.5 text-[11px] font-semibold">บันทึกแล้ว (${escapeHtml(timesSummary)})</span>` : dayLogs.length ? '<span class="text-xs text-amber-700">รอส่งข้อมูลกลาง</span>' : '<span class="text-xs text-slate-400">ยังไม่บันทึก</span>'}</td>
@@ -3478,7 +3459,7 @@
       if (selectedStudentIds.has(key)) selectedStudentIds.delete(key); else selectedStudentIds.add(key);
       renderWorkStudents();
     }
-    function selectAllVisibleWork() { getFilteredWorkStudents().filter(s => !isAdmin() || adminEntryMode !== 'manual' || s.eligible).forEach(s => selectedStudentIds.add(workStudentKey(s.unitCode, s.id))); renderWorkStudents(); }
+    function selectAllVisibleWork() { getFilteredWorkStudents().forEach(s => selectedStudentIds.add(workStudentKey(s.unitCode, s.id))); renderWorkStudents(); }
     async function confirmClearWorkSelection() {
       if (!selectedStudentIds.size) return showToast('ยังไม่มีนักศึกษาที่เลือกไว้', 'warn');
       if (!(await openConfirm('ยืนยันการล้างการเลือกหรือไม่?'))) return;
@@ -3496,7 +3477,7 @@
         const { unitCode, studentId } = parseWorkStudentKey(key);
         const baseStudent = state.students.find(s => s.id === studentId);
         const stu = baseStudent ? { ...baseStudent, unitCode } : null;
-        if (!stu || !stu.eligible || !scope.has(unitCode)) continue;
+        if (!stu || !scope.has(unitCode)) continue;
         const plan = getStudentWorkPlan(stu, unitCode);
         if (!Object.hasOwn(plan, activeWorkDate)) continue;
         const old = state.logs.find(l => l.studentId === studentId && l.unitCode === unitCode && l.date === activeWorkDate && Number.isFinite(l.manualPoints));
@@ -5168,7 +5149,6 @@
             <td class="p-2.5 font-mono text-xs font-semibold whitespace-nowrap">${escapeHtml(s.id)}</td>
             <td class="p-2.5 font-medium whitespace-nowrap">${escapeHtml(s.name)}</td>
             <td class="p-2.5 text-xs text-slate-600 whitespace-nowrap">${escapeHtml(s.faculty || '-')}</td>
-            <td class="p-2.5 text-center whitespace-nowrap">${!s.eligibilityConfirmed ? '<span class="rounded-full bg-amber-100 px-2 py-0.5 text-amber-800 font-semibold">รอยืนยัน</span>' : s.eligible ? '<span class="text-emerald-700 font-semibold">มีสิทธิ์</span>' : '<span class="text-slate-400">ไม่มีสิทธิ์</span>'}</td>
             <td class="p-2.5 whitespace-nowrap">
               <details class="text-xs"><summary class="cursor-pointer text-indigo-800 font-semibold">ดูด้านคะแนน ${Object.keys(plan).length} วัน</summary><div class="space-y-1 mt-1">${Object.entries(plan).map(([date, cat]) => `<div>${formatThaiDateShort(date)} • ${escapeHtml(cat)}</div>`).join('')}</div></details>
             </td>
@@ -5178,7 +5158,7 @@
               <button type="button" onclick="deleteStudent('${escapeHtml(s.id)}')" class="rounded-lg bg-rose-50 text-rose-700 px-2 py-1 text-xs font-semibold">ลบ</button>
             </td>
           </tr>`;
-      }).join('') || `<tr><td colspan="8" class="p-6 text-center text-slate-400">ไม่พบรายชื่อนักศึกษา</td></tr>`;
+      }).join('') || `<tr><td colspan="7" class="p-6 text-center text-slate-400">ไม่พบรายชื่อนักศึกษา</td></tr>`;
 
       const pagEl = document.getElementById('dbStudentsPagination');
       if (pagEl) {
@@ -5215,8 +5195,6 @@
         shirtSize: document.getElementById('addStuShirtSize').value.trim(),
         unitCode: document.getElementById('addStuUnitCode').value || 'G01',
         enrolledSport: document.getElementById('addStuEnrolledSport').value.trim() || 'ไม่ได้ลงเรียนวิชากีฬา',
-        eligible: document.getElementById('addStuEligible').value === 'true',
-        eligibilityConfirmed: true,
         meritCategory: Object.values(workPlan)[0] || MERIT_CATEGORIES[0],
         dateSource: 'unit', workPlan
       });
@@ -5243,7 +5221,6 @@
       document.getElementById('editStuShirtSize').value = s.shirtSize || '';
       document.getElementById('editStuUnitCode').value = s.unitCode;
       document.getElementById('editStuEnrolledSport').value = s.enrolledSport || '';
-      document.getElementById('editStuEligible').value = String(Boolean(s.eligible));
       refreshStudentPlanEditor('edit', getStudentWorkPlan(s));
       const m = document.getElementById('editStudentModal'); m.classList.remove('hidden'); m.classList.add('flex');
     }
@@ -5265,10 +5242,8 @@
       s.faculty = document.getElementById('editStuFaculty').value.trim() || '-';
       s.phone = document.getElementById('editStuPhone').value.trim();
       s.shirtSize = document.getElementById('editStuShirtSize').value.trim();
-      s.eligibilityConfirmed = true;
       s.unitCode = document.getElementById('editStuUnitCode').value;
       s.enrolledSport = document.getElementById('editStuEnrolledSport').value.trim() || 'ไม่ได้ลงเรียนวิชากีฬา';
-      s.eligible = document.getElementById('editStuEligible').value === 'true';
       s.workPlan = workPlan;
       if (oldUnit !== s.unitCode) {
         s.dateSource = 'unit';
@@ -5300,9 +5275,9 @@
     function downloadSampleCsvMulti() {
       const dates = Array.from({ length: 14 }, (_, i) => '2027-01-' + String(i + 1).padStart(2, '0'));
       downloadCsvFile('wu-sample-students-dates.csv', [
-        ['รหัสหน่วยงาน', 'ชื่อหน่วยงาน', 'รหัสนักศึกษา', 'ชื่อสกุล', 'คณะ', 'กีฬาที่ลงเรียน', 'สิทธิ์', ...dates],
-        ['G01', findUnit('G01')?.name || 'ชื่อหน่วยงาน G01', '68109001', 'นายทดสอบ ระบบหนึ่ง', 'สำนักวิชาวิทยาศาสตร์', 'ฟุตบอล', 'มีสิทธิ์', ...dates.map((_, i) => i % 2 === 0 ? String(i % 5 + 1) : '')],
-        ['D01', findUnit('D01')?.name || 'ชื่อหน่วยงาน D01', '68109002', 'นางสาวทดสอบ ระบบสอง', 'สำนักวิชาพยาบาลศาสตร์', 'แบดมินตัน', 'มีสิทธิ์', ...dates.map((_, i) => i % 3 === 0 ? '3' : '')]
+        ['รหัสหน่วยงาน', 'ชื่อหน่วยงาน', 'รหัสนักศึกษา', 'ชื่อสกุล', 'คณะ', 'กีฬาที่ลงเรียน', ...dates],
+        ['G01', findUnit('G01')?.name || 'ชื่อหน่วยงาน G01', '68109001', 'นายทดสอบ ระบบหนึ่ง', 'สำนักวิชาวิทยาศาสตร์', 'ฟุตบอล', ...dates.map((_, i) => i % 2 === 0 ? String(i % 5 + 1) : '')],
+        ['D01', findUnit('D01')?.name || 'ชื่อหน่วยงาน D01', '68109002', 'นางสาวทดสอบ ระบบสอง', 'สำนักวิชาพยาบาลศาสตร์', 'แบดมินตัน', ...dates.map((_, i) => i % 3 === 0 ? '3' : '')]
       ]);
       showToast('ดาวน์โหลดไฟล์ตัวอย่าง CSV เรียบร้อย');
     }
@@ -5358,19 +5333,12 @@
         phone: ['เบอร์โทรศัพท์', 'เบอร์โทร', 'โทรศัพท์', 'phone', 'mobile'],
         shirt: ['ขนาดเสื้อ', 'ไซส์เสื้อ', 'sizeเสื้อ', 'shirt size', 'shirtsize'],
         sport: ['กีฬาที่ลงเรียน', 'วิชากีฬาที่ลงเรียน', 'วิชากีฬา', 'วิชาที่ลงเรียน', 'enrolledsport'],
-        eligible: ['สิทธิ์', 'สิทธิ์คะแนนความดี', 'สิทธิ', 'eligible']
       };
       return Object.keys(aliases).find(k => aliases[k].some(a => importHeaderKey(a) === key)) || '';
     }
     function importHeaderDate(value) {
       const text = String(value ?? '').trim().replace(/^(?:ด้านคะแนน|วันที่|date)\s*[:：]?\s*/i, '');
       return importDate(text);
-    }
-    function parseImportEligibility(value) {
-      const text = String(value ?? '').trim().toLowerCase();
-      if (['มีสิทธิ์', 'มีสิทธิ', 'true', '1', 'yes', 'ใช่'].includes(text)) return true;
-      if (['ไม่มีสิทธิ์', 'ไม่มีสิทธิ', 'false', '0', 'no', 'ไม่', 'ไม่ใช่'].includes(text)) return false;
-      return null;
     }
     async function importDatedStudents(rows, columns, dates) {
       const mode = document.getElementById('importScopeMode').value;
@@ -5388,8 +5356,6 @@
         if (!unit) return fail('ไม่พบรหัสหน่วยงานในฐานข้อมูล');
         if (mode === 'SINGLE' && code && code !== unit.code.toUpperCase()) return fail('รหัสไม่ตรงกับหน่วยงานที่เลือก');
         if (unitName && unitName !== unit.name.trim()) return fail('ชื่อหน่วยงานไม่ตรงกับรหัส');
-        const eligible = parseImportEligibility(cell(row, 'eligible'));
-        if (eligible === null) return fail('ระบุสิทธิ์เป็น มีสิทธิ์ หรือ ไม่มีสิทธิ์');
         const plan = {};
         for (const [col, date] of dates) {
           const raw = String(row[col] ?? '').trim();
@@ -5407,7 +5373,7 @@
           enrolledSport: courseRaw, courseEnrolled: !/ไม่ได้ลงเรียน/.test(courseRaw),
           courseCode: courseCodeMatch ? courseCodeMatch[0].replace(/\s+/g, '').toUpperCase() : '',
           courseName: courseCodeMatch ? courseRaw.replace(courseCodeMatch[0], '').trim() : courseRaw,
-          eligible, eligibilityConfirmed: true, meritCategory: Object.values(plan)[0], dateSource: 'custom', workPlan: plan
+          meritCategory: Object.values(plan)[0], dateSource: 'custom', workPlan: plan
         });
       });
       const updates = accepted.filter(s => state.students.some(old => old.id === s.id)).length;
@@ -5479,6 +5445,7 @@
       rows[0].forEach((value, index) => {
         const text = String(value ?? '').trim();
         if (!text) return;
+        if (['สิทธิ์', 'สิทธิ์คะแนนความดี', 'สิทธิ', 'eligible'].includes(importHeaderKey(text))) return;
         const kind = importColumnKind(text);
         if (kind) { if (columns[kind] === undefined) columns[kind] = index; else unknown.push(text); return; }
         const date = importHeaderDate(text);
@@ -5488,10 +5455,10 @@
       const newFormat = columns.unitName !== undefined || dates.length > 0 || (columns.unit === 0 && columns.id !== undefined);
       if (!newFormat) { processLegacyImportedRows(rows); return true; }
       const single = document.getElementById('importScopeMode').value === 'SINGLE';
-      const missing = ['id', 'name', 'faculty', 'sport', 'eligible'].filter(k => columns[k] === undefined);
+      const missing = ['id', 'name', 'faculty', 'sport'].filter(k => columns[k] === undefined);
       if (!single && columns.unit === undefined) missing.push('unit');
       if (missing.length || !dates.length || unknown.length || new Set(dates.map(d => d[1])).size !== dates.length) {
-        importResult('หัวตารางไม่ถูกต้อง: ต้องมีรหัสนักศึกษา ชื่อสกุล คณะ กีฬาที่ลงเรียน สิทธิ์ รหัสหน่วยงาน และหัวคอลัมน์วันที่ไม่ซ้ำ เช่น 2027-01-19' +
+        importResult('หัวตารางไม่ถูกต้อง: ต้องมีรหัสนักศึกษา ชื่อสกุล คณะ กีฬาที่ลงเรียน และรหัสหน่วยงาน และหัวคอลัมน์วันที่ไม่ซ้ำ เช่น 2027-01-19' +
           (unknown.length ? '\nหัวคอลัมน์ที่อ่านไม่ได้: ' + unknown.slice(0, 8).join(', ') : '') +
           (missing.length ? '\nขาดคอลัมน์: ' + missing.join(', ') : ''));
         return false;
@@ -5532,7 +5499,7 @@
         const data = {
           id, name, faculty: String(r[2] ?? '').trim() || '-', unitCode,
           enrolledSport: String(r[4] ?? '').trim() || 'ไม่ได้ลงเรียนวิชากีฬา',
-          eligible: !/ไม่|false|^0$|^no$/i.test(String(r[5] ?? '').trim()), meritCategory: category
+          meritCategory: category
         };
         const existing = state.students.find(student => student.id === id);
         if (existing) {
@@ -5736,7 +5703,7 @@
       code: 'รหัส', name: 'ชื่อ', password: 'รหัสผ่าน', dateMode: 'รูปแบบวันที่',
       startDate: 'วันเริ่มต้น', endDate: 'วันสิ้นสุด', workDates: 'วันที่กำหนดเอง',
       faculty: 'คณะ', unitCode: 'หน่วยงาน', enrolledSport: 'วิชากีฬา',
-      eligible: 'สิทธิ์คะแนน', meritCategory: 'ด้านคะแนนเริ่มต้น', dateSource: 'ที่มาวันที่', scoreReason: 'ที่มาคะแนน',
+      meritCategory: 'ด้านคะแนนเริ่มต้น', dateSource: 'ที่มาวันที่', scoreReason: 'ที่มาคะแนน',
       workPlan: 'ด้านคะแนนรายวัน', date: 'วันที่', studentId: 'รหัสนักศึกษา',
       category: 'ด้านคะแนน', timeText: 'ช่วงเวลา', minutes: 'จำนวนนาที', manualPoints: 'คะแนนที่แอดมินกำหนด',
       dailyMax: 'คะแนนสูงสุดต่อวัน', categoryCaps: 'เพดานคะแนน',
