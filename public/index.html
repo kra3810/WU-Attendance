@@ -820,6 +820,125 @@
 }
 </style>
 
+<style id="admin-workforce-redesign">
+/* A purpose-built workforce workspace: forms and their related registers stay side by side. */
+#tab-database #workforceManagementPanel.wf-workspace{display:grid;gap:22px;min-width:0;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+#tab-database .wf-page-heading{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px 26px;border:1px solid #e5e7ef;border-radius:20px;background:linear-gradient(115deg,#fff 0%,#fbfaff 100%);box-shadow:0 4px 16px #29244708}
+#tab-database .wf-eyebrow{display:block;margin-bottom:6px;color:#8063ac;font-size:10px;font-weight:800;letter-spacing:.14em}
+#tab-database .wf-page-title h3{margin:0;color:#28213e;font-size:clamp(21px,2vw,27px);font-weight:800;letter-spacing:-.035em;line-height:1.25}
+#tab-database .wf-page-title p{margin:7px 0 0;color:#70788c;font-size:12px;line-height:1.65}
+#tab-database .wf-page-tag{flex:0 0 auto;padding:8px 12px;border:1px solid #e8e1f2;border-radius:999px;background:#f8f5fc;color:#573886;font-size:11px;font-weight:750}
+#tab-database #workforceSummary.wf-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0}
+#tab-database #workforceSummary.wf-metrics>div{display:flex;align-items:center;justify-content:space-between;gap:14px;min-width:0;padding:13px 16px;border:1px solid #e5e8ef;border-left:3px solid #8a70b7;border-radius:13px;background:#fff;box-shadow:0 2px 8px #28304a06}
+#tab-database #workforceSummary.wf-metrics>div:nth-child(2){border-left-color:#6390bf}
+#tab-database #workforceSummary.wf-metrics>div:nth-child(3){border-left-color:#55a28a}
+#tab-database #workforceSummary.wf-metrics>div:nth-child(4){border-left-color:#a1a8b6}
+#tab-database #workforceSummary.wf-metrics p:first-child{margin:0;color:#70788b;font-size:11px;line-height:1.45}
+#tab-database #workforceSummary.wf-metrics p:last-child{margin:0;color:#2b2642;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+#tab-database .wf-module{min-width:0;padding:20px;border:1px solid #e4e7ef;border-radius:19px;background:#fff;box-shadow:0 4px 16px #28304a08}
+#tab-database .wf-module-heading{display:flex;align-items:center;gap:12px;min-width:0;margin-bottom:17px}
+#tab-database .wf-step{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:11px;background:#f0ebf8;color:#57378c;font-size:12px;font-weight:850;letter-spacing:.02em}
+#tab-database .wf-module-heading>div{min-width:0;flex:1}
+#tab-database .wf-module-heading h4{margin:0;color:#29243f;font-size:17px;font-weight:800;letter-spacing:-.025em}
+#tab-database .wf-module-heading p{margin:4px 0 0;color:#737c90;font-size:11px;line-height:1.55}
+#tab-database .wf-count{flex:0 0 auto;padding:6px 10px;border:1px solid #e7e3ef;border-radius:999px;background:#f8f7fb;color:#574176;font-size:11px;font-weight:750;white-space:nowrap}
+#tab-database .wf-plan-workspace{display:grid;grid-template-columns:minmax(285px,.72fr) minmax(0,1.7fr);gap:15px;align-items:stretch}
+#tab-database .wf-assignment-workspace{display:grid;grid-template-columns:minmax(290px,.72fr) minmax(0,1.75fr);gap:15px;align-items:start}
+#tab-database .wf-form-panel,#tab-database .wf-data-panel{min-width:0;border:1px solid #e7e9f0;border-radius:15px;background:#fff}
+#tab-database .wf-form-panel{padding:17px;background:#faf9fc}
+#tab-database .wf-panel-heading{margin-bottom:14px}
+#tab-database .wf-panel-heading h5,#tab-database .wf-data-heading h5{margin:0;color:#302946;font-size:14px;font-weight:800;letter-spacing:-.015em}
+#tab-database .wf-panel-heading p,#tab-database .wf-data-heading p{margin:4px 0 0;color:#7a8294;font-size:10.5px;line-height:1.5}
+#tab-database .wf-fields{display:grid;gap:12px;min-width:0}
+#tab-database .wf-fields .wu-field{display:grid;gap:5px;min-width:0}
+#tab-database .wf-fields .wu-field>span,#tab-database .wf-fields label>span{color:#535d73;font-size:11px;font-weight:700;line-height:1.4}
+#tab-database .wf-fields input:not([type=checkbox]),#tab-database .wf-fields select{width:100%;min-width:0;min-height:40px;border:1px solid #dce1eb!important;border-radius:9px!important;background:#fff!important;padding:8px 10px;color:#263047;font-size:12px;box-shadow:none!important}
+#tab-database .wf-number-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;min-width:0}
+#tab-database .wf-calculation-note{margin-top:13px;padding:10px 11px;border-left:3px solid #8aa998;border-radius:8px;background:#f1f7f3;color:#536d60;font-size:10px;line-height:1.6}
+#tab-database .wf-form-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-top:15px;padding-top:13px;border-top:1px solid #e9eaf0}
+#tab-database .wf-form-actions button{min-height:38px;padding:8px 13px!important;border-radius:9px!important;font-size:11px;font-weight:750}
+#tab-database .wf-button-primary{border:1px solid #52328a!important;background:#593892!important;color:#fff!important;box-shadow:0 2px 5px #54348d1b}
+#tab-database .wf-button-primary:hover{background:#472a78!important}
+#tab-database .wf-button-secondary{border:1px solid #dce1e9!important;background:#fff!important;color:#5f687b!important}
+#tab-database .wf-button-secondary:hover{background:#f4f5f8!important}
+#tab-database .wf-data-panel{overflow:hidden}
+#tab-database .wf-data-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;padding:15px 16px;border-bottom:1px solid #e9ebf1;background:#fcfcfe}
+#tab-database .wf-data-heading>div{min-width:0}
+#tab-database .wf-table-hint{color:#9198a7;font-size:10px;white-space:nowrap}
+#tab-database .wf-table-scroll{max-height:420px!important;overflow:auto!important;overscroll-behavior:contain;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:#c6badb transparent}
+#tab-database .staffing-targets-scroll{max-height:390px!important}
+#tab-database .wf-data-table{width:100%;min-width:880px;border-collapse:separate;border-spacing:0;table-layout:auto}
+#tab-database .wf-assignment-table{min-width:820px}
+#tab-database .wf-data-table thead th{position:sticky;top:0;z-index:4;padding:11px 12px;border-bottom:1px solid #e1e5ed;background:#f3f4f8;color:#596278;font-size:10px;font-weight:800;line-height:1.4;text-align:left;white-space:nowrap}
+#tab-database .wf-data-table thead th.text-right{text-align:right}
+#tab-database .wf-data-table tbody td{padding:10px 12px;border-bottom:1px solid #edf0f4;color:#394359;font-size:11px;line-height:1.5;vertical-align:middle}
+#tab-database .wf-data-table tbody tr:last-child td{border-bottom:0}
+#tab-database .wf-data-table tbody tr:nth-child(even){background:#fbfcfe}
+#tab-database .wf-data-table tbody tr:hover{background:#f5f2fa!important}
+#tab-database .wf-data-table tbody td.wu-cell-actions{white-space:nowrap}
+#tab-database .wf-data-table tbody td button{min-height:30px;padding:5px 8px!important;border-radius:7px!important;font-size:10px}
+#tab-database .wf-registry-column{min-width:0}
+#tab-database .wf-registry-panel{display:grid;gap:0}
+#tab-database .wf-registry-heading{border-bottom:0}
+#tab-database .wf-registry-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,240px);align-items:end;gap:10px;padding:13px 16px;border-top:1px solid #eff0f4;border-bottom:1px solid #e9ebf1;background:#fff}
+#tab-database .wf-registry-filters label{display:grid;gap:5px;min-width:0}
+#tab-database .wf-registry-filters label>span{color:#687187;font-size:10px;font-weight:750}
+#tab-database .wf-registry-filters input,#tab-database .wf-registry-filters select{width:100%;min-width:0;height:38px;border:1px solid #dce1e9!important;border-radius:9px!important;background:#fff!important;padding:7px 10px;font-size:11px;color:#344056;box-shadow:none!important}
+#tab-database .wf-selected-student{margin-top:6px;padding:8px 10px;border:1px solid #cfe8da;border-radius:8px;background:#f0faf4;color:#276447;font-size:10px;font-weight:700;line-height:1.5}
+#tab-database .wf-course-fields{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:end;gap:10px}
+#tab-database .wf-course-check{display:flex;align-items:center;gap:8px;min-height:40px;padding:8px 10px;border:1px solid #e0e4eb;border-radius:9px;background:#fff;color:#505b70;font-size:11px;font-weight:650}
+#tab-database .wf-course-check input{flex:0 0 auto}
+#tab-database .wf-daily-plan{margin:0;border-top:1px solid #e8eaf0;background:#fbfaff}
+#tab-database .wf-daily-plan>summary{display:flex;flex-wrap:wrap;align-items:center;gap:5px 12px;padding:13px 16px;cursor:pointer;list-style:none}
+#tab-database .wf-daily-plan>summary::-webkit-details-marker{display:none}
+#tab-database .wf-daily-plan>summary:before{content:"＋";display:grid;place-items:center;flex:0 0 24px;width:24px;height:24px;border:1px solid #e5def0;border-radius:7px;background:#fff;color:#694a99;font-size:14px;font-weight:700}
+#tab-database .wf-daily-plan[open]>summary:before{content:"−"}
+#tab-database .wf-daily-title{color:#3c3154;font-size:12px;font-weight:800}
+#tab-database .wf-daily-context{flex:1 1 100%;padding-left:36px;color:#798195;font-size:10px;line-height:1.5}
+#tab-database .wf-daily-content{padding:0 16px 15px}
+#tab-database .wf-daily-actions{display:flex;justify-content:flex-end;margin-bottom:10px}
+#tab-database .wf-daily-actions button{min-height:30px;padding:5px 9px!important;font-size:10px}
+#tab-database .wf-daily-editor{padding:13px;border:1px solid #e5e0ee;border-radius:11px;background:#fff}
+#tab-database .wf-daily-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#tab-database .wf-daily-fields .wu-field{display:grid;gap:5px;min-width:0}
+#tab-database .wf-daily-fields .wu-field>span{color:#59637a;font-size:10px;font-weight:700}
+#tab-database .wf-daily-fields input,#tab-database .wf-daily-fields select{width:100%;min-width:0;min-height:38px;border:1px solid #dce1e9!important;border-radius:8px!important;background:#fff!important;padding:7px 9px;font-size:11px}
+#tab-database .wf-daily-table-wrap{max-height:280px;overflow:auto;border:1px solid #e8eaf0;border-radius:10px;background:#fff}
+#tab-database .wf-daily-table{min-width:610px}
+#tab-database .wf-daily-table thead th{position:sticky;top:0;z-index:3}
+#tab-database .wf-daily-table tbody td{padding:9px 10px}
+#tab-database #studentAssignmentSection .wf-form-panel{position:relative}
+#tab-database #studentAssignmentSection .wf-form-panel:before,#tab-database #staffingPlanSection .wf-form-panel:before{content:"";position:absolute;left:0;top:15px;bottom:15px;width:3px;border-radius:0 3px 3px 0;background:#8265ad}
+#tab-database #staffingPlanSection .wf-form-panel:before{background:#6f9c86}
+@media(max-width:1100px){
+ #tab-database .wf-plan-workspace,#tab-database .wf-assignment-workspace{grid-template-columns:minmax(0,1fr)}
+ #tab-database .wf-plan-form,#tab-database .wf-assignment-form{max-width:none}
+ #tab-database .wf-fields{grid-template-columns:repeat(2,minmax(0,1fr));}
+ #tab-database .wf-fields>.wf-number-pair,#tab-database .wf-fields>.wf-course-fields{grid-column:1/-1}
+}
+@media(max-width:700px){
+ #tab-database #workforceSummary.wf-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #tab-database .wf-page-heading{align-items:flex-start;padding:18px;gap:10px}
+ #tab-database .wf-page-tag{font-size:10px}
+ #tab-database .wf-module{padding:13px;border-radius:15px}
+ #tab-database .wf-module-heading{align-items:flex-start;gap:9px;margin-bottom:13px}
+ #tab-database .wf-module-heading h4{font-size:15px}
+ #tab-database .wf-module-heading p{font-size:10px}
+ #tab-database .wf-module-heading .wf-count{margin-left:auto}
+ #tab-database .wf-fields{grid-template-columns:minmax(0,1fr)}
+ #tab-database .wf-fields>.wf-number-pair,#tab-database .wf-fields>.wf-course-fields{grid-column:auto}
+ #tab-database .wf-registry-filters{grid-template-columns:minmax(0,1fr)}
+ #tab-database .wf-data-heading{padding:13px}
+ #tab-database .wf-daily-content{padding:0 12px 12px}
+ #tab-database .wf-daily-fields{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:420px){
+ #tab-database #workforceSummary.wf-metrics>div{align-items:flex-start;flex-direction:column;gap:8px;padding:11px}
+ #tab-database .wf-page-heading{flex-direction:column}
+ #tab-database .wf-number-pair,#tab-database .wf-course-fields{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen antialiased selection:bg-purple-200 selection:text-purple-900">
 
@@ -1956,106 +2075,143 @@
             </div>
             </section>
 
-            <section id="workforceManagementPanel" data-event-section="staffing" class="event-admin-section hidden rounded-3xl border border-purple-200 bg-white p-4 sm:p-5 space-y-5">
-              <header class="flex flex-wrap items-start justify-between gap-3">
-                <div><h3 class="text-lg font-bold text-purple-950">กำลังคนและการมอบหมาย</h3><p class="mt-1 text-xs text-slate-600">ทำงานตามลำดับเดียวกัน: วางแผนจำนวนคน → มอบหมายรายชื่อจริง → กำหนดแผนคะแนนรายวัน</p></div>
-                <span class="rounded-full bg-purple-100 px-3 py-1.5 text-xs font-bold text-purple-900">จัดการกำลังคน</span>
-              </header>
-              <p class="text-[11px] text-slate-500">ตัวเลขนี้นับจากรายชื่อที่บันทึกจริง ไม่ใช่จำนวนเป้าหมายจากเอกสารต้นฉบับ</p>
-              <div id="workforceSummary" class="grid grid-cols-2 lg:grid-cols-4 gap-2" aria-live="polite">
-                <div class="rounded-xl border border-slate-200 bg-slate-50 p-3"><p class="text-[11px] text-slate-500">รายการมอบหมายทั้งหมด</p><p class="mt-1 text-xl font-bold text-slate-900">0</p></div>
+            <section id="workforceManagementPanel" data-event-section="staffing" class="event-admin-section hidden wf-workspace">
+  <header class="wf-page-heading">
+    <div class="wf-page-title">
+      <span class="wf-eyebrow">EVENT STAFFING</span>
+      <h3>กำลังคนและการมอบหมาย</h3>
+      <p>วางแผนจำนวนที่ต้องการ บันทึกรายชื่อนักศึกษาจริง และจัดแผนคะแนนให้แต่ละรายการมอบหมาย</p>
+    </div>
+    <span class="wf-page-tag">จัดการกำลังคน</span>
+  </header>
+
+  <div id="workforceSummary" class="wf-metrics" aria-live="polite">
+    <div><p>รายการมอบหมายจริง</p><p>0</p></div>
+  </div>
+
+  <section id="staffingPlanSection" class="wf-module wf-plan-module">
+    <div class="wf-module-heading">
+      <span class="wf-step">01</span>
+      <div><h4>เป้าหมายกำลังคน</h4><p>กำหนดจำนวนที่ต้องการและแหล่งจัดหาไว้เป็นแผน ไม่ใช่รายชื่อนักศึกษาที่มอบหมายจริง</p></div>
+      <span id="staffingTargetCountBadge" class="wf-count">0 รายการ</span>
+    </div>
+    <div class="wf-plan-workspace">
+      <div class="wf-form-panel wf-plan-form">
+        <div class="wf-panel-heading"><h5>กำหนดเป้าหมาย</h5><p>กรอกจำนวนที่ต้องการและแบ่งแหล่งจัดหา</p></div>
+        <input id="editStaffTargetId" type="hidden" />
+        <div class="wf-fields">
+          <label class="wu-field"><span>หน่วยงานที่เกี่ยวข้อง (ไม่เลือกก็ได้)</span><select id="staffTargetUnitSelect" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"></select></label>
+          <label class="wu-field"><span>ชื่อเป้าหมาย / กลุ่มงาน</span><input id="staffTargetLabel" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" placeholder="ชื่อหน่วยงานหรือกลุ่มงานย่อย" /></label>
+          <label class="wu-field"><span>จำนวนที่ต้องการทั้งหมด</span><input id="staffTargetRequired" type="number" min="0" step="1" value="0" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" /></label>
+          <div class="wf-number-pair">
+            <label class="wu-field"><span>หน่วยงานจัดหาเอง</span><input id="staffTargetSelf" type="number" min="0" step="1" value="0" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" /></label>
+            <label class="wu-field"><span>ส่วนกลางจัดให้</span><input id="staffTargetCentral" type="number" min="0" step="1" value="0" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" /></label>
+          </div>
+          <label class="wu-field"><span>หมายเหตุ</span><input id="staffTargetNotes" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" placeholder="รายละเอียดเพิ่มเติม (ถ้ามี)" /></label>
+        </div>
+        <div class="wf-calculation-note">จำนวนที่ยังไม่ระบุแหล่งจัดหา คำนวณจากจำนวนที่ต้องการทั้งหมด หักจำนวนที่หน่วยงานและส่วนกลางระบุไว้</div>
+        <div class="wf-form-actions">
+          <button type="button" onclick="resetStaffTargetForm()" class="wf-button-secondary">ล้างข้อมูล</button>
+          <button type="button" onclick="saveStaffingTarget()" class="wf-button-primary">บันทึกเป้าหมาย</button>
+        </div>
+      </div>
+      <div class="wf-data-panel wf-plan-data">
+        <div class="wf-data-heading">
+          <div><h5>ตารางเป้าหมายกำลังคน</h5><p>รายการเป้าหมายและจำนวนแยกตามแหล่งจัดหา</p></div>
+          <span class="wf-table-hint">เลื่อนภายในตารางได้</span>
+        </div>
+        <div class="wu-table-wrap staffing-targets-scroll wf-table-scroll" role="region" aria-label="ตารางเป้าหมายกำลังคน" tabindex="0">
+          <table class="wf-data-table w-full text-xs text-left">
+            <thead><tr><th>เป้าหมาย / กลุ่มงาน</th><th>หน่วยงาน</th><th class="text-right">ต้องการทั้งหมด</th><th class="text-right">หน่วยงานจัดหาเอง (แผน)</th><th class="text-right">ส่วนกลางจัดให้ (แผน)</th><th class="text-right">ยังไม่ระบุแหล่ง</th><th class="text-right">จัดการ</th></tr></thead>
+            <tbody id="staffingTargetsTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="studentAssignmentSection" class="wf-module wf-assignment-module">
+    <div class="wf-module-heading">
+      <span class="wf-step">02</span>
+      <div><h4>รายชื่อนักศึกษาที่มอบหมาย</h4><p>หนึ่งแถวคือหนึ่งการมอบหมาย นักศึกษาหนึ่งคนสามารถมีหลายรายการได้เมื่ออยู่ต่างหน่วยงาน</p></div>
+      <span id="assignmentCountBadge" class="wf-count">0 รายการ</span>
+    </div>
+    <div class="wf-assignment-workspace">
+      <div class="wf-form-panel wf-assignment-form">
+        <div class="wf-panel-heading"><h5>เพิ่ม / แก้ไขการมอบหมาย</h5><p>เลือกนักศึกษาและหน่วยงานก่อนบันทึก</p></div>
+        <input id="editAssignmentId" type="hidden" />
+        <div class="wf-fields">
+          <div id="assignmentStudentPicker" class="wu-field relative">
+            <label for="assignmentStudentSearch"><span>นักศึกษา</span><input id="assignmentStudentSearch" type="search" role="combobox" aria-autocomplete="list" aria-controls="assignmentStudentResults" aria-expanded="false" autocomplete="off" oninput="searchAssignmentStudents()" onkeydown="handleAssignmentStudentSearchKeydown(event)" placeholder="ค้นหารหัสหรือชื่อ..." class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm" /></label>
+            <select id="assignmentStudentSelect" class="hidden" aria-hidden="true" tabindex="-1"><option value="">เลือกนักศึกษา</option></select>
+            <div id="assignmentStudentSelected" class="wf-selected-student hidden" aria-live="polite"></div>
+            <div id="assignmentStudentResults" role="listbox" class="absolute left-0 right-0 top-full z-30 mt-1 hidden max-h-72 overflow-y-auto rounded-xl border border-slate-200 bg-white p-1 shadow-xl"></div>
+          </div>
+          <label class="wu-field"><span>หน่วยงานที่ได้รับมอบหมาย</span><select id="assignmentUnitSelect" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm"></select></label>
+          <div class="wf-number-pair">
+            <label class="wu-field"><span>แหล่งที่มาของรายชื่อจริง</span><select id="assignmentRecruitmentSource" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm"><option value="unclassified">ยังไม่ระบุ</option><option value="unit">หน่วยงานจัดหาเอง</option><option value="central">ส่วนกลางจัดให้</option></select></label>
+            <label class="wu-field"><span>ขนาดเสื้อ</span><input id="assignmentShirtSize" placeholder="เช่น M (40/27)" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm" /></label>
+          </div>
+          <div class="wf-course-fields">
+            <label class="wf-course-check"><input id="assignmentCourseEnrolled" type="checkbox" class="h-4 w-4 accent-purple-700" /><span>เรียนรายวิชากีฬา</span></label>
+            <label class="wu-field"><span>รหัสวิชา (ถ้ามี)</span><input id="assignmentCourseCode" placeholder="เช่น CSP67-157" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" /></label>
+          </div>
+          <label class="wu-field"><span>หมายเหตุการมอบหมาย</span><input id="assignmentNotes" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm" placeholder="รายละเอียดเพิ่มเติม (ถ้ามี)" /></label>
+        </div>
+        <div class="wf-form-actions">
+          <button type="button" onclick="resetAssignmentForm()" class="wf-button-secondary">ล้างข้อมูล</button>
+          <button type="button" onclick="saveStudentAssignment()" class="wf-button-primary">บันทึกการมอบหมาย</button>
+        </div>
+      </div>
+
+      <div class="wf-registry-column">
+        <div class="wf-data-panel wf-registry-panel">
+          <div class="wf-data-heading wf-registry-heading">
+            <div><h5>ทะเบียนรายการมอบหมายจริง</h5><p>ตรวจสอบ แก้ไข และจัดแผนรายวันจากรายการในทะเบียนนี้</p></div>
+            <span id="studentAssignmentListCount" class="wf-count">0 รายการ</span>
+          </div>
+          <div class="wf-registry-filters">
+            <label class="wf-search-control"><span>ค้นหารายการ</span><input id="assignmentSearch" oninput="renderEventAdminTables()" type="search" placeholder="รหัสนักศึกษา ชื่อ หรือหน่วยงาน..." /></label>
+            <label class="wf-unit-control"><span>กรองหน่วยงาน</span><select id="assignmentUnitFilter" onchange="renderEventAdminTables()"></select></label>
+          </div>
+          <div class="wu-table-wrap assignment-records-wrap assignment-registry-scroll wf-table-scroll" role="region" aria-label="ทะเบียนรายการมอบหมายจริง" tabindex="0">
+            <table class="wf-data-table wf-assignment-table text-xs text-left">
+              <thead><tr><th>หน่วยงาน</th><th>รหัสนักศึกษา</th><th>ชื่อ-สกุล</th><th>แหล่งรายชื่อ (จริง)</th><th>เสื้อ</th><th>รายวิชา</th><th class="text-right">ดำเนินการ</th></tr></thead>
+              <tbody id="studentAssignmentsTbody"></tbody>
+            </table>
+          </div>
+          <details id="assignmentDailyPlanSection" class="wf-daily-plan">
+            <summary>
+              <span class="wf-daily-title">แผนคะแนนความดีรายวัน</span>
+              <span id="assignmentPlanContext" class="wf-daily-context">ยังไม่ได้เลือกรายการ • เลือก “แผนรายวัน” จากแถวในทะเบียน</span>
+            </summary>
+            <div class="wf-daily-content">
+              <div class="wf-daily-actions"><button type="button" onclick="clearAssignmentPlanSelection()" class="wf-button-secondary">ยกเลิกการเลือกรายการ</button></div>
+              <div id="assignmentPlanEditor" class="hidden wf-daily-editor">
+                <div class="wf-daily-fields">
+                  <label class="wu-field"><span>วันที่</span><input id="assignmentActivityDate" type="date" class="rounded-xl border border-indigo-200 bg-white px-3 py-2 text-sm" /></label>
+                  <label class="wu-field"><span>ประเภทวัน</span><select id="assignmentActivityType" class="rounded-xl border border-indigo-200 bg-white px-3 py-2 text-sm"><option value="work_day">วันปฏิบัติงาน</option><option value="preparation">เตรียมงาน</option><option value="general_meeting">ประชุมรวม</option><option value="unit_meeting">ประชุมหน่วยงาน</option><option value="custom">อื่น ๆ</option></select></label>
+                  <label class="wu-field"><span>หมวดคะแนนความดี</span><select id="assignmentActivityMerit" class="rounded-xl border border-indigo-200 bg-white px-3 py-2 text-sm"></select></label>
+                  <label class="wu-field"><span>คะแนนตามแผน (ถ้ามี)</span><input id="assignmentActivityPoints" type="number" min="0" step="0.5" class="rounded-xl border border-indigo-200 bg-white px-3 py-2 text-sm" placeholder="ไม่ระบุก็ได้" /></label>
+                </div>
+                <input id="editAssignmentActivityId" type="hidden" />
+                <div class="wf-form-actions"><button type="button" onclick="resetAssignmentActivityForm()" class="wf-button-secondary">ล้างข้อมูล</button><button type="button" onclick="saveAssignmentActivity()" class="wf-button-primary">บันทึกแผนรายวัน</button></div>
               </div>
+              <div class="wu-table-wrap wf-daily-table-wrap">
+                <table class="wf-data-table wf-daily-table text-xs text-left">
+                  <thead><tr><th>วันที่</th><th>ประเภทกิจกรรม</th><th>หมวดคะแนน</th><th class="text-right">คะแนนตามแผน</th><th class="text-right">จัดการ</th></tr></thead>
+                  <tbody id="assignmentActivitiesTbody"><tr><td colspan="5">เลือกรายการมอบหมายจากทะเบียนเพื่อดูแผนคะแนนรายวัน</td></tr></tbody>
+                </table>
+              </div>
+            </div>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+</section>
 
-              <section id="staffingPlanSection" class="rounded-2xl border border-emerald-200 bg-emerald-50/30 p-3 sm:p-4 space-y-3">
-                <div class="flex flex-wrap items-start justify-between gap-2"><div><h4 class="font-bold text-emerald-950">1. เป้าหมายกำลังคน</h4><p class="mt-0.5 text-xs text-slate-600">ตัวเลขส่วนนี้คือจำนวนที่วางแผนไว้ ยังไม่ใช่จำนวนรายชื่อนักศึกษาที่มอบหมายจริง</p></div><span class="rounded-full bg-emerald-100 px-3 py-1 text-[11px] font-bold text-emerald-900">แผนกำลังคน</span></div>
-                <input id="editStaffTargetId" type="hidden" />
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-                  <label class="wu-field"><span>ผูกกับหน่วยงาน (ไม่เลือกได้)</span><select id="staffTargetUnitSelect" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"></select></label>
-                  <label class="wu-field"><span>ชื่อเป้าหมาย / กลุ่มงาน</span><input id="staffTargetLabel" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" placeholder="ชื่อหน่วยงานหรือกลุ่มงานย่อย" /></label>
-                  <label class="wu-field"><span>จำนวนที่ต้องการทั้งหมด</span><input id="staffTargetRequired" type="number" min="0" step="1" value="0" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" /></label>
-                  <label class="wu-field"><span>หน่วยงานจะจัดหาเอง</span><input id="staffTargetSelf" type="number" min="0" step="1" value="0" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" /></label>
-                  <label class="wu-field"><span>ส่วนกลางจะจัดให้</span><input id="staffTargetCentral" type="number" min="0" step="1" value="0" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" /></label>
-                </div>
-                <p class="rounded-xl bg-emerald-50 px-3 py-2 text-[11px] leading-relaxed text-emerald-900">จำนวนที่ยังไม่ระบุแหล่งจัดหา = จำนวนที่ต้องการทั้งหมด − หน่วยงานจะจัดหาเอง − ส่วนกลางจะจัดให้ (ระบบคำนวณให้อัตโนมัติ)</p>
-                <label class="wu-field"><span>หมายเหตุของเป้าหมาย</span><input id="staffTargetNotes" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" /></label>
-                <div class="flex flex-wrap justify-end gap-2"><button type="button" onclick="resetStaffTargetForm()" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold">ล้างแบบฟอร์มเป้าหมาย</button><button type="button" onclick="saveStaffingTarget()" class="rounded-xl bg-emerald-700 hover:bg-emerald-800 px-4 py-2 text-xs font-semibold text-white">บันทึกเป้าหมาย</button></div>
-                <div class="rounded-xl border border-slate-200 bg-white">
-                  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-3 py-3">
-                    <h5 class="text-sm font-bold text-slate-800">ตารางเป้าหมายกำลังคน</h5>
-                    <span id="staffingTargetCountBadge" class="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-700">0 รายการ</span>
-                  </div>
-                  <div class="wu-table-wrap admin-table-wrap staffing-targets-scroll">
-                    <table class="wu-table-wide responsive-records w-full text-xs text-left">
-                      <thead class="bg-slate-50 text-slate-700"><tr><th class="p-3">เป้าหมาย / กลุ่มงาน</th><th class="p-3">หน่วยงาน</th><th class="p-3 text-right">ต้องการทั้งหมด</th><th class="p-3 text-right">หน่วยงานจัดหาเอง (แผน)</th><th class="p-3 text-right">ส่วนกลางจัดให้ (แผน)</th><th class="p-3 text-right">ยังไม่ระบุแหล่ง</th><th class="p-3 text-right">จัดการ</th></tr></thead>
-                      <tbody id="staffingTargetsTbody" class="divide-y divide-slate-100"></tbody>
-                    </table>
-                  </div>
-                </div>
-              </section>
-
-              <section id="studentAssignmentSection" class="rounded-2xl border border-purple-200 bg-purple-50/30 p-3 sm:p-4 space-y-3">
-                <div class="flex flex-wrap items-start justify-between gap-2"><div><h4 class="font-bold text-purple-950">2. รายชื่อนักศึกษาที่มอบหมาย</h4><p class="mt-0.5 text-xs text-slate-600">หนึ่งรายการคือการมอบหมายนักศึกษาให้หนึ่งหน่วยงาน นักศึกษาหนึ่งคนจึงมีได้หลายรายการเมื่ออยู่หลายหน่วยงาน</p></div><span id="assignmentCountBadge" class="rounded-full bg-purple-100 text-purple-900 px-3 py-1 text-xs font-bold">0 รายการ</span></div>
-                <input id="editAssignmentId" type="hidden" />
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
-                  <div id="assignmentStudentPicker" class="wu-field relative">
-                    <label for="assignmentStudentSearch" class="block"><span class="mb-1 block">นักศึกษา</span><input id="assignmentStudentSearch" type="search" role="combobox" aria-autocomplete="list" aria-controls="assignmentStudentResults" aria-expanded="false" autocomplete="off" oninput="searchAssignmentStudents()" onkeydown="handleAssignmentStudentSearchKeydown(event)" placeholder="ค้นหารหัสหรือชื่อ ไม่ต้องเลื่อนรายชื่อทั้งหมด..." class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm" /></label>
-                    <select id="assignmentStudentSelect" class="hidden" aria-hidden="true" tabindex="-1"><option value="">เลือกนักศึกษา</option></select>
-                    <div id="assignmentStudentSelected" class="mt-1 hidden rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-900" aria-live="polite"></div>
-                    <div id="assignmentStudentResults" role="listbox" class="absolute left-0 right-0 top-full z-30 mt-1 hidden max-h-72 overflow-y-auto rounded-xl border border-slate-200 bg-white p-1 shadow-xl"></div>
-                  </div>
-                  <label class="wu-field"><span>หน่วยงานที่ได้รับมอบหมาย</span><select id="assignmentUnitSelect" class="rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm"></select></label>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-                  <label class="wu-field"><span>แหล่งที่มาของรายชื่อ (ข้อมูลจริง)</span><select id="assignmentRecruitmentSource" class="rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm"><option value="unclassified">ยังไม่ระบุ</option><option value="unit">หน่วยงานจัดหาเอง</option><option value="central">ส่วนกลางจัดให้</option></select></label>
-                  <label class="wu-field"><span>ขนาดเสื้อ</span><input id="assignmentShirtSize" placeholder="เช่น M (40/27)" class="rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm" /></label>
-                  <div class="wu-field rounded-xl border border-slate-200 bg-white p-3"><span class="mb-2 block">ข้อมูลรายวิชา</span><label class="flex items-center gap-2 text-sm"><input id="assignmentCourseEnrolled" type="checkbox" class="h-4 w-4 accent-purple-700" /> เรียนรายวิชากีฬา</label><label class="mt-2 block"><span class="mb-1 block text-xs text-slate-500">รหัสวิชา (ถ้ามี)</span><input id="assignmentCourseCode" placeholder="เช่น CSP67-157" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" /></label></div>
-                </div>
-                <label class="wu-field"><span>หมายเหตุการมอบหมาย</span><input id="assignmentNotes" class="rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm" /></label>
-                <div class="flex flex-wrap items-center justify-between gap-2 border-t border-purple-100 pt-3"><p class="text-[11px] text-slate-500">กรอกนักศึกษาและหน่วยงานก่อนบันทึก • ตรวจสอบรายการซ้ำให้อัตโนมัติ</p><div class="flex flex-wrap justify-end gap-2"><button type="button" onclick="resetAssignmentForm()" class="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold">ล้างแบบฟอร์ม</button><button type="button" onclick="saveStudentAssignment()" class="rounded-xl bg-purple-700 hover:bg-purple-800 px-4 py-2 text-xs font-semibold text-white">บันทึกการมอบหมาย</button></div></div>
-                <div class="assignment-registry-area">
-                  <div class="assignment-toolbar"><input id="assignmentSearch" oninput="renderEventAdminTables()" type="search" aria-label="ค้นหารายการมอบหมาย" placeholder="ค้นหารหัส ชื่อ หรือหน่วยงาน..." /><label for="assignmentUnitFilter">หน่วยงาน<select id="assignmentUnitFilter" onchange="renderEventAdminTables()" aria-label="กรองตามหน่วยงาน"></select></label></div>
-                  <details id="assignmentDailyPlanSection" class="rounded-2xl border border-indigo-200 bg-indigo-50/40 p-3 sm:p-4">
-                <summary class="cursor-pointer list-none">
-                  <span class="font-bold text-indigo-950">แผนคะแนนความดีรายวัน</span>
-                  <span id="assignmentPlanContext" class="mt-1 block text-xs font-normal text-slate-600">ยังไม่ได้เลือกรายการมอบหมาย • เลือก “แผนรายวัน” จากแถวรายชื่อเพื่อจัดการ</span>
-                </summary>
-                  <div class="mt-3 space-y-3">
-                  <div class="flex justify-end"><button type="button" onclick="clearAssignmentPlanSelection()" class="rounded-xl border border-indigo-200 bg-white px-3 py-1.5 text-xs font-semibold text-indigo-800">ยกเลิกการเลือกรายการ</button></div>
-                <div id="assignmentPlanEditor" class="hidden space-y-3">
-                  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-                    <label class="wu-field"><span>วันที่</span><input id="assignmentActivityDate" type="date" class="rounded-xl border border-indigo-200 bg-white px-3 py-2 text-sm" /></label>
-                    <label class="wu-field"><span>ประเภทวัน</span><select id="assignmentActivityType" class="rounded-xl border border-indigo-200 bg-white px-3 py-2 text-sm"><option value="work_day">วันปฏิบัติงาน</option><option value="preparation">เตรียมงาน</option><option value="general_meeting">ประชุมรวม</option><option value="unit_meeting">ประชุมหน่วยงาน</option><option value="custom">อื่น ๆ</option></select></label>
-                    <label class="wu-field"><span>หมวดคะแนนความดี</span><select id="assignmentActivityMerit" class="rounded-xl border border-indigo-200 bg-white px-3 py-2 text-sm"></select></label>
-                    <label class="wu-field"><span>คะแนนตามแผน (ถ้ามี)</span><input id="assignmentActivityPoints" type="number" min="0" step="0.5" class="rounded-xl border border-indigo-200 bg-white px-3 py-2 text-sm" placeholder="ไม่ระบุก็ได้" /></label>
-                  </div>
-                  <input id="editAssignmentActivityId" type="hidden" />
-                  <div class="flex flex-wrap justify-end gap-2"><button type="button" onclick="resetAssignmentActivityForm()" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold">ล้าง</button><button type="button" onclick="saveAssignmentActivity()" class="rounded-xl bg-indigo-700 hover:bg-indigo-800 px-4 py-2 text-xs font-semibold text-white">บันทึกแผนคะแนนรายวัน</button></div>
-                </div>
-                <div class="wu-table-wrap rounded-xl border border-slate-200 bg-white"><table class="w-full min-w-[620px] text-xs text-left">
-                  <thead class="sticky top-0 bg-slate-50"><tr><th class="p-2">วันที่</th><th class="p-2">ประเภทกิจกรรม</th><th class="p-2">หมวดคะแนน</th><th class="p-2 text-right">คะแนนตามแผน</th><th class="p-2 text-right">จัดการ</th></tr></thead>
-                  <tbody id="assignmentActivitiesTbody" class="divide-y divide-slate-100"><tr><td colspan="5" class="p-4 text-center text-slate-400">เลือกรายการมอบหมายเพื่อดูแผนคะแนนรายวัน</td></tr></tbody>
-                </table></div>
-                  </div>
-                  </details>
-                  <div class="rounded-xl border border-slate-200 bg-white">
-                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-3 py-3">
-                      <h5 class="text-sm font-bold text-slate-800">ทะเบียนรายการมอบหมายจริง</h5>
-                      <span id="studentAssignmentListCount" class="rounded-full bg-purple-100 px-2.5 py-1 text-[11px] font-bold text-purple-800">0 รายการ</span>
-                    </div>
-                    <div class="wu-table-wrap assignment-records-wrap admin-table-wrap assignment-registry-scroll">
-                      <table class="wu-table-wide responsive-records admin-data-table w-full text-xs text-left">
-                        <thead class="bg-slate-50"><tr><th class="p-3">หน่วยงาน</th><th class="p-3">รหัสนักศึกษา</th><th class="p-3">ชื่อ-สกุล</th><th class="p-3">แหล่งรายชื่อ (จริง)</th><th class="p-3">เสื้อ</th><th class="p-3">รายวิชา</th><th class="p-3 text-right">ดำเนินการ</th></tr></thead>
-                        <tbody id="studentAssignmentsTbody" class="divide-y divide-slate-100"></tbody>
-                      </table>
-                    </div>
-                  </div>
-                </div>
-              </section>
-
-
-            </section>
-
-            <section id="event-admin-section-benefits" data-event-section="benefits" class="event-admin-section hidden space-y-4">
+<section id="event-admin-section-benefits" data-event-section="benefits" class="event-admin-section hidden space-y-4">
             <div class="rounded-2xl border border-amber-200 bg-white p-4 sm:p-5 space-y-3">
               <div><h3 class="font-bold text-slate-900">สิทธิประโยชน์และคะแนน</h3><p class="text-xs text-slate-500">เพิ่มหรือแก้ไขค่าอาหาร เสื้อสตาฟ เกียรติบัตร และคะแนนของแต่ละหน่วยงาน</p></div>
               <input id="editUnitBenefitId" type="hidden" />
