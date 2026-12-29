@@ -86,8 +86,9 @@
     }
     .admin-data-table td button { max-width: 100%; white-space: normal; }
     .admin-data-table tbody tr { content-visibility: auto; contain-intrinsic-size: auto 54px; }
-    .event-admin-scroll-list { max-height: 340px; overflow: auto; overscroll-behavior: contain; }
-    .assignment-records-wrap { max-height: 360px !important; }
+    /* Admin record lists: keep full records visible in the page; avoid nested scroll traps */
+    .event-admin-scroll-list { max-height: none !important; overflow-x: auto; overflow-y: visible !important; overscroll-behavior: auto; }
+    .assignment-records-wrap { max-height: none !important; overflow-x: auto; overflow-y: visible !important; }
     .event-target-card { display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(4, minmax(0, 1fr)); gap: 8px; align-items: center; }
     @media (max-width: 900px) { .event-target-card { grid-template-columns: minmax(0, 1fr) repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 560px) { .event-target-card { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -1732,7 +1733,7 @@
                     <span id="staffingTargetCountBadge" class="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-700">0 รายการ</span>
                   </div>
                   <div class="overflow-x-auto">
-                    <table class="w-full min-w-[820px] text-xs text-left">
+                    <table class="wu-table-wide responsive-records w-full text-xs text-left">
                       <thead class="bg-slate-50 text-slate-700"><tr><th class="p-3">เป้าหมาย / กลุ่มงาน</th><th class="p-3">หน่วยงาน</th><th class="p-3 text-right">ต้องการทั้งหมด</th><th class="p-3 text-right">หน่วยงานจัดหาเอง (แผน)</th><th class="p-3 text-right">ส่วนกลางจัดให้ (แผน)</th><th class="p-3 text-right">ยังไม่ระบุแหล่ง</th><th class="p-3 text-right">จัดการ</th></tr></thead>
                       <tbody id="staffingTargetsTbody" class="divide-y divide-slate-100"></tbody>
                     </table>
@@ -1766,8 +1767,8 @@
                       <h5 class="text-sm font-bold text-slate-800">ทะเบียนรายการมอบหมายจริง</h5>
                       <span id="studentAssignmentListCount" class="rounded-full bg-purple-100 px-2.5 py-1 text-[11px] font-bold text-purple-800">0 รายการ</span>
                     </div>
-                    <div class="assignment-records-wrap overflow-x-auto">
-                      <table class="admin-data-table w-full min-w-[900px] text-xs text-left">
+                    <div class="assignment-records-wrap">
+                      <table class="wu-table-wide responsive-records admin-data-table w-full text-xs text-left">
                         <thead class="bg-slate-50"><tr><th class="p-3">หน่วยงาน</th><th class="p-3">รหัสนักศึกษา</th><th class="p-3">ชื่อ-สกุล</th><th class="p-3">แหล่งรายชื่อ (จริง)</th><th class="p-3">เสื้อ</th><th class="p-3">รายวิชา</th><th class="p-3 text-right">ดำเนินการ</th></tr></thead>
                         <tbody id="studentAssignmentsTbody" class="divide-y divide-slate-100"></tbody>
                       </table>
@@ -1817,7 +1818,7 @@
               <div class="flex justify-end gap-2"><button type="button" onclick="resetBenefitForm()" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold">ล้าง</button><button type="button" onclick="saveUnitBenefit()" class="rounded-xl bg-amber-600 hover:bg-amber-700 px-4 py-2 text-xs font-semibold text-white">บันทึกสิทธิประโยชน์</button></div>
               <details id="unitBenefitListDetails" class="rounded-xl border border-slate-200 bg-white">
                 <summary class="flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-3 text-xs font-semibold text-slate-800"><span>ทะเบียนสิทธิประโยชน์รายหน่วยงาน</span><span id="unitBenefitCountBadge" class="rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-bold text-amber-900">0 รายการ</span></summary>
-                <div class="event-admin-scroll-list overflow-auto rounded-b-xl border-t border-slate-100"><table class="w-full min-w-[680px] text-xs text-left"><thead class="sticky top-0 z-10 bg-slate-50"><tr><th class="p-2">หน่วยงาน</th><th class="p-2">ประเภท</th><th class="p-2">ชื่อ</th><th class="p-2 text-right">จำนวน/คะแนน</th><th class="p-2 text-right">จัดการ</th></tr></thead><tbody id="unitBenefitsTbody" class="divide-y divide-slate-100"></tbody></table></div>
+                <div class="overflow-x-auto rounded-b-xl border-t border-slate-100"><table class="w-full min-w-[680px] text-xs text-left"><thead class="sticky top-0 z-10 bg-slate-50"><tr><th class="p-2">หน่วยงาน</th><th class="p-2">ประเภท</th><th class="p-2">ชื่อ</th><th class="p-2 text-right">จำนวน/คะแนน</th><th class="p-2 text-right">จัดการ</th></tr></thead><tbody id="unitBenefitsTbody" class="divide-y divide-slate-100"></tbody></table></div>
               </details>
             </div>
 
@@ -1858,7 +1859,7 @@
                 <div class="flex justify-end gap-2"><button type="button" onclick="resetEventCalendarForm()" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold">ล้าง</button><button type="button" onclick="saveEventCalendarEntry()" class="rounded-xl bg-sky-700 hover:bg-sky-800 px-4 py-2 text-xs font-semibold text-white">บันทึกกิจกรรมกลาง</button></div>
                 <details id="eventCalendarListDetails" class="rounded-xl border border-slate-200 bg-white">
                   <summary class="flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-3 text-xs font-semibold text-slate-800"><span>รายการกิจกรรมกลาง</span><span class="text-[11px] font-normal text-slate-500">ไม่ผูกกับหน่วยงานใด</span></summary>
-                  <div class="event-admin-scroll-list overflow-auto rounded-b-xl border-t border-slate-100 bg-white"><table class="w-full min-w-[600px] text-xs text-left"><thead class="sticky top-0 z-10 bg-slate-50"><tr><th class="p-2">วันที่</th><th class="p-2">กิจกรรม</th><th class="p-2">สถานที่</th><th class="p-2 text-right">จัดการ</th></tr></thead><tbody id="eventCalendarList" class="divide-y divide-slate-100"></tbody></table></div>
+                  <div class="overflow-x-auto rounded-b-xl border-t border-slate-100 bg-white"><table class="w-full min-w-[600px] text-xs text-left"><thead class="sticky top-0 z-10 bg-slate-50"><tr><th class="p-2">วันที่</th><th class="p-2">กิจกรรม</th><th class="p-2">สถานที่</th><th class="p-2 text-right">จัดการ</th></tr></thead><tbody id="eventCalendarList" class="divide-y divide-slate-100"></tbody></table></div>
                 </details>
               </div>
             </div>
@@ -4465,13 +4466,13 @@
           : assignment.recruitmentSource === 'central' ? 'ส่วนกลางจัดให้' : 'ยังไม่ระบุ';
         const isSelected = assignment.id === activeAssignmentPlanId;
         return '<tr class="hover:bg-slate-50 ' + (isSelected ? 'bg-indigo-50' : '') + '">' +
-          '<td class="p-2">' + escapeHtml(eventUnitLabel(assignment.unitCode)) + '</td>' +
-          '<td class="p-2 font-mono">' + escapeHtml(assignment.studentId) + '</td>' +
-          '<td class="p-2 font-medium">' + escapeHtml(student?.name || 'ไม่พบข้อมูลนักศึกษา') + '</td>' +
-          '<td class="p-2">' + escapeHtml(source) + '</td>' +
-          '<td class="p-2">' + escapeHtml(assignment.shirtSizeRaw || assignment.shirtSize || '-') + '</td>' +
-          '<td class="p-2">' + escapeHtml(assignment.courseRaw || assignment.courseCode || '-') + '</td>' +
-          '<td class="p-2"><div class="flex flex-wrap justify-end gap-1.5">' +
+          '<td data-label="หน่วยงาน" class="p-2">' + escapeHtml(eventUnitLabel(assignment.unitCode)) + '</td>' +
+          '<td data-label="รหัสนักศึกษา" class="p-2 font-mono">' + escapeHtml(assignment.studentId) + '</td>' +
+          '<td data-label="ชื่อ-สกุล" class="p-2 font-medium">' + escapeHtml(student?.name || 'ไม่พบข้อมูลนักศึกษา') + '</td>' +
+          '<td data-label="แหล่งรายชื่อ (จริง)" class="p-2">' + escapeHtml(source) + '</td>' +
+          '<td data-label="เสื้อ" class="p-2">' + escapeHtml(assignment.shirtSizeRaw || assignment.shirtSize || '-') + '</td>' +
+          '<td data-label="รายวิชา" class="p-2">' + escapeHtml(assignment.courseRaw || assignment.courseCode || '-') + '</td>' +
+          '<td data-label="ดำเนินการ" class="wu-cell-actions p-2"><div class="flex flex-wrap justify-end gap-1.5">' +
           '<button type="button" onclick="selectAssignmentForPlan(\'' + escapeHtml(assignment.id) + '\')" aria-pressed="' + isSelected + '" class="rounded-lg border border-indigo-200 bg-indigo-50 px-2 py-1.5 font-semibold text-indigo-800">แผนรายวัน</button>' +
           '<button type="button" onclick="editStudentAssignment(\'' + escapeHtml(assignment.id) + '\')" class="rounded-lg border border-amber-200 bg-amber-50 px-2 py-1.5 font-semibold text-amber-800">แก้ไข</button>' +
           '<button type="button" onclick="deleteStudentAssignment(\'' + escapeHtml(assignment.id) + '\')" class="rounded-lg bg-rose-50 px-2 py-1.5 font-semibold text-rose-700">ลบ</button>' +
@@ -4811,14 +4812,14 @@
         const central = Number(item.centralRecruitedCount) || 0;
         const unallocated = Math.max(0, required - self - central);
         return '<tr class="hover:bg-slate-50">' +
-          '<td class="p-3"><p class="font-semibold text-slate-900">' + escapeHtml(item.label || 'ไม่ระบุชื่อเป้าหมาย') + '</p>' +
+          '<td data-label="เป้าหมาย / กลุ่มงาน" class="p-3"><p class="font-semibold text-slate-900">' + escapeHtml(item.label || 'ไม่ระบุชื่อเป้าหมาย') + '</p>' +
           (item.notes ? '<p class="mt-1 text-[11px] text-slate-500">' + escapeHtml(item.notes) + '</p>' : '') + '</td>' +
-          '<td class="p-3">' + escapeHtml(item.unitCode ? eventUnitLabel(item.unitCode) : 'ยังไม่ผูกกับหน่วยงาน') + '</td>' +
-          '<td class="p-3 text-right font-semibold">' + required.toLocaleString('th-TH') + '</td>' +
-          '<td class="p-3 text-right">' + self.toLocaleString('th-TH') + '</td>' +
-          '<td class="p-3 text-right">' + central.toLocaleString('th-TH') + '</td>' +
-          '<td class="p-3 text-right font-semibold ' + (unallocated ? 'text-amber-700' : 'text-emerald-700') + '">' + unallocated.toLocaleString('th-TH') + '</td>' +
-          '<td class="p-3"><div class="flex justify-end gap-1.5"><button type="button" onclick="editStaffingTarget(\'' + escapeHtml(item.id) + '\')" class="rounded-lg bg-amber-50 px-2.5 py-1.5 text-xs font-semibold text-amber-800">แก้ไข</button><button type="button" onclick="deleteStaffingTarget(\'' + escapeHtml(item.id) + '\')" class="rounded-lg bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-700">ลบ</button></div></td>' +
+          '<td data-label="หน่วยงาน" class="p-3">' + escapeHtml(item.unitCode ? eventUnitLabel(item.unitCode) : 'ยังไม่ผูกกับหน่วยงาน') + '</td>' +
+          '<td data-label="ต้องการทั้งหมด" class="p-3 text-right font-semibold">' + required.toLocaleString('th-TH') + '</td>' +
+          '<td data-label="หน่วยงานจัดหาเอง (แผน)" class="p-3 text-right">' + self.toLocaleString('th-TH') + '</td>' +
+          '<td data-label="ส่วนกลางจัดให้ (แผน)" class="p-3 text-right">' + central.toLocaleString('th-TH') + '</td>' +
+          '<td data-label="ยังไม่ระบุแหล่ง" class="p-3 text-right font-semibold ' + (unallocated ? 'text-amber-700' : 'text-emerald-700') + '">' + unallocated.toLocaleString('th-TH') + '</td>' +
+          '<td data-label="จัดการ" class="wu-cell-actions p-3"><div class="flex justify-end gap-1.5"><button type="button" onclick="editStaffingTarget(\'' + escapeHtml(item.id) + '\')" class="rounded-lg bg-amber-50 px-2.5 py-1.5 text-xs font-semibold text-amber-800">แก้ไข</button><button type="button" onclick="deleteStaffingTarget(\'' + escapeHtml(item.id) + '\')" class="rounded-lg bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-700">ลบ</button></div></td>' +
           '</tr>';
       }).join('') || '<tr><td colspan="7" class="p-5 text-center text-slate-400">ยังไม่มีรายการเป้าหมายกำลังคน</td></tr>';
     }
