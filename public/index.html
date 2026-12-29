@@ -1011,7 +1011,7 @@
         <div class="rounded-3xl bg-white p-5 sm:p-6 shadow-sm border border-slate-200 space-y-4">
           <div>
             <h3 class="text-base sm:text-lg font-bold text-slate-900">สรุปคะแนนความดีแยกตาม 5 ด้าน (รวมสูงสุด 130 คะแนน)</h3>
-            <p class="text-xs text-slate-500 mt-0.5">คะแนนที่ได้จริง / เพดานคะแนนสูงสุดของแต่ละด้าน • 1 ชม. = 1 คะแนน (เศษ &gt; 30 นาที = +1, ≤ 30 นาที = 0)</p>
+            <p class="text-xs text-slate-500 mt-0.5">คะแนนที่ได้จริง / เพดานคะแนนสูงสุดของแต่ละด้าน • 1 ชม. = 1 คะแนน (เศษ ≥ 30 นาที = +1, &lt; 30 นาที = 0)</p>
           </div>
           <div class="wu-table-wrap wu-score-wrap overflow-x-auto rounded-2xl border border-slate-200">
             <table id="stuScoreTable" class="w-full table-fixed text-center border-collapse min-w-[600px]">
@@ -2093,12 +2093,12 @@
       return (state && state.settings && Number(state.settings.dailyMax) > 0) ? Number(state.settings.dailyMax) : 15;
     }
 
-    // Scoring Formula: 1 hr = 1 pt; rem mins > 30 = +1 pt; rem mins <= 30 = 0 pts
+    // Scoring Formula: 1 hr = 1 pt; remainder >= 30 mins = +1 pt
     function calcPointsFromMinutes(mins) {
       const safeMins = Math.max(0, Number(mins) || 0);
       const wholeHours = Math.floor(safeMins / 60);
       const remMins = safeMins % 60;
-      return wholeHours + (remMins > 30 ? 1 : 0);
+      return wholeHours + (remMins >= 30 ? 1 : 0);
     }
 
     function computeStudentScoreSummary(studentId, providedLogs = null, student = null) {
