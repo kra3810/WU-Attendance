@@ -1442,29 +1442,32 @@
 </style>
 
 <style id="admin-workforce-fix-only">
-/* Desktop: the assignment registry and its scrollable table fill the same outer height as the edit form. */
+/* Desktop: let the form define the grid-row height, then stretch the registry into that exact height. */
 @media(min-width:1121px){
   #tab-database #studentAssignmentSection .wf-assignment-workspace{
-    align-items:stretch!important;align-content:stretch!important;
+    display:grid!important;align-items:stretch!important;align-content:stretch!important;
   }
   #tab-database #studentAssignmentSection .wf-assignment-form{
     align-self:stretch!important;height:auto!important;min-height:0!important;
   }
   #tab-database #studentAssignmentSection .wf-registry-column{
-    display:flex!important;align-self:stretch!important;min-width:0;min-height:0;height:auto!important;
+    display:flex!important;align-self:stretch!important;min-width:0;min-height:0;
   }
   #tab-database #studentAssignmentSection .wf-registry-panel{
     display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
-    align-self:stretch!important;width:100%;height:100%!important;min-height:0!important;
+    align-self:stretch!important;width:100%;height:auto!important;min-height:0!important;
   }
   #tab-database #studentAssignmentSection .wf-registry-heading,
-  #tab-database #studentAssignmentSection .wf-registry-filters{flex:0 0 auto!important}
+  #tab-database #studentAssignmentSection .wf-registry-filters{
+    flex:0 0 auto!important;
+  }
   #tab-database #studentAssignmentSection .assignment-registry-scroll{
-    display:block!important;flex:1 1 0!important;width:100%;height:0!important;
-    min-height:0!important;max-height:none!important;overflow:auto!important;
+    display:block!important;flex:1 1 0!important;width:100%;
+    height:auto!important;min-height:0!important;max-height:none!important;
+    overflow:auto!important;overscroll-behavior:contain;
   }
 }
-/* Narrow layouts stack the form and registry, so each keeps its natural height. */
+/* On narrow screens the form and registry are stacked and keep natural heights. */
 @media(max-width:1120px){
   #tab-database #studentAssignmentSection .wf-assignment-workspace{
     align-items:start!important;align-content:start!important;
