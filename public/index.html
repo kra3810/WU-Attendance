@@ -5689,20 +5689,21 @@
         showLoginResetMessage('เครื่องมือรีเซ็ตใช้ได้เฉพาะโหมดทดสอบที่เชื่อมต่อ Supabase', false);
         return;
       }
-      const warning = 'คำเตือน: การรีเซ็ตจะล้างและแทนที่ข้อมูลในฐานข้อมูลด้วยชุดเริ่มต้นทั้งหมด รวมถึงรายชื่อนักศึกษา หน่วยงาน การมอบหมายงาน กำหนดการ หมายเหตุ จดหมาย บันทึกลงเวลา คะแนน และประวัติ ไม่ใช่เฉพาะข้อมูลทดสอบที่เพิ่มใหม่ กรุณาสำรองข้อมูลก่อนดำเนินการ รหัสผ่าน Admin และรหัสผ่านหน่วยงานจะยังคงเดิม ต้องการดำเนินการต่อหรือไม่?';
-      if (!window.confirm(warning)) return;
-
-      const confirmation = window.prompt('เพื่อยืนยัน ให้พิมพ์ RESET_ALL_WU_ATTENDANCE_DATA');
-      if (confirmation !== 'RESET_ALL_WU_ATTENDANCE_DATA') {
-        showLoginResetMessage('ยกเลิกการรีเซ็ตข้อมูล', false);
-        return;
-      }
 
       const button = document.getElementById('loginResetButton');
       if (button) button.disabled = true;
       try {
         const resetData = buildDefaultState();
-        resetData.event = state?.event ? structuredClone(state.event) : null;
+        resetData.event = state?.event ? structuredClone(state.event) : {
+          id: 'TUM-PANG-GAMES-52-2570',
+          code: 'TPG52-2570',
+          name: 'กีฬามหาวิทยาลัยแห่งประเทศไทย ครั้งที่ 52 (ตุมปังเกมส์)',
+          venue: 'มหาวิทยาลัยวลัยลักษณ์ จังหวัดนครศรีธรรมราช',
+          startDate: '2027-01-19',
+          endDate: '2027-01-30',
+          timezone: 'Asia/Bangkok',
+          description: 'ข้อมูลจากแบบแจ้งรายชื่อฝ่ายเทคนิคกีฬาและฝ่ายดำเนินงาน พร้อมกำหนดการแข่งขัน'
+        };
         const resetResponse = await fetch('./api/admin/reset-all', {
           method: 'POST',
           cache: 'no-store',
