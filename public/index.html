@@ -4760,8 +4760,6 @@
       document.getElementById('staffTargetRequired').value = item.requiredCount ?? 0;
       document.getElementById('staffTargetSelf').value = item.selfRecruitedCount ?? 0;
       document.getElementById('staffTargetCentral').value = item.centralRecruitedCount ?? 0;
-      const list = document.getElementById('staffingTargetListDetails');
-      if (list) list.open = true;
       document.getElementById('staffTargetLabel')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       document.getElementById('staffTargetLabel')?.focus({ preventScroll: true });
     }
