@@ -1361,14 +1361,21 @@
   min-height:28px!important;padding:4px 7px!important;font-size:10px!important;border-radius:8px!important;
 }
 #tab-database #studentAssignmentSection #assignmentDailyPlanSection{
-  margin:24px 15px 18px!important;padding-bottom:2px;
+  box-sizing:border-box;width:100%;margin:16px 0 0!important;padding:0!important;
   border:1px solid #e6e1ed!important;border-radius:15px!important;
   background:#fbfafd!important;box-shadow:0 2px 9px rgba(47,35,67,.035);
 }
 #tab-database #studentAssignmentSection #assignmentDailyPlanSection>summary{
-  padding:15px 17px!important;gap:9px;border-bottom:1px solid #efedf2;
+  padding:14px 16px!important;gap:8px 10px;border-bottom:1px solid #efedf2;
 }
-#tab-database #studentAssignmentSection #assignmentDailyPlanSection .wf-daily-content{padding:16px 17px 18px!important}
+#tab-database #studentAssignmentSection #assignmentDailyPlanSection .wf-daily-content{
+  display:grid;gap:12px;padding:16px!important;
+}
+#tab-database #studentAssignmentSection #assignmentDailyPlanSection .wf-daily-actions,
+#tab-database #studentAssignmentSection #assignmentDailyPlanSection .wf-daily-editor,
+#tab-database #studentAssignmentSection #assignmentDailyPlanSection .wf-daily-table-wrap{
+  margin:0!important;
+}
 #tab-database #studentAssignmentSection #assignmentDailyPlanSection .wf-daily-empty{
   border-color:#dcd5e7;background:#fff;border-radius:12px;
 }
@@ -1391,7 +1398,7 @@
  #tab-database #studentAssignmentSection .wf-assignment-form .wf-fields>*{grid-column:1/-1!important}
  #tab-database #studentAssignmentSection .wf-registry-filters{grid-template-columns:minmax(0,1fr)}
  #tab-database #studentAssignmentSection .assignment-registry-scroll{min-height:300px;max-height:54vh!important}
- #tab-database #studentAssignmentSection #assignmentDailyPlanSection{margin:18px 10px 14px!important}
+ #tab-database #studentAssignmentSection #assignmentDailyPlanSection{margin:12px 0 0!important}
  #tab-database #event-admin-section-benefits #meritCategoryCapsEditor{grid-template-columns:repeat(2,minmax(0,1fr))}
  #tab-database #event-admin-section-benefits .merit-daily-limit-panel label{grid-template-columns:minmax(0,1fr)}
 }
