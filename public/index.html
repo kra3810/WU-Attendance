@@ -1519,6 +1519,125 @@
   background:#fff!important;font-weight:850!important;
 }
 </style>
+<style id="admin-staffing-stack-and-merit-polish">
+/* Staffing target form and register share one column: the table cannot leave a blank side-space beneath it. */
+#tab-database #staffingPlanSection .wf-plan-workspace{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:auto auto!important;align-items:start!important;align-content:start!important;
+  gap:15px!important;
+}
+#tab-database #staffingPlanSection .wf-plan-form{
+  width:100%!important;height:auto!important;min-height:0!important;align-self:start!important;
+  padding:17px 18px!important;
+}
+#tab-database #staffingPlanSection .wf-plan-form .wf-fields{
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  align-items:end!important;gap:11px 13px!important;
+}
+#tab-database #staffingPlanSection .wf-plan-form .wf-fields>.wf-number-pair{
+  grid-column:span 2!important;display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;
+}
+#tab-database #staffingPlanSection .wf-plan-form .wf-fields>label:last-child{grid-column:span 1!important}
+#tab-database #staffingPlanSection .wf-plan-data{
+  display:block!important;width:100%!important;height:auto!important;min-height:0!important;
+  max-height:none!important;align-self:start!important;flex:none!important;
+}
+#tab-database #staffingPlanSection .staffing-targets-scroll{
+  display:block!important;box-sizing:border-box!important;width:100%!important;
+  height:auto!important;min-height:0!important;max-height:390px!important;
+  overflow:auto!important;flex:none!important;overscroll-behavior:contain;
+}
+#tab-database #staffingPlanSection .staffing-targets-scroll table{
+  width:100%!important;height:auto!important;min-height:0!important;
+}
+@media(max-width:900px){
+  #tab-database #staffingPlanSection .wf-plan-form .wf-fields{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  #tab-database #staffingPlanSection .wf-plan-form .wf-fields>.wf-number-pair{grid-column:span 2!important}
+  #tab-database #staffingPlanSection .wf-plan-form .wf-fields>label:last-child{grid-column:span 2!important}
+}
+@media(max-width:560px){
+  #tab-database #staffingPlanSection .wf-plan-form .wf-fields{grid-template-columns:minmax(0,1fr)!important}
+  #tab-database #staffingPlanSection .wf-plan-form .wf-fields>.wf-number-pair,
+  #tab-database #staffingPlanSection .wf-plan-form .wf-fields>label:last-child{grid-column:1/-1!important}
+  #tab-database #staffingPlanSection .wf-plan-form .wf-fields>.wf-number-pair{grid-template-columns:minmax(0,1fr)!important}
+}
+/* Merit cap cards: richer jewel-toned accents, soft gradient surfaces and clearer number fields. */
+#tab-database #event-admin-section-benefits>div:nth-child(2){
+  border:1px solid #ded7ea!important;border-top:4px solid #7650a4!important;
+  border-radius:18px!important;background:linear-gradient(145deg,#fff 0%,#faf8fd 100%)!important;
+  box-shadow:0 8px 22px rgba(57,39,81,.075)!important;
+}
+#tab-database #event-admin-section-benefits>div:nth-child(2)>div:first-child{
+  border-bottom:1px solid #ece6f3!important;padding-bottom:14px!important;
+}
+#tab-database #event-admin-section-benefits>div:nth-child(2) h3{
+  color:#382751!important;font-size:16px!important;font-weight:850!important;
+}
+#tab-database #event-admin-section-benefits #meritCategoryCapsEditor{
+  display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  gap:13px!important;margin-top:7px!important;
+}
+#tab-database #event-admin-section-benefits #meritCategoryCapsEditor>.merit-cap-card{
+  position:relative;display:flex!important;flex-direction:column;justify-content:space-between;
+  min-width:0;min-height:116px;padding:17px 14px 13px 16px!important;gap:13px!important;
+  border:1px solid var(--cap-line)!important;border-radius:15px!important;
+  background:linear-gradient(145deg,var(--cap-bg) 0%,#fff 100%)!important;
+  box-shadow:0 4px 12px rgba(45,35,65,.07)!important;overflow:hidden;
+  transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+}
+#tab-database #event-admin-section-benefits #meritCategoryCapsEditor>.merit-cap-card:before{
+  content:"";position:absolute;inset:0 0 auto;height:5px;
+  background:linear-gradient(90deg,var(--cap-color),var(--cap-glow));
+}
+#tab-database #event-admin-section-benefits #meritCategoryCapsEditor>.merit-cap-card:after{
+  content:"";position:absolute;right:-25px;top:15px;width:78px;height:78px;border-radius:50%;
+  background:var(--cap-bg);opacity:.72;pointer-events:none;
+}
+#tab-database #event-admin-section-benefits #meritCategoryCapsEditor>.merit-cap-card:hover{
+  transform:translateY(-2px);border-color:var(--cap-color)!important;
+  box-shadow:0 8px 18px rgba(45,35,65,.11)!important;
+}
+#tab-database #event-admin-section-benefits #meritCategoryCapsEditor>.merit-cap-card>span{
+  position:relative;z-index:1;display:flex;align-items:center;gap:9px;
+  color:#352d43!important;font-size:12px;font-weight:850!important;line-height:1.5;
+}
+#tab-database #event-admin-section-benefits #meritCategoryCapsEditor>.merit-cap-card>span i{
+  display:grid;place-items:center;flex:0 0 29px;height:29px;border-radius:9px;
+  background:linear-gradient(145deg,var(--cap-color),var(--cap-glow))!important;
+  color:#fff!important;border:0!important;font-size:10px;font-style:normal;font-weight:900;
+  box-shadow:0 3px 7px color-mix(in srgb,var(--cap-color) 25%,transparent);
+}
+#tab-database #event-admin-section-benefits #meritCategoryCapsEditor>.merit-cap-card>input{
+  position:relative;z-index:1;width:100%;height:42px;min-width:0;padding:7px 11px!important;
+  border:1px solid var(--cap-line)!important;border-radius:10px!important;
+  background:rgba(255,255,255,.94)!important;color:var(--cap-color)!important;
+  box-shadow:0 2px 5px rgba(45,35,65,.045)!important;font-size:20px!important;font-weight:900!important;
+}
+#tab-database #event-admin-section-benefits #meritCategoryCapsEditor>.merit-cap-card>input:focus{
+  outline:0!important;border-color:var(--cap-color)!important;
+  box-shadow:0 0 0 3px var(--cap-bg),0 2px 5px rgba(45,35,65,.05)!important;
+}
+#tab-database #event-admin-section-benefits #meritCategoryCapsEditor>.merit-cap-card:nth-child(1){--cap-color:#16745f;--cap-glow:#46a58a;--cap-line:#b9ddcf;--cap-bg:#e7f4ed}
+#tab-database #event-admin-section-benefits #meritCategoryCapsEditor>.merit-cap-card:nth-child(2){--cap-color:#2864a7;--cap-glow:#5e91cc;--cap-line:#bfd4ec;--cap-bg:#e9f1fb}
+#tab-database #event-admin-section-benefits #meritCategoryCapsEditor>.merit-cap-card:nth-child(3){--cap-color:#68449b;--cap-glow:#9976c5;--cap-line:#d4c5e8;--cap-bg:#f0eafa}
+#tab-database #event-admin-section-benefits #meritCategoryCapsEditor>.merit-cap-card:nth-child(4){--cap-color:#a46516;--cap-glow:#d49a48;--cap-line:#ead3ad;--cap-bg:#fbf1df}
+#tab-database #event-admin-section-benefits #meritCategoryCapsEditor>.merit-cap-card:nth-child(5){--cap-color:#a44768;--cap-glow:#d47b98;--cap-line:#e9c2d0;--cap-bg:#f9eaf0}
+#tab-database #event-admin-section-benefits .merit-daily-limit-panel{
+  border:1px solid #d7d0e5!important;border-left:4px solid #7650a4!important;
+  border-radius:14px!important;background:linear-gradient(110deg,#f3eff8,#faf8fc)!important;
+  box-shadow:0 3px 10px rgba(57,39,81,.045)!important;
+}
+@media(max-width:1050px){
+  #tab-database #event-admin-section-benefits #meritCategoryCapsEditor{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media(max-width:620px){
+  #tab-database #event-admin-section-benefits #meritCategoryCapsEditor{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:420px){
+  #tab-database #event-admin-section-benefits #meritCategoryCapsEditor{grid-template-columns:minmax(0,1fr)!important}
+}
+</style>
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen antialiased selection:bg-purple-200 selection:text-purple-900">
 
