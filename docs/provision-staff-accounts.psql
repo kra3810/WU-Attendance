@@ -1,0 +1,20 @@
+-- Run interactively with psql after applying migrations.
+-- Passwords are prompted without echo and hashed inside PostgreSQL.
+\prompt 'Admin username [admin]: ' admin_username
+\prompt -s 'Admin password: ' admin_password
+\prompt 'Checker username [checker]: ' checker_username
+\prompt -s 'Checker password: ' checker_password
+
+insert into app_private.staff_credentials(username, role, password_hash)
+values
+  (lower(coalesce(nullif(:'admin_username', ''), 'admin')), 'admin',
+   extensions.crypt(:'admin_password', extensions.gen_salt('bf', 12))),
+  (lower(coalesce(nullif(:'checker_username', ''), 'checker')), 'checker',
+   extensions.crypt(:'checker_password', extensions.gen_salt('bf', 12)))
+on conflict (role) do update
+set username = excluded.username,
+    password_hash = excluded.password_hash,
+    updated_at = now();
+
+\unset admin_password
+\unset checker_password

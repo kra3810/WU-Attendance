@@ -916,11 +916,11 @@
       <div id="quickDemoLogins" class="mt-6 pt-5 border-t border-slate-200">
         <p class="text-xs font-semibold text-slate-500 mb-2.5">ปุ่มทดสอบล็อกอินด่วน (Quick Demo Fill)</p>
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-          <button type="button" onclick="quickStaffLogin('admin', 'admin1234')" class="rounded-xl border border-slate-300 bg-slate-100 px-3 py-2 text-left hover:bg-slate-200 transition">
+          <button type="button" onclick="quickStaffLogin('admin', '')" class="rounded-xl border border-slate-300 bg-slate-100 px-3 py-2 text-left hover:bg-slate-200 transition">
             <div class="text-xs font-bold text-slate-900">Admin</div>
             <div class="text-[10px] text-slate-600">admin / admin1234</div>
           </button>
-          <button type="button" onclick="quickStaffLogin('checker', 'check1234')" class="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-left hover:bg-emerald-100 transition">
+          <button type="button" onclick="quickStaffLogin('checker', '')" class="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-left hover:bg-emerald-100 transition">
             <div class="text-xs font-bold text-emerald-800">Checker</div>
             <div class="text-[10px] text-emerald-700">checker / check1234</div>
           </button>
@@ -2381,6 +2381,11 @@
     function quickStaffLogin(u, p) {
       switchLoginMode('staff');
       document.getElementById('loginUsername').value = u;
+      if (['admin', 'checker'].includes(String(u).toLowerCase())) {
+        const entered = window.prompt('กรอกรหัสผ่าน ' + String(u).toUpperCase());
+        if (entered === null) return;
+        p = entered;
+      }
       document.getElementById('loginPassword').value = p;
       handleStaffLogin();
     }
@@ -5715,6 +5720,8 @@
         if (!loginResponse.ok) {
           throw new Error(loginResult.message || 'ยืนยันบัญชี Admin ไม่สำเร็จ');
         }
+        if (!loginResult.token) throw new Error('เซิร์ฟเวอร์ไม่ได้ส่ง session token กลับมา');
+        sessionStorage.setItem('wu_api_session', loginResult.token);
         adminSessionCreated = true;
 
         const resetResponse = await fetch('./api/admin/reset-all', {
@@ -5750,6 +5757,7 @@
               credentials: 'same-origin'
             });
           } catch {}
+          try { sessionStorage.removeItem('wu_api_session'); } catch {}
           const passwordField = document.getElementById('loginPassword');
           if (passwordField) passwordField.value = '';
         }
@@ -6301,7 +6309,7 @@
         watchResponsiveTables();
         if (!backupSnapshots.length && backupDb) queueAutoBackup(null);
         if (document.body.dataset.autoCheck) {
-          quickStaffLogin('admin', 'admin1234');
+          quickStaffLogin('admin', '');
         }
       } catch (error) {
         const banner = document.getElementById('globalErrorBanner');

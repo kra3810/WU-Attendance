@@ -22,7 +22,7 @@ npm start
 
 ## จัดการข้อมูลผ่าน Admin
 
-เมื่อเข้าสู่ระบบ Admin เปิดเมนู **ฐานข้อมูลและการตั้งค่า** แล้วจัดการหน่วยงาน นักศึกษา และแท็บ **ข้อมูลงานกีฬา** ซึ่งมีแบบฟอร์มสำหรับเพิ่ม/แก้ไขการมอบหมายงาน เป้าหมายกำลังคน สิทธิประโยชน์ และกำหนดการได้โดยตรงจากเว็บ การเปลี่ยนแปลงจะส่งผ่าน Server API และซิงก์ไปยังตารางที่เกี่ยวข้อง
+เมื่อเข้าสู่ระบบ Admin เปิดเมนู **ฐานข้อมูลและการตั้งค่า** แล้วจัดการหน่วยงาน นักศึกษา และแท็บ **ข้อมูลงานกีฬา** ซึ่งมีแบบฟอร์มสำหรับเพิ่ม/แก้ไขการมอบหมายงาน เป้าหมายกำลังคน สิทธิประโยชน์ และกำหนดการได้โดยตรงจากเว็บ การเปลี่ยนแปลงจะส่งผ่าน API ฝั่ง Supabase Edge Function และซิงก์ไปยังตารางที่เกี่ยวข้อง
 
 ## ทดสอบ
 
@@ -40,12 +40,19 @@ npm test
 
 ต้องยืนยันสองชั้น: กดตกลงในหน้าต่างยืนยัน แล้วพิมพ์ `RESET_ALL_WU_ATTENDANCE_DATA` ก่อนส่งคำสั่ง ควรให้ทุกเครื่องหยุดบันทึกก่อนรีเซ็ต และโหลดหน้าใหม่หลังระบบยืนยันสำเร็จ ปุ่มนี้ไม่ใช่การลบฐานข้อมูลหรือ schema ทิ้งทั้งหมด แต่เป็นการคืนข้อมูลแอปให้ตรงกับชุดเริ่มต้นสำหรับทดสอบ
 
-ตั้ง `TRIAL_RESET_ENABLED=false` ใน Render ก่อนเปิดใช้งานจริงต่อสาธารณะ การตรวจสิทธิ์ Admin ฝั่งเซิร์ฟเวอร์ยังคงทำงานแม้ผู้ใช้เรียก API โดยตรง
+โหมดทดสอบเปิด TRIAL_RESET_ENABLED=true เพื่อให้ปุ่มนี้แสดงที่หน้า Login สำหรับปิดปุ่มภายหลัง ให้ตั้งค่า TRIAL_RESET_ENABLED=false ใน Secrets ของ Supabase Edge Function การตรวจสิทธิ์ Admin ฝั่ง API ยังคงทำงานแม้ผู้ใช้เรียก API โดยตรง
 
 ## ความปลอดภัย
 
-เมื่อใช้ DATABASE_PROVIDER=supabase ระบบจะเปิด server-side authentication โดยอัตโนมัติ แบ่งบัญชีเป็น Admin, บุคลากรหน่วยงาน และนักศึกษา ใช้ session cookie แบบ HttpOnly และกรองข้อมูล/ตรวจสิทธิ์การเขียนที่ Server บุคลากรเห็นและแก้ไขได้เฉพาะหน่วยงานของตน ส่วน Admin ใช้ ADMIN_USERNAME และ ADMIN_PASSWORD ที่ตั้งไว้ใน environment เท่านั้น
+เมื่อเผยแพร่ผ่าน GitHub Pages หน้าเว็บจะเป็น Static Frontend และเรียก Supabase Edge Function เป็น Backend ระบบแบ่งบัญชีเป็น Admin, บุคลากรหน่วยงาน และนักศึกษา ใช้ HMAC session token อายุ 12 ชั่วโมง เก็บใน sessionStorage และตรวจสิทธิ์/กรองข้อมูลทุกคำขอที่ Edge Function บุคลากรเห็นและแก้ไขได้เฉพาะหน่วยงานของตน ส่วน Admin และ Checker ใช้ bcrypt hash ที่เก็บใน schema ส่วนตัวของฐานข้อมูล
 
 บุคลากรแต่ละหน่วยงานมีรหัสผ่าน bcrypt แยกกัน โดยเริ่มต้นด้วย `1234` และสามารถเปลี่ยนเองได้จากหน้าระบบโดยไม่บังคับเปลี่ยนครั้งแรก นักศึกษาเข้าสู่ระบบด้วยรหัสนักศึกษาเท่านั้น ไม่ต้องมีรหัสผ่าน
 
-ก่อน Deploy ต้องกำหนด SUPABASE_SECRET_KEY, ADMIN_USERNAME และ ADMIN_PASSWORD ใน environment ของบริการ ห้ามใส่ Secret key ใน public/ หรือ commit .env ขึ้น Git บันทึก attendance ใช้ API แบบ incremental และ RPC เพื่อไม่ส่ง snapshot ทั้งระบบทุกครั้งที่ลงเวลา ส่วนข้อมูลหลักยังใช้ snapshot/revision สำหรับการซิงก์
+GitHub Pages ใช้ไฟล์จาก public/ และ deploy อัตโนมัติด้วย .github/workflows/deploy-pages.yml ส่วน Supabase Edge Function ใช้ Secret API key จาก Environment ของ Supabase เท่านั้น ห้ามใส่ Secret key หรือ credential hash ใน public/ หรือ commit .env ขึ้น Git หากต้องตั้งบัญชี Admin/Checker ใหม่ ให้ใช้สคริปต์ docs/provision-staff-accounts.psql ผ่าน psql แบบ interactive เพื่อ hash รหัสผ่านภายในฐานข้อมูล บันทึก attendance ใช้ API แบบ incremental และ RPC เพื่อไม่ส่ง snapshot ทั้งระบบทุกครั้งที่ลงเวลา ส่วนข้อมูลหลักยังใช้ snapshot/revision สำหรับการซิงก์
+
+
+## เผยแพร่ผ่าน GitHub Pages
+
+Repository นี้เตรียม GitHub Actions workflow สำหรับเผยแพร่โฟลเดอร์ public/ แล้ว เมื่อเปิด Pages Source เป็น GitHub Actions ใน Settings → Pages ระบบจะ Deploy อัตโนมัติทุกครั้งที่ push ไฟล์หน้าเว็บไป main URL ของเว็บไซต์คือ https://kra3810.github.io/WU-Attendance/ ส่วน Backend ทำงานผ่าน Supabase Edge Function wu-api โดยไม่ต้องใช้ Render
+
+Edge Function ต้องมี Supabase Secret API key ใน runtime และใช้ Publishable API key ในฝั่ง browser ได้เท่านั้น ห้ามนำ Secret/Service Role key ไปใส่ใน JavaScript หรือ GitHub repository

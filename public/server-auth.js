@@ -45,6 +45,8 @@ async function serverAuthConfig() {
         });
         const result = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(result.message || 'เข้าสู่ระบบไม่สำเร็จ');
+        if (!result.token) throw new Error('เซิร์ฟเวอร์ไม่ได้ส่ง session token กลับมา');
+        sessionStorage.setItem('wu_api_session', result.token);
         location.reload();
       } catch (err) {
         error.textContent = err.message || 'เข้าสู่ระบบไม่สำเร็จ';
@@ -68,6 +70,8 @@ async function serverAuthConfig() {
         });
         const result = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(result.message || 'เข้าสู่ระบบไม่สำเร็จ');
+        if (!result.token) throw new Error('เซิร์ฟเวอร์ไม่ได้ส่ง session token กลับมา');
+        sessionStorage.setItem('wu_api_session', result.token);
         location.reload();
       } catch (err) {
         error.textContent = err.message || 'เข้าสู่ระบบไม่สำเร็จ';
@@ -79,6 +83,7 @@ async function serverAuthConfig() {
 
     window.logout = async () => {
       try { await fetch('./api/auth/logout', { method: 'POST', cache: 'no-store' }); } catch {}
+      try { sessionStorage.removeItem('wu_api_session'); } catch {}
       location.reload();
     };
 
