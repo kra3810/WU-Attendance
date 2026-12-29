@@ -1027,6 +1027,72 @@
 }
 </style>
 
+
+<style id="admin-workforce-layout-fixes">
+/* Remove artificial equal-height whitespace between paired form and register panels. */
+#tab-database .wf-plan-workspace,
+#tab-database .wf-assignment-workspace{align-items:start!important}
+#tab-database .wf-plan-data,
+#tab-database .wf-registry-column{align-self:start!important}
+#tab-database .wf-plan-data,
+#tab-database .wf-registry-panel{height:auto!important;min-height:0!important}
+#tab-database .wf-plan-data .wf-table-scroll,
+#tab-database .wf-registry-panel .wf-table-scroll{height:auto!important}
+/* Compact inline actions: the shared database button minimum width was meant for forms, not table cells. */
+#tab-database #staffingTargetsTbody td.wu-cell-actions{white-space:nowrap}
+#tab-database #staffingTargetsTbody td.wu-cell-actions>div{display:flex;flex-wrap:nowrap;justify-content:flex-end;gap:5px}
+#tab-database #staffingTargetsTbody td.wu-cell-actions button,
+#tab-database .wf-assignment-table tbody td.wu-cell-actions button,
+#tab-database .wf-daily-table tbody td button{
+  display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+  width:auto!important;min-width:0!important;min-height:29px!important;
+  padding:4px 8px!important;border-radius:7px!important;font-size:10px!important;line-height:1.25!important;
+  white-space:nowrap;box-shadow:none!important;
+}
+#tab-database .wf-assignment-table tbody td.wu-cell-actions>div{display:flex;flex-wrap:nowrap!important;justify-content:flex-start!important;align-items:center;gap:5px!important}
+#tab-database .wf-assignment-table th:nth-child(7){width:190px!important}
+#tab-database .wf-daily-table tbody td:last-child{white-space:nowrap}
+#tab-database .wf-daily-table tbody td:last-child button{margin-inline:2px}
+#tab-database .wf-daily-plan{
+  margin:15px 14px 14px!important;
+  border:1px solid #e5e0ef!important;
+  border-radius:13px!important;
+  background:#fbfaff!important;
+  overflow:hidden;
+  box-shadow:0 2px 8px #32245108;
+}
+#tab-database .wf-daily-plan>summary{
+  min-height:0!important;display:flex;align-items:center;gap:8px 12px;
+  padding:13px 15px!important;background:#faf8fd!important;
+}
+#tab-database .wf-daily-plan>summary:before{content:"↳";font-size:13px}
+#tab-database .wf-daily-plan[open]>summary{border-bottom:1px solid #ece7f3;background:#f7f4fb!important}
+#tab-database .wf-daily-context{padding-left:36px;margin:0;color:#747d90;font-size:10.5px}
+#tab-database .wf-daily-empty{
+  display:flex;align-items:center;gap:12px;padding:15px 16px;
+  border:1px dashed #dcd4e9;border-radius:10px;background:#fff;
+}
+#tab-database .wf-empty-mark{
+  display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;
+  border-radius:10px;background:#f1ebf8;color:#664596;font-size:19px;font-weight:500;
+}
+#tab-database .wf-daily-empty strong{display:block;color:#403452;font-size:11px;font-weight:800}
+#tab-database .wf-daily-empty p{margin:3px 0 0;color:#7b8292;font-size:10px;line-height:1.5}
+#tab-database .wf-daily-content{padding:12px 14px 14px!important}
+#tab-database .wf-daily-editor{margin-bottom:12px}
+#tab-database .wf-daily-table-wrap{max-height:260px;margin-top:10px}
+@media(max-width:1100px){
+ #tab-database .wf-plan-workspace,#tab-database .wf-assignment-workspace{align-items:start!important}
+ #tab-database .wf-assignment-table th:nth-child(7){width:190px!important}
+}
+@media(max-width:700px){
+ #tab-database .wf-daily-plan{margin:12px 10px 10px!important}
+ #tab-database .wf-daily-content{padding:10px!important}
+ #tab-database .wf-assignment-table th:nth-child(7){width:150px!important}
+ #tab-database #staffingTargetsTbody td.wu-cell-actions>div{justify-content:flex-start}
+}
+</style>
+
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen antialiased selection:bg-purple-200 selection:text-purple-900">
 
@@ -2271,9 +2337,13 @@
           <details id="assignmentDailyPlanSection" class="wf-daily-plan">
             <summary>
               <span class="wf-daily-title">แผนคะแนนความดีรายวัน</span>
-              <span id="assignmentPlanContext" class="wf-daily-context">ยังไม่ได้เลือกรายการ • เลือก “แผนรายวัน” จากแถวในทะเบียน</span>
+              <span id="assignmentPlanContext" class="wf-daily-context">เลือกแผนรายวันจากรายการในทะเบียน เพื่อดูหรือแก้ไขแผนของนักศึกษาคนนั้น</span>
             </summary>
             <div class="wf-daily-content">
+              <div id="assignmentPlanEmpty" class="wf-daily-empty">
+                <span class="wf-empty-mark">＋</span>
+                <div><strong>ยังไม่ได้เลือกรายการมอบหมาย</strong><p>เลือกปุ่ม “แผนรายวัน” จากแถวที่ต้องการในทะเบียนด้านบน</p></div>
+              </div>
               <div class="wf-daily-actions"><button type="button" onclick="clearAssignmentPlanSelection()" class="wf-button-secondary">ยกเลิกการเลือกรายการ</button></div>
               <div id="assignmentPlanEditor" class="hidden wf-daily-editor">
                 <div class="wf-daily-fields">
@@ -5086,16 +5156,28 @@
       const assignment = (state.studentAssignments || []).find(item => item.id === activeAssignmentPlanId);
       const context = document.getElementById('assignmentPlanContext');
       const editor = document.getElementById('assignmentPlanEditor');
+      const panel = document.getElementById('assignmentDailyPlanSection');
+      const empty = document.getElementById('assignmentPlanEmpty');
+      const actions = panel?.querySelector('.wf-daily-actions');
+      const tableWrap = panel?.querySelector('.wf-daily-table-wrap');
       if (!assignment) {
         activeAssignmentPlanId = '';
-        if (context) context.textContent = 'ยังไม่ได้เลือกรายการมอบหมาย • กด “แผนรายวัน” จากแถวรายชื่อเพื่อจัดการ';
+        if (context) context.textContent = 'เลือกแผนรายวันจากรายการในทะเบียน เพื่อดูหรือแก้ไขแผนของนักศึกษาคนนั้น';
         if (editor) editor.classList.add('hidden');
-        body.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-slate-400">เลือกรายการมอบหมายจากตารางด้านบนเพื่อดูหรือเพิ่มแผนคะแนนรายวัน</td></tr>';
+        if (empty) empty.classList.remove('hidden');
+        if (actions) actions.classList.add('hidden');
+        if (tableWrap) tableWrap.classList.add('hidden');
+        body.innerHTML = '';
+        panel?.classList.remove('has-selection');
         return;
       }
       const student = (state.students || []).find(item => item.id === assignment.studentId);
-      if (context) context.textContent = 'กำลังจัดการ: ' + assignment.studentId + ' • ' + (student?.name || 'ไม่พบข้อมูลนักศึกษา') + ' • ' + eventUnitLabel(assignment.unitCode);
+      if (context) context.textContent = assignment.studentId + ' • ' + (student?.name || 'ไม่พบข้อมูลนักศึกษา') + ' • ' + eventUnitLabel(assignment.unitCode);
       if (editor) editor.classList.remove('hidden');
+      if (empty) empty.classList.add('hidden');
+      if (actions) actions.classList.remove('hidden');
+      if (tableWrap) tableWrap.classList.remove('hidden');
+      panel?.classList.add('has-selection');
       const rows = (state.plannedActivities || []).filter(item => item.assignmentId === assignment.id)
         .sort((a, b) => String(a.workDate || '').localeCompare(String(b.workDate || '')));
       body.innerHTML = rows.map(item =>
@@ -5104,7 +5186,7 @@
         '<td class="p-2">' + escapeHtml(item.meritCategory || '-') + '</td>' +
         '<td class="p-2 text-right">' + (item.plannedPoints === null || item.plannedPoints === undefined ? '-' : Number(item.plannedPoints).toLocaleString('th-TH')) + '</td>' +
         '<td class="p-2 text-right whitespace-nowrap"><button type="button" onclick="editAssignmentActivity(\'' + escapeHtml(item.id) + '\')" class="rounded-lg bg-amber-50 px-2 py-1 text-amber-800">แก้ไข</button> <button type="button" onclick="deleteAssignmentActivity(\'' + escapeHtml(item.id) + '\')" class="rounded-lg bg-rose-50 px-2 py-1 text-rose-700">ลบ</button></td></tr>'
-      ).join('') || '<tr><td colspan="5" class="p-4 text-center text-slate-400">ยังไม่มีแผนคะแนนรายวันสำหรับการมอบหมายนี้</td></tr>';
+      ).join('') || '<tr><td colspan="5" class="p-4 text-center text-slate-400">ยังไม่มีแผนคะแนนรายวันสำหรับรายการมอบหมายนี้</td></tr>';
     }
     function editAssignmentActivity(id) {
       const item = (state.plannedActivities || []).find(activity => activity.id === id);
