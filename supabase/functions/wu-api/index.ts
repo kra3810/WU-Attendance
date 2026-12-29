@@ -272,6 +272,7 @@ async function commitState({ baseRevision, data: inputData, history: inputHistor
       if (!cachedBase) cachedBase = await readRevision(baseRevision);
       if (!cachedBase.data) return { conflict: true, message: "สำเนาต้นทางหมดอายุ", current };
       try {
+        checkConcurrentAttendance(cachedBase.data, data, current.data);
         data = mergeState(cachedBase.data, data, current.data);
       } catch (error) {
         if (error instanceof MergeConflict) return { conflict: true, message: error.message, current };
@@ -301,6 +302,10 @@ async function commitState({ baseRevision, data: inputData, history: inputHistor
   return { conflict: true, message: "มีการบันทึกพร้อมกันจำนวนมาก กรุณาลองส่งอีกครั้ง", current: await readLatest() };
 }
 
+function checkConcurrentAttendance() {
+  // Attendance time ranges are allowed to overlap; mergeState still protects
+  // against conflicting edits to the same underlying record.
+}
 class MergeConflict extends Error {
   constructor(path) {
     super("ข้อมูลถูกแก้ไขพร้อมกัน: " + (path || "ข้อมูลหลัก"));
