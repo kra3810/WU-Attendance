@@ -58,21 +58,3 @@ export function mergeState(base, ours, theirs, path = '') {
   }
   throw new MergeConflict(path);
 }
-function intervals(text) {
-  const mins = s => Number(s.slice(0, 2)) * 60 + Number(s.slice(3));
-  return [...String(text || '').matchAll(/(\d{2}:\d{2})\s*[-–]\s*(\d{2}:\d{2})/g)]
-    .map(m => [mins(m[1]), mins(m[2])]).filter(([a, b]) => b > a);
-}
-export function checkConcurrentAttendance(base, ours, theirs) {
-  const ids = new Set((base?.logs || []).map(l => l.id));
-  const otherNew = (theirs?.logs || []).filter(l => !ids.has(l.id));
-  for (const a of (ours?.logs || []).filter(l => !ids.has(l.id))) {
-    for (const b of otherNew) {
-      if (a.id === b.id || a.studentId !== b.studentId || a.date !== b.date) continue;
-      const bothManual = Number.isFinite(a.manualPoints) && Number.isFinite(b.manualPoints);
-      const overlaps = intervals(a.timeText).some(([x, y]) => intervals(b.timeText).some(([u, v]) => x < v && u < y));
-      if ((bothManual && a.unitCode === b.unitCode) || overlaps)
-        throw new MergeConflict('logs[' + a.studentId + ' ' + a.date + ']');
-    }
-  }
-}
