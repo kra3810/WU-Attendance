@@ -27,12 +27,12 @@ BEGIN
     INTO v_previous_revision, v_revision_count
     FROM public.state_revisions;
 
-  DELETE FROM public.app_sync_history;
-  DELETE FROM public.attendance_logs;
+  DELETE FROM public.app_sync_history WHERE true;
+  DELETE FROM public.attendance_logs WHERE true;
   GET DIAGNOSTICS v_attendance_count = ROW_COUNT;
-  DELETE FROM public.data_import_batches;
+  DELETE FROM public.data_import_batches WHERE true;
   GET DIAGNOSTICS v_import_batch_count = ROW_COUNT;
-  DELETE FROM public.state_revisions;
+  DELETE FROM public.state_revisions WHERE true;
 
   v_next_revision := v_previous_revision + 1;
   INSERT INTO public.state_revisions (revision, saved_at, payload, history)
