@@ -711,7 +711,7 @@
         <label class="wu-field"><span>เบอร์โทรศัพท์</span><input id="editStuPhone" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" /></label>
         <label class="wu-field"><span>ขนาดเสื้อ</span><input id="editStuShirtSize" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" /></label>
       </div>
-      <div id="editStudentPlan" class="grid grid-cols-1 md:grid-cols-2 gap-2 p-3 rounded-2xl border border-indigo-100 bg-indigo-50/40"></div>
+      <div id="editStudentPlan" class="flex flex-col gap-2 p-3 rounded-2xl border border-indigo-100 bg-indigo-50/40"></div>
       <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
         <button type="button" onclick="closeEditStudentModal()" class="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700">ยกเลิก</button>
         <button type="button" onclick="saveEditedStudent()" class="rounded-xl bg-purple-700 hover:bg-purple-800 px-5 py-2 text-xs font-semibold text-white">บันทึก</button>
@@ -1622,7 +1622,7 @@
                 <label class="wu-field"><span>เบอร์โทรศัพท์</span><input id="addStuPhone" placeholder="เบอร์ติดต่อ" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" /></label>
                 <label class="wu-field"><span>ขนาดเสื้อ</span><input id="addStuShirtSize" placeholder="เช่น M (40/27)" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" /></label>
               </div>
-              <div id="addStudentPlan" class="grid grid-cols-1 md:grid-cols-2 gap-2 p-3 rounded-2xl border border-indigo-100 bg-white"></div>
+              <div id="addStudentPlan" class="flex flex-col gap-2 p-3 rounded-2xl border border-indigo-100 bg-white"></div>
               <div class="flex justify-end">
                 <button type="button" onclick="addStudentManual()" class="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-4 py-2">+ เพิ่มนักศึกษา</button>
               </div>
@@ -5227,7 +5227,7 @@
       const dates = initial ? Object.keys(initial).filter(isIsoDate).sort() : getUnitEffectiveDates(unitCode);
       const prev = initial || Object.fromEntries([...box.querySelectorAll('select[data-plan-date]')].map(el => [el.dataset.planDate, el.value]));
       box.innerHTML = `
-        <div class="md:col-span-2 flex flex-wrap items-center justify-between gap-2 border-b border-indigo-100 pb-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-indigo-100 pb-2">
           <div>
             <p class="text-sm font-bold text-indigo-950">ด้านคะแนนความดีของแต่ละวัน</p>
             <p class="mt-0.5 text-[11px] text-slate-600">ดึงวันที่จากหน่วยงาน ${escapeHtml(unitCode)} อัตโนมัติ • เลือกหมวดคะแนนให้ครบตามวันที่ต้องการ</p>
@@ -5240,7 +5240,7 @@
             <select data-plan-date="${d}" class="w-full min-w-0 rounded-lg border border-indigo-200 bg-white px-2.5 py-2 text-sm">
               ${MERIT_CATEGORIES.map(c => `<option value="${escapeHtml(c)}" ${(prev[d] || MERIT_CATEGORIES[0]) === c ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
             </select>
-          </label>`).join('') : '<p class="md:col-span-2 rounded-xl bg-slate-50 p-3 text-xs text-slate-500">หน่วยงานนี้ยังไม่มีวันที่ปฏิบัติงานในแผน จึงยังไม่มีรายการให้กำหนดหมวดคะแนน</p>');
+          </label>`).join('') : '<p class="rounded-xl bg-slate-50 p-3 text-xs text-slate-500">หน่วยงานนี้ยังไม่มีวันที่ปฏิบัติงานในแผน จึงยังไม่มีรายการให้กำหนดหมวดคะแนน</p>');
     }
 
     function readStudentPlanObject(prefix) {
