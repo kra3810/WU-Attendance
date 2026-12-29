@@ -1099,6 +1099,110 @@
 #tab-database #assignmentDailyPlanSection .wf-daily-empty:not(.hidden){display:flex}
 </style>
 
+
+<style id="admin-workforce-finish-pass">
+/* A calmer, full-width registry: give shirt/course their own breathing room on desktop. */
+#tab-database #studentAssignmentSection .assignment-registry-scroll{
+  width:100%;max-height:clamp(390px,62vh,680px)!important;overflow:auto!important;
+  border:1px solid #dfe4ef;border-radius:14px;background:#fff;scrollbar-gutter:stable;
+}
+#tab-database #studentAssignmentSection .assignment-registry-scroll table{
+  width:100%!important;min-width:0!important;table-layout:fixed!important;border-collapse:separate;border-spacing:0;
+}
+#tab-database #studentAssignmentSection .assignment-registry-scroll th,
+#tab-database #studentAssignmentSection .assignment-registry-scroll td{
+  padding:11px 10px!important;vertical-align:middle!important;white-space:normal!important;
+  overflow-wrap:anywhere;line-height:1.45;
+}
+#tab-database #studentAssignmentSection .assignment-registry-scroll thead th{
+  position:sticky;top:0;z-index:4;background:#f0eef8!important;color:#413264;
+  font-size:11px;font-weight:800;letter-spacing:.01em;border-bottom:1px solid #ddd5ee;
+}
+#tab-database #studentAssignmentSection .assignment-registry-scroll tbody tr:nth-child(even){background:#fafbfe}
+#tab-database #studentAssignmentSection .assignment-registry-scroll tbody tr:hover{background:#f3effb}
+#tab-database #studentAssignmentSection .assignment-registry-scroll th:nth-child(1){width:20%}
+#tab-database #studentAssignmentSection .assignment-registry-scroll th:nth-child(2){width:12%}
+#tab-database #studentAssignmentSection .assignment-registry-scroll th:nth-child(3){width:19%}
+#tab-database #studentAssignmentSection .assignment-registry-scroll th:nth-child(4){width:15%}
+#tab-database #studentAssignmentSection .assignment-registry-scroll th:nth-child(5){width:10%}
+#tab-database #studentAssignmentSection .assignment-registry-scroll th:nth-child(6){width:10%}
+#tab-database #studentAssignmentSection .assignment-registry-scroll th:nth-child(7){width:14%;text-align:center}
+#tab-database #studentAssignmentSection .assignment-registry-scroll td:nth-child(5),
+#tab-database #studentAssignmentSection .assignment-registry-scroll td:nth-child(6){text-align:center}
+#tab-database #studentAssignmentSection .wf-assignment-table tbody td.wu-cell-actions>div{
+  display:flex;flex-wrap:wrap!important;justify-content:center!important;align-items:center;gap:5px!important;
+}
+#tab-database #studentAssignmentSection .wf-assignment-table tbody td.wu-cell-actions button{
+  min-height:28px!important;padding:5px 7px!important;font-size:10px!important;border-radius:8px!important;
+}
+#tab-database #studentAssignmentSection #assignmentDailyPlanSection{
+  margin-top:18px!important;border:1px solid #ddd7ed!important;border-radius:16px!important;
+  background:linear-gradient(145deg,#fbfaff,#f5f3fa)!important;box-shadow:0 4px 14px #39245d0a;
+}
+#tab-database #studentAssignmentSection #assignmentDailyPlanSection>summary{
+  padding:16px 18px!important;gap:10px;border-bottom:1px solid #e7e1f0;
+}
+#tab-database #studentAssignmentSection #assignmentDailyPlanSection>summary .wf-daily-title{
+  display:inline-flex;align-items:center;gap:8px;color:#39256d;font-size:14px;font-weight:800;
+}
+#tab-database #studentAssignmentSection #assignmentDailyPlanSection>summary .wf-daily-title:before{
+  content:"";width:8px;height:8px;border-radius:50%;background:#8b6bc5;box-shadow:0 0 0 4px #e9e1f6;
+}
+#tab-database #studentAssignmentSection #assignmentDailyPlanSection>summary #assignmentPlanContext{
+  flex:1 1 100%;padding:0;margin:0;color:#70738a;font-size:12px;line-height:1.65;
+}
+#tab-database #studentAssignmentSection #assignmentDailyPlanSection .wf-daily-content{padding:16px 18px!important}
+#tab-database #studentAssignmentSection #assignmentDailyPlanSection .wf-daily-empty{
+  display:flex;align-items:center;gap:14px;padding:16px;border:1px dashed #c9bddf;border-radius:13px;background:#fff;
+}
+#tab-database #studentAssignmentSection #assignmentDailyPlanSection .wf-empty-mark{
+  display:grid;place-items:center;width:40px;height:40px;flex:0 0 40px;border-radius:12px;
+  background:#eee8f8;color:#6845a4;font-size:22px;font-weight:600;
+}
+#tab-database #studentAssignmentSection #assignmentDailyPlanSection .wf-daily-empty strong{color:#3b2b60;font-size:13px}
+#tab-database #studentAssignmentSection #assignmentDailyPlanSection .wf-daily-empty p{margin-top:4px;color:#73758a;font-size:12px;line-height:1.6}
+#tab-database #studentAssignmentSection #assignmentDailyPlanSection .wf-daily-actions{display:flex;justify-content:flex-end;margin-top:12px}
+#tab-database #studentAssignmentSection #assignmentDailyPlanSection .wf-daily-editor{margin-top:12px;padding:16px;border:1px solid #ded7ee;border-radius:14px;background:#fff}
+#tab-database #studentAssignmentSection #assignmentDailyPlanSection .wf-daily-fields{gap:12px}
+/* Merit cap settings: five clearly color-coded category cards, not identical gray input boxes. */
+#tab-database #event-admin-section-benefits #meritCategoryCapsEditor{gap:12px!important;margin-top:8px}
+#tab-database #event-admin-section-benefits #meritCategoryCapsEditor>label{
+  position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:12px;
+  min-width:0;min-height:112px;padding:15px 14px 13px!important;
+  border:1px solid var(--cap-line)!important;border-radius:15px!important;background:var(--cap-bg)!important;
+  box-shadow:0 3px 10px #25335b08;overflow:hidden;
+}
+#tab-database #event-admin-section-benefits #meritCategoryCapsEditor>label:before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--cap-color)
+}
+#tab-database #event-admin-section-benefits #meritCategoryCapsEditor>label>span{
+  color:var(--cap-color)!important;font-size:12px;font-weight:800;line-height:1.5;
+}
+#tab-database #event-admin-section-benefits #meritCategoryCapsEditor>label>input{
+  width:100%;min-height:42px;padding:8px 11px!important;border:1px solid var(--cap-line)!important;
+  border-radius:10px!important;background:#fff!important;color:#20233f;font-size:17px!important;font-weight:800;
+}
+#tab-database #event-admin-section-benefits #meritCategoryCapsEditor>label:nth-child(1){--cap-color:#0f766e;--cap-line:#b9e4dc;--cap-bg:#effaf7}
+#tab-database #event-admin-section-benefits #meritCategoryCapsEditor>label:nth-child(2){--cap-color:#2563a6;--cap-line:#c5dcf4;--cap-bg:#f1f7fd}
+#tab-database #event-admin-section-benefits #meritCategoryCapsEditor>label:nth-child(3){--cap-color:#7c3aed;--cap-line:#d9c8f4;--cap-bg:#f7f2fd}
+#tab-database #event-admin-section-benefits #meritCategoryCapsEditor>label:nth-child(4){--cap-color:#b45309;--cap-line:#f1d5a7;--cap-bg:#fff8ed}
+#tab-database #event-admin-section-benefits #meritCategoryCapsEditor>label:nth-child(5){--cap-color:#be3455;--cap-line:#f0c7d2;--cap-bg:#fff3f6}
+#tab-database #event-admin-section-benefits>div{box-shadow:0 3px 14px #25335b08}
+#tab-database #event-admin-section-benefits h3{font-size:15px;letter-spacing:-.015em}
+#tab-database #event-admin-section-benefits p{line-height:1.65}
+@media(max-width:900px){
+ #tab-database #studentAssignmentSection .assignment-registry-scroll table{min-width:760px!important;table-layout:auto!important}
+ #tab-database #studentAssignmentSection .assignment-registry-scroll{max-height:55vh!important}
+ #tab-database #event-admin-section-benefits #meritCategoryCapsEditor{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:560px){
+ #tab-database #studentAssignmentSection .assignment-registry-scroll table{min-width:740px!important}
+ #tab-database #studentAssignmentSection #assignmentDailyPlanSection>summary,
+ #tab-database #studentAssignmentSection #assignmentDailyPlanSection .wf-daily-content{padding:12px!important}
+ #tab-database #event-admin-section-benefits #meritCategoryCapsEditor{grid-template-columns:minmax(0,1fr)!important}
+}
+</style>
+
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen antialiased selection:bg-purple-200 selection:text-purple-900">
 
