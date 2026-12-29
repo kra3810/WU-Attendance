@@ -392,8 +392,6 @@ for (const source of allWorkbooks) {
           shirtSize: shirt.size,
           shirtChestInches: shirt.chest,
           shirtLengthInches: shirt.length,
-          eligible: false,
-          eligibilityConfirmed: false,
           meritCategory: MERIT[0].name,
           dateSource: 'unit',
           workPlan: {}
@@ -660,7 +658,6 @@ const report = {
   rosterTabsEmpty: rosterStats.filter(s => s.assignmentRows === 0).length,
   rosterStats,
   notes: [
-    'ต้นฉบับไม่มีคอลัมน์ยืนยันสิทธิ์คะแนนความดี จึงตั้งนักศึกษาทุกคนเป็นสถานะรอยืนยัน (eligible=false, eligibilityConfirmed=false) เพื่อไม่ให้ระบบถือว่ามีสิทธิ์ก่อนผู้ดูแลตรวจสอบ',
     'ต้นฉบับไม่มีคอลัมน์คณะ/สำนักวิชา จึงเว้นเป็น - และเพิ่มประเด็นแจ้ง Admin ให้กรอกข้อมูลภายหลัง',
     'ชีตว่ายน้ำมีป้ายวันประชุมรวมเป็น 13 มกราคม 2567 ซึ่งไม่ตรงกับปีงาน 2570 จึงเก็บวันที่ตามต้นฉบับและตั้งสถานะ needs_review',
     'รายชื่อซ้ำข้ามหน่วยงานถูกเก็บเป็นหลาย assignments ภายใต้ student_id เดียว ไม่ลบหรือรวม assignment',
