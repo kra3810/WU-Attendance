@@ -78,6 +78,15 @@
     }
     input[type="file"] { max-width: 100%; min-width: 0; }
     .wu-score-reason { max-width: 240px; overflow-wrap: break-word; }
+    /* Admin directories: stable columns, readable wrapping, no overlapping cells */
+    .admin-data-table { width: 100% !important; min-width: 0 !important; table-layout: fixed; }
+    .admin-data-table th, .admin-data-table td {
+      min-width: 0; white-space: normal !important; overflow-wrap: anywhere;
+      word-break: normal; vertical-align: top;
+    }
+    .admin-data-table td button { max-width: 100%; white-space: normal; }
+    .admin-data-table tbody tr { content-visibility: auto; contain-intrinsic-size: auto 54px; }
+    .admin-directory-wrap { max-height: min(68vh, 760px); overflow: auto; overscroll-behavior: contain; }
     /* Container-aware table wrapper & sticky headers */
     .wu-table-wrap {
       container-type: inline-size;
@@ -805,10 +814,10 @@
         </div>
         <button type="button" onclick="closeUnitStudentsModal()" aria-label="ปิดหน้าต่าง" class="rounded-xl bg-slate-100 hover:bg-slate-200 w-9 h-9 flex items-center justify-center text-lg font-bold text-slate-700 shrink-0 transition">×</button>
       </div>
-      <input id="unitAllStudentsSearch" aria-label="ค้นหารายชื่อนักศึกษาในหน่วยงาน" type="search" oninput="unitAllStudentsPage = 1; renderUnitAllStudents();" placeholder="ค้นหารหัสนักศึกษา หรือชื่อ-สกุล..."
+      <input id="unitAllStudentsSearch" aria-label="ค้นหารายชื่อนักศึกษาในหน่วยงาน" type="search" oninput="renderUnitAllStudents();" placeholder="ค้นหารหัสนักศึกษา หรือชื่อ-สกุล..."
         class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-purple-700 focus:outline-none" />
-      <div class="max-h-[60vh] overflow-y-auto overflow-x-auto rounded-2xl border border-slate-200">
-        <table class="w-full text-left text-xs sm:text-sm min-w-[720px]">
+      <div class="wu-table-wrap admin-directory-wrap rounded-2xl border border-slate-200">
+        <table class="admin-data-table w-full text-left text-xs sm:text-sm">
           <thead class="bg-slate-50 border-b border-slate-200 sticky top-0 z-10 shadow-sm">
             <tr>
               <th class="p-3 whitespace-nowrap">รหัสนักศึกษา</th>
@@ -822,7 +831,6 @@
           <tbody id="unitAllStudentsTbody" class="divide-y divide-slate-100 bg-white"></tbody>
         </table>
       </div>
-      <div id="unitAllStudentsPagination" class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600"></div>
       <div class="flex justify-end pt-2 border-t border-slate-100">
         <button type="button" onclick="closeUnitStudentsModal()" class="rounded-xl border border-slate-300 bg-white hover:bg-slate-50 px-5 py-2 text-xs font-semibold text-slate-700">ปิด</button>
       </div>
@@ -1465,10 +1473,47 @@
 
           <!-- Subtab 1: กีฬาและฝ่ายงาน (Flexible Unlocked Dates: Range & Custom) -->
           <div id="db-units" class="db-panel space-y-4">
+
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-base font-bold text-slate-900">รายการกีฬาและฝ่ายงาน</h3>
+                <p class="mt-0.5 text-xs text-slate-500">ค้นหาและจัดการหน่วยงานจากรายการนี้</p>
+              </div>
+              <span id="dbUnitResultCount" class="rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-800">0 หน่วยงาน</span>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="setDbUnitFilter('all') data-duf="all" class="duf-btn rounded-xl px-3.5 py-1.5 text-xs font-semibold bg-purple-700 text-white">ทั้งหมด</button>
+                <button type="button" onclick="setDbUnitFilter('sport')" data-duf="sport" class="duf-btn rounded-xl px-3.5 py-1.5 text-xs font-semibold bg-slate-100 text-slate-700">เฉพาะฝ่ายกีฬา</button>
+                <button type="button" onclick="setDbUnitFilter('dept')" data-duf="dept" class="duf-btn rounded-xl px-3.5 py-1.5 text-xs font-semibold bg-slate-100 text-slate-700">เฉพาะฝ่ายงาน</button>
+              </div>
+              <input id="dbUnitSearch" aria-label="ค้นหารหัสหรือชื่อหน่วยงาน" type="search" oninput="renderDbMergedUnits();" placeholder="ค้นหารหัส หรือชื่อหน่วยงาน..."
+                class="w-full sm:w-72 rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm focus:border-purple-700 focus:outline-none" />
+            </div>
+
+            <div class="wu-table-wrap admin-directory-wrap rounded-2xl border border-slate-200">
+              <table class="admin-data-table w-full text-left text-xs sm:text-sm">
+                <thead class="bg-slate-50 border-b border-slate-200 sticky top-0 z-10 shadow-sm">
+                  <tr>
+                    <th class="p-3">รหัส</th>
+                    <th class="p-3">ประเภท</th>
+                    <th class="p-3">ชื่อหน่วยงาน / ชนิดกีฬา</th>
+                    <th class="p-3 text-right">เป้าหมายคน</th>
+                    <th class="p-3">รูปแบบวันปฏิบัติงาน</th>
+                    <th class="p-3">สถานะบัญชี</th>
+                    <th class="p-3 text-right">จัดการ</th>
+                  </tr>
+                </thead>
+                <tbody id="dbMergedUnitsTbody" class="divide-y divide-slate-100 bg-white"></tbody>
+              </table>
+            </div>
+            <details id="unitEditorDetails" class="rounded-2xl border border-purple-200 bg-white shadow-sm">
+              <summary class="cursor-pointer list-none rounded-2xl px-4 py-3.5 text-sm font-bold text-purple-950 hover:bg-purple-50">+ เพิ่ม / แก้ไขกีฬาและฝ่ายงาน</summary>
+              <div class="border-t border-slate-100 p-3 sm:p-4">
             <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="text-xs font-bold text-slate-800">เพิ่ม / แก้ไขกีฬาหรือฝ่ายงาน</div>
-                <div class="inline-flex rounded-xl bg-white border border-slate-200 p-1 text-xs">
+                  <div class="inline-flex rounded-xl bg-white border border-slate-200 p-1 text-xs">
                   <button type="button" id="unitDateModeRangeBtn" onclick="setUnitDateMode('range')" class="rounded-lg px-3 py-1 font-semibold transition bg-purple-700 text-white">ช่วงวันปกติ (เริ่ม-สิ้นสุด)</button>
                   <button type="button" id="unitDateModeCustomBtn" onclick="setUnitDateMode('custom')" class="rounded-lg px-3 py-1 font-semibold transition text-slate-600">กำหนดเอง (เพิ่ม/ลบวันทีละวัน)</button>
                 </div>
@@ -1522,39 +1567,49 @@
                 <button type="button" onclick="addOrUpdateMergedUnit()" class="rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs sm:text-sm font-semibold px-5 py-2 shadow-sm">+ บันทึกหน่วยงาน</button>
               </div>
             </div>
-
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex flex-wrap gap-1.5">
-                <button type="button" onclick="setDbUnitFilter('all')" data-duf="all" class="duf-btn rounded-xl px-3.5 py-1.5 text-xs font-semibold bg-purple-700 text-white">ทั้งหมด</button>
-                <button type="button" onclick="setDbUnitFilter('sport')" data-duf="sport" class="duf-btn rounded-xl px-3.5 py-1.5 text-xs font-semibold bg-slate-100 text-slate-700">เฉพาะฝ่ายกีฬา</button>
-                <button type="button" onclick="setDbUnitFilter('dept')" data-duf="dept" class="duf-btn rounded-xl px-3.5 py-1.5 text-xs font-semibold bg-slate-100 text-slate-700">เฉพาะฝ่ายงาน</button>
               </div>
-              <input id="dbUnitSearch" aria-label="ค้นหารหัสหรือชื่อหน่วยงาน" type="search" oninput="renderDbMergedUnits();" placeholder="ค้นหารหัส หรือชื่อหน่วยงาน..."
-                class="w-full sm:w-72 rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm focus:border-purple-700 focus:outline-none" />
-            </div>
+            </details>
 
-            <div class="max-h-[500px] overflow-y-auto overflow-x-auto rounded-2xl border border-slate-200">
-              <table class="w-full text-left text-xs sm:text-sm min-w-[780px]">
-                <thead class="bg-slate-50 border-b border-slate-200 sticky top-0 z-10 shadow-sm">
-                  <tr>
-                    <th class="p-3">รหัส</th>
-                    <th class="p-3">ประเภท</th>
-                    <th class="p-3">ชื่อหน่วยงาน / ชนิดกีฬา</th>
-                    <th class="p-3 text-right">เป้าหมายคน</th>
-                    <th class="p-3">รูปแบบวันปฏิบัติงาน</th>
-                    <th class="p-3">สถานะบัญชี</th>
-                    <th class="p-3 text-right">จัดการ</th>
-                  </tr>
-                </thead>
-                <tbody id="dbMergedUnitsTbody" class="divide-y divide-slate-100 bg-white"></tbody>
-              </table>
-            </div>
           </div>
 
           <!-- Subtab 2: รายชื่อนักศึกษา -->
           <div id="db-students" class="db-panel hidden space-y-4">
+            <div class="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h3 class="text-base font-bold text-slate-900">ทะเบียนรายชื่อนักศึกษา</h3>
+                <p class="mt-0.5 text-xs text-slate-500">ค้นหาจากรหัส ชื่อ คณะ หน่วยงาน หรือวิชากีฬา รายชื่อทั้งหมดอยู่ในรายการเดียว เลื่อนดูต่อเนื่องได้</p>
+              </div>
+              <span id="dbStudentResultCount" class="rounded-full bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-800">0 รายชื่อ</span>
+            </div>
+
+
+            <div class="grid grid-cols-1 gap-2 md:grid-cols-[minmax(0,1fr)_260px]">
+              <input id="dbStuSearch" aria-label="ค้นหารายชื่อนักศึกษาในฐานข้อมูล" type="search" oninput="renderDbStudents();" placeholder="ค้นหารหัสนักศึกษา หรือชื่อ-สกุล..."
+                class="w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm" />
+              <select id="dbStuUnitFilter" aria-label="กรองตามหน่วยงาน" onchange="renderDbStudents();" class="w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm"></select>
+            </div>
+
+            <div class="wu-table-wrap admin-directory-wrap rounded-2xl border border-slate-200 bg-white">
+              <table class="admin-data-table w-full text-left text-xs sm:text-sm">
+                <thead class="bg-slate-50 border-b border-slate-200 sticky top-0 z-10 shadow-sm">
+                  <tr>
+                    <th class="p-2.5">หน่วยงาน</th>
+                    <th class="p-2.5">รหัสนักศึกษา</th>
+                    <th class="p-2.5">ชื่อ-สกุล</th>
+                    <th class="p-2.5">คณะ</th>
+                            <th class="p-2.5">ด้านคะแนนรายวัน</th>
+                    <th class="p-2.5">วิชากีฬาที่ลงเรียน</th>
+                    <th class="p-2.5 text-right">จัดการ</th>
+                  </tr>
+                </thead>
+                <tbody id="dbStudentsTbody" class="divide-y divide-slate-100 bg-white"></tbody>
+              </table>
+            </div>
+            <div class="grid grid-cols-1 gap-3 lg:grid-cols-2">
+              <details id="studentAddDetails" class="rounded-2xl border border-indigo-200 bg-white shadow-sm">
+                <summary class="cursor-pointer list-none rounded-2xl px-4 py-3.5 text-sm font-bold text-indigo-950 hover:bg-indigo-50">+ เพิ่มนักศึกษาทีละคน</summary>
+                <div class="border-t border-slate-100 p-3 sm:p-4">
             <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2.5">
-              <div class="text-xs font-bold text-slate-800">เพิ่มข้อมูลนักศึกษา</div>
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
                 <label class="wu-field"><span>รหัสนักศึกษา *</span><input id="addStuId" placeholder="รหัสนักศึกษา *" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-mono" /></label>
                 <label class="wu-field"><span>ชื่อ-นามสกุล *</span><input id="addStuName" placeholder="ชื่อ-นามสกุล *" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" /></label>
@@ -1569,7 +1624,11 @@
                 <button type="button" onclick="addStudentManual()" class="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-4 py-2">+ เพิ่มนักศึกษา</button>
               </div>
             </div>
-
+                </div>
+              </details>
+              <details id="studentImportDetails" class="rounded-2xl border border-purple-200 bg-white shadow-sm">
+                <summary class="cursor-pointer list-none rounded-2xl px-4 py-3.5 text-sm font-bold text-purple-950 hover:bg-purple-50">นำเข้ารายชื่อจำนวนมาก (Excel / CSV)</summary>
+                <div class="border-t border-slate-100 p-3 sm:p-4">
             <div class="rounded-2xl border-2 border-dashed border-purple-300 bg-purple-50/60 p-4 space-y-3">
               <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
@@ -1601,30 +1660,10 @@
               </div>
               <div id="importResult" role="status" class="hidden whitespace-pre-wrap text-xs text-purple-900"></div>
             </div>
-
-            <div class="flex flex-wrap gap-2">
-              <input id="dbStuSearch" aria-label="ค้นหารายชื่อนักศึกษาในฐานข้อมูล" type="search" oninput="dbStuPage = 1; renderDbStudents();" placeholder="ค้นหารหัสนศ., ชื่อ, คณะ, หน่วยงาน, วิชากีฬา..."
-                class="flex-1 min-w-[200px] rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
-              <select id="dbStuUnitFilter" onchange="dbStuPage = 1; renderDbStudents();" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm"></select>
+                </div>
+              </details>
             </div>
 
-            <div class="max-h-[520px] overflow-y-auto overflow-x-auto rounded-2xl border border-slate-200 bg-white">
-              <table class="w-full text-left text-xs sm:text-sm min-w-[1000px]">
-                <thead class="bg-slate-50 border-b border-slate-200 sticky top-0 z-10 shadow-sm">
-                  <tr>
-                    <th class="p-2.5">หน่วยงาน</th>
-                    <th class="p-2.5">รหัสนักศึกษา</th>
-                    <th class="p-2.5">ชื่อ-สกุล</th>
-                    <th class="p-2.5">คณะ</th>
-                            <th class="p-2.5">ด้านคะแนนรายวัน</th>
-                    <th class="p-2.5">วิชากีฬาที่ลงเรียน</th>
-                    <th class="p-2.5 text-right">จัดการ</th>
-                  </tr>
-                </thead>
-                <tbody id="dbStudentsTbody" class="divide-y divide-slate-100 bg-white"></tbody>
-              </table>
-            </div>
-            <div id="dbStudentsPagination" class="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-700"></div>
           </div>
 
           <!-- Subtab: ข้อมูลงานกีฬา / มอบหมาย / กำลังคน / สิทธิประโยชน์ / กำหนดการ -->
@@ -1653,7 +1692,17 @@
               </div>
               <input id="editAssignmentId" type="hidden" />
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-                <label class="wu-field lg:col-span-2"><span>นักศึกษา</span><select id="assignmentStudentSelect" onchange="renderPlannedActivitiesTable()" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"></select></label>
+                <div id="assignmentStudentPicker" class="wu-field relative lg:col-span-2">
+                  <label for="assignmentStudentSearch" class="block"><span class="mb-1 block">ค้นหานักศึกษา</span>
+                    <input id="assignmentStudentSearch" type="search" role="combobox" aria-autocomplete="list" aria-controls="assignmentStudentResults" aria-expanded="false" autocomplete="off"
+                      oninput="searchAssignmentStudents()" onkeydown="handleAssignmentStudentSearchKeydown(event)"
+                      placeholder="พิมพ์รหัสหรือชื่อเพื่อค้นหา..." class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm" />
+                  </label>
+                  <select id="assignmentStudentSelect" class="hidden" aria-hidden="true" tabindex="-1"><option value="">เลือกนักศึกษา</option></select>
+                  <div id="assignmentStudentSelected" class="mt-1 hidden rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-900" aria-live="polite"></div>
+                  <div id="assignmentStudentResults" role="listbox" class="absolute left-0 right-0 top-full z-30 mt-1 hidden max-h-72 overflow-y-auto rounded-xl border border-slate-200 bg-white p-1 shadow-xl"></div>
+                  <p class="mt-1 text-[11px] text-slate-500">ค้นหาได้จากรหัส ชื่อ-สกุล คณะ และหน่วยงาน ไม่ต้องเลื่อนรายชื่อ 2,000 คน</p>
+                </div>
                 <label class="wu-field lg:col-span-2"><span>หน่วยงานที่ได้รับมอบหมาย</span><select id="assignmentUnitSelect" onchange="renderPlannedActivitiesTable()" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"></select></label>
                 <label class="wu-field"><span>แหล่งที่มารายชื่อ</span><select id="assignmentRecruitmentSource" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"><option value="unclassified">ยังไม่ระบุ</option><option value="unit">หน่วยงานจัดหาเอง</option><option value="central">ส่วนกลางจัดให้</option></select></label>
                 <label class="wu-field"><span>ขนาดเสื้อ</span><input id="assignmentShirtSize" placeholder="เช่น M (40/27)" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" /></label>
@@ -1669,8 +1718,8 @@
                 <input id="assignmentSearch" oninput="renderEventAdminTables()" type="search" placeholder="ค้นหารหัส ชื่อ หรือหน่วยงาน" class="flex-1 min-w-[200px] rounded-xl border border-slate-300 px-3 py-2 text-xs" />
                 <select id="assignmentUnitFilter" onchange="renderEventAdminTables()" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs"></select>
               </div>
-              <div class="max-h-80 overflow-auto rounded-xl border border-slate-200">
-                <table class="min-w-[820px] w-full text-xs text-left">
+              <div class="wu-table-wrap admin-directory-wrap rounded-xl border border-slate-200">
+                <table class="admin-data-table w-full text-xs text-left">
                   <thead class="sticky top-0 bg-slate-50"><tr><th class="p-2">หน่วยงาน</th><th class="p-2">รหัสนักศึกษา</th><th class="p-2">ชื่อ</th><th class="p-2">แหล่งรายชื่อ</th><th class="p-2">เสื้อ</th><th class="p-2">รายวิชา</th><th class="p-2 text-right">จัดการ</th></tr></thead>
                   <tbody id="studentAssignmentsTbody" class="divide-y divide-slate-100"></tbody>
                 </table>
@@ -1970,11 +2019,6 @@
     let allPreviewPage = 1;
     const ALL_PREVIEW_PER_PAGE = 10;
 
-    let unitAllStudentsPage = 1;
-    const UNIT_ALL_STUDENTS_PER_PAGE = 10;
-
-    let dbStuPage = 1;
-    const DB_PAGE_SIZE = 10;
 
     let dbUnitFilter = 'all';
     let editingUnit = null;
@@ -3581,73 +3625,42 @@
     function renderUnitAllStudents() {
       if (!isUnitUser()) return;
       const code = currentUser.code;
-      const q = (document.getElementById('unitAllStudentsSearch')?.value || '').trim().toLowerCase();
-      const myStudents = getStudentsForUnit(code).filter(s => {
-        if (!s) return false;
-        const hay = `${s.id || ''} ${s.name || ''} ${s.faculty || ''} ${s.enrolledSport || ''}`.toLowerCase();
+      const q = (document.getElementById('unitAllStudentsSearch')?.value || '').trim().toLocaleLowerCase('th-TH');
+      const students = getStudentsForUnit(code);
+      const filtered = students.filter(student => {
+        if (!student) return false;
+        const hay = [student.id,student.name,student.faculty,student.enrolledSport].filter(Boolean).join(' ').toLocaleLowerCase('th-TH');
         return !q || hay.includes(q);
       });
-      const totalUnitStudents = getStudentsForUnit(code).length;
-      const btnBadge = document.getElementById('unitAllStudentsBtnBadge');
-      if (btnBadge) btnBadge.textContent = `${totalUnitStudents} คน`;
-      const countEl = document.getElementById('unitAllStudentsCount');
-      if (countEl) countEl.textContent = `${myStudents.length} คน`;
+      const btnBadge=document.getElementById('unitAllStudentsBtnBadge');
+      if(btnBadge) btnBadge.textContent=students.length.toLocaleString('th-TH')+' คน';
+      const count=document.getElementById('unitAllStudentsCount');
+      if(count) count.textContent=filtered.length.toLocaleString('th-TH')+' / '+students.length.toLocaleString('th-TH')+' คน';
 
-      const totalItems = myStudents.length;
-      const totalPages = Math.max(1, Math.ceil(totalItems / UNIT_ALL_STUDENTS_PER_PAGE));
-      unitAllStudentsPage = Math.min(totalPages, Math.max(1, unitAllStudentsPage));
-      const startIdx = (unitAllStudentsPage - 1) * UNIT_ALL_STUDENTS_PER_PAGE;
-      const pageItems = myStudents.slice(startIdx, startIdx + UNIT_ALL_STUDENTS_PER_PAGE);
-
-      const tbody = document.getElementById('unitAllStudentsTbody');
-      if (!tbody) return;
-      const logsArr = Array.isArray(state?.logs) ? state.logs : [];
-      tbody.innerHTML = pageItems.map(s => {
-        const sid = s?.id || '-';
-        const sname = s?.name || '-';
-        const sfaculty = s?.faculty || '-';
-        const stuLogs = logsArr
-          .filter(l => l && l.studentId === sid && l.unitCode === code && isIsoDate(l.date))
-          .sort((a, b) => b.date.localeCompare(a.date));
-        const workedDays = new Set(stuLogs.map(l => l.date)).size;
-        const latestLog = stuLogs[0] || null;
-        const latestStatusHtml = latestLog
-          ? `<span class="inline-flex rounded-full bg-emerald-100 text-emerald-800 px-2.5 py-0.5 text-[11px] font-bold">ล่าสุด ${formatThaiDateShort(latestLog.date)}</span>`
-          : `<span class="inline-flex rounded-full bg-slate-100 text-slate-600 px-2.5 py-0.5 text-[11px] font-semibold">ยังไม่เคยลงเวลา</span>`;
-        return `
-          <tr class="hover:bg-slate-50">
-            <td class="p-3 font-mono text-xs font-semibold whitespace-nowrap">${escapeHtml(sid)}</td>
-            <td class="p-3 font-medium whitespace-nowrap">${escapeHtml(sname)}</td>
-            <td class="p-3 text-xs text-slate-600 whitespace-nowrap">${escapeHtml(sfaculty)}</td>
-            <td class="p-3 text-center whitespace-nowrap font-semibold text-indigo-800">${workedDays} วัน</td>
-            <td class="p-3 whitespace-nowrap">${renderCourseBadge(s?.enrolledSport)}</td>
-            <td class="p-3 text-center whitespace-nowrap">${latestStatusHtml}</td>
-          </tr>
-        `;
-      }).join('') || `<tr><td colspan="6" class="p-6 text-center text-sm text-slate-400">ไม่พบรายชื่อนักศึกษาในหน่วยงานของคุณ</td></tr>`;
-
-      const pagEl = document.getElementById('unitAllStudentsPagination');
-      if (pagEl) {
-        const from = totalItems === 0 ? 0 : startIdx + 1;
-        const to = Math.min(totalItems, startIdx + pageItems.length);
-        let btns = '';
-        if (totalItems > UNIT_ALL_STUDENTS_PER_PAGE) {
-          btns += `<div class="flex flex-wrap items-center gap-1">
-            <button type="button" onclick="changeUnitAllStudentsPage(${unitAllStudentsPage - 1})" ${unitAllStudentsPage <= 1 ? 'disabled' : ''} class="rounded-lg border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed px-2.5 py-1 text-xs font-semibold text-slate-700">ก่อนหน้า</button>`;
-          for (let p = 1; p <= totalPages; p++) {
-            const active = p === unitAllStudentsPage;
-            btns += `<button type="button" onclick="changeUnitAllStudentsPage(${p})" class="rounded-lg px-2.5 py-1 text-xs font-semibold transition ${active ? 'bg-purple-800 text-white shadow-sm' : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50'}">${p}</button>`;
-          }
-          btns += `<button type="button" onclick="changeUnitAllStudentsPage(${unitAllStudentsPage + 1})" ${unitAllStudentsPage >= totalPages ? 'disabled' : ''} class="rounded-lg border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed px-2.5 py-1 text-xs font-semibold text-slate-700">ถัดไป</button>
-          </div>`;
-        }
-        pagEl.innerHTML = `<span>แสดง ${from}–${to} จากทั้งหมด ${totalItems} รายชื่อ (หน้า ${unitAllStudentsPage} / ${totalPages})</span>${btns}`;
-      }
-    }
-
-    function changeUnitAllStudentsPage(page) {
-      unitAllStudentsPage = page;
-      renderUnitAllStudents();
+      const tbody=document.getElementById('unitAllStudentsTbody');
+      if(!tbody) return;
+      const byStudent=new Map();
+      (state.logs||[]).forEach(log=>{
+        if(!log || log.unitCode!==code || !isIsoDate(log.date)) return;
+        if(!byStudent.has(log.studentId)) byStudent.set(log.studentId,[]);
+        byStudent.get(log.studentId).push(log);
+      });
+      byStudent.forEach(rows=>rows.sort((a,b)=>b.date.localeCompare(a.date)));
+      tbody.innerHTML=filtered.map(student=>{
+        const logs=byStudent.get(student.id)||[];
+        const days=new Set(logs.map(log=>log.date)).size;
+        const latest=logs[0];
+        const latestHtml=latest
+          ? '<span class="inline-flex rounded-full bg-emerald-100 text-emerald-800 px-2.5 py-0.5 text-[11px] font-bold">ล่าสุด '+formatThaiDateShort(latest.date)+'</span>'
+          : '<span class="inline-flex rounded-full bg-slate-100 text-slate-600 px-2.5 py-0.5 text-[11px] font-semibold">ยังไม่เคยลงเวลา</span>';
+        return '<tr class="hover:bg-slate-50">' +
+          '<td class="p-3 font-mono text-xs font-semibold">'+escapeHtml(student.id||'-')+'</td>' +
+          '<td class="p-3 font-medium">'+escapeHtml(student.name||'-')+'</td>' +
+          '<td class="p-3 text-xs text-slate-600">'+escapeHtml(student.faculty||'-')+'</td>' +
+          '<td class="p-3 text-center font-semibold text-indigo-800">'+days+' วัน</td>' +
+          '<td class="p-3">'+renderCourseBadge(student.enrolledSport)+'</td>' +
+          '<td class="p-3 text-center">'+latestHtml+'</td></tr>';
+      }).join('') || '<tr><td colspan="6" class="p-6 text-center text-sm text-slate-400">ไม่พบรายชื่อนักศึกษาในหน่วยงานของคุณ</td></tr>';
     }
 
     // ---------- 6. PROGRESS TAB (ADMIN & CHECKER) ----------
@@ -4145,6 +4158,117 @@
       if (previous && [...select.options].some(option => option.value === previous)) select.value = previous;
       else if (fallback) select.value = fallback;
     }
+    function setAssignmentStudentSelection(studentId) {
+      const select = document.getElementById('assignmentStudentSelect');
+      const search = document.getElementById('assignmentStudentSearch');
+      const results = document.getElementById('assignmentStudentResults');
+      const selected = document.getElementById('assignmentStudentSelected');
+      if (!select) return;
+      const student = studentId ? (state.students || []).find(item => String(item.id) === String(studentId)) : null;
+      select.innerHTML = student
+        ? '<option value="' + escapeHtml(student.id) + '">' + escapeHtml(student.id + ' - ' + (student.name || '')) + '</option>'
+        : '<option value="">เลือกนักศึกษา</option>';
+      select.value = student ? student.id : '';
+      if (search) search.value = student ? student.id + ' - ' + (student.name || '') : '';
+      if (selected) {
+        selected.textContent = student ? 'เลือกแล้ว: ' + student.id + ' • ' + (student.name || '') : '';
+        selected.classList.toggle('hidden', !student);
+      }
+      if (results) { results.innerHTML = ''; results.classList.add('hidden'); }
+      if (search) search.setAttribute('aria-expanded', 'false');
+      renderPlannedActivitiesTable();
+    }
+
+    function searchAssignmentStudents() {
+      const input = document.getElementById('assignmentStudentSearch');
+      const select = document.getElementById('assignmentStudentSelect');
+      const results = document.getElementById('assignmentStudentResults');
+      const selected = document.getElementById('assignmentStudentSelected');
+      if (!input || !select || !results) return;
+      select.innerHTML = '<option value="">เลือกนักศึกษา</option>';
+      select.value = '';
+      selected?.classList.add('hidden');
+      const q = input.value.trim().toLocaleLowerCase('th-TH');
+      if (!q) {
+        results.innerHTML = '';
+        results.classList.add('hidden');
+        input.setAttribute('aria-expanded', 'false');
+        return;
+      }
+      if (q.length < 2) {
+        results.innerHTML = '<div class="px-3 py-2 text-xs text-slate-500">พิมพ์เพิ่มอีกเล็กน้อยเพื่อค้นหา</div>';
+        results.classList.remove('hidden');
+        input.setAttribute('aria-expanded', 'true');
+        return;
+      }
+      const units = new Map(getAllUnits().map(unit => [unit.code, unit.name]));
+      const matches = (state.students || []).map(student => {
+        const codes = getStudentAssignedUnitCodes(student);
+        const text = [student.id, student.name, student.firstName, student.lastName, student.faculty,
+          student.phone, student.enrolledSport, ...codes, ...codes.map(code => units.get(code) || '')]
+          .filter(Boolean).join(' ').toLocaleLowerCase('th-TH');
+        const id = String(student.id || '').toLocaleLowerCase('th-TH');
+        const score = id === q ? 0 : id.startsWith(q) ? 1 :
+          String(student.name || '').toLocaleLowerCase('th-TH').startsWith(q) ? 2 : text.includes(q) ? 3 : 9;
+        return { student, text, score };
+      }).filter(item => item.score < 9)
+        .sort((a,b) => a.score - b.score || String(a.student.id).localeCompare(String(b.student.id), 'th'));
+      const shown = matches.slice(0, 8);
+      results.innerHTML = shown.length ? shown.map((item,index) => {
+        const student = item.student;
+        const codes = getStudentAssignedUnitCodes(student);
+        const unitText = codes.map(code => units.has(code) ? code + ' • ' + units.get(code) : code).join(', ');
+        return '<button type="button" role="option" aria-selected="false" id="assignment-result-' + index +
+          '" onclick="setAssignmentStudentSelection(decodeURIComponent(\'' + encodeURIComponent(student.id) + '\'))" ' +
+          'class="flex w-full items-start justify-between gap-3 rounded-lg px-3 py-2.5 text-left hover:bg-purple-50 focus:bg-purple-50 focus:outline-none">' +
+          '<span class="min-w-0"><span class="block font-mono text-xs font-bold text-purple-900">' + escapeHtml(student.id) + '</span>' +
+          '<span class="mt-0.5 block text-sm font-semibold text-slate-900">' + escapeHtml(student.name || '-') + '</span>' +
+          '<span class="mt-0.5 block text-[11px] text-slate-500">' + escapeHtml([student.faculty || '', unitText].filter(Boolean).join(' • ')) + '</span></span>' +
+          '<span class="shrink-0 rounded-lg bg-slate-100 px-2 py-1 text-[11px] font-semibold text-slate-600">เลือก</span></button>';
+      }).join('') : '<div class="px-3 py-3 text-xs text-slate-500">ไม่พบรายชื่อนักศึกษาที่ตรงกัน</div>';
+      if (matches.length > shown.length) {
+        results.innerHTML += '<div class="border-t border-slate-100 px-3 py-2 text-[11px] text-slate-500">พบ ' +
+          matches.length.toLocaleString('th-TH') + ' รายชื่อ • แสดง 8 รายชื่อแรก โปรดพิมพ์เพิ่มเพื่อกรองให้ตรงขึ้น</div>';
+      }
+      results.classList.remove('hidden');
+      input.setAttribute('aria-expanded', 'true');
+    }
+
+    function handleAssignmentStudentSearchKeydown(event) {
+      const results = document.getElementById('assignmentStudentResults');
+      if (!results || results.classList.contains('hidden')) return;
+      const options = [...results.querySelectorAll('button[role="option"]')];
+      if (event.key === 'Escape') {
+        results.classList.add('hidden');
+        event.currentTarget.setAttribute('aria-expanded', 'false');
+        return;
+      }
+      if (!options.length) return;
+      let active = options.findIndex(option => option.getAttribute('aria-selected') === 'true');
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        active = event.key === 'ArrowDown' ? (active + 1) % options.length : (active <= 0 ? options.length - 1 : active - 1);
+        options.forEach((option,index) => {
+          const on = index === active;
+          option.setAttribute('aria-selected', String(on));
+          option.classList.toggle('bg-purple-50', on);
+        });
+      } else if (event.key === 'Enter') {
+        event.preventDefault();
+        options[active >= 0 ? active : 0]?.click();
+      }
+    }
+
+    function closeAssignmentStudentPickerOnOutsideClick(event) {
+      const picker = document.getElementById('assignmentStudentPicker');
+      const results = document.getElementById('assignmentStudentResults');
+      const search = document.getElementById('assignmentStudentSearch');
+      if (picker && !picker.contains(event.target)) {
+        results?.classList.add('hidden');
+        search?.setAttribute('aria-expanded', 'false');
+      }
+    }
+
     function renderEventAdminForms() {
       const event = state.event || {};
       const eventFields = {
@@ -4167,11 +4291,8 @@
       keepSelectValue(document.getElementById('scheduleUnitSelect'), eventUnitOptions(true, 'กำหนดการกลาง'));
       keepSelectValue(document.getElementById('assignmentUnitFilter'), '<option value="ALL">ทุกหน่วยงาน</option>' + unitOptions, 'ALL');
 
-      const studentOptions = '<option value="">เลือกนักศึกษา</option>' +
-        [...(state.students || [])].sort((a, b) => String(a.id).localeCompare(String(b.id))).map(student =>
-          '<option value="' + escapeHtml(student.id) + '">' +
-          escapeHtml(student.id + ' - ' + student.name) + '</option>').join('');
-      keepSelectValue(document.getElementById('assignmentStudentSelect'), studentOptions);
+      const chosenStudentId = document.getElementById('assignmentStudentSelect')?.value || '';
+      setAssignmentStudentSelection(chosenStudentId);
       const meritSelect = document.getElementById('assignmentActivityMerit');
       if (meritSelect) {
         const oldMerit = meritSelect.value;
@@ -4192,41 +4313,41 @@
     function renderStudentAssignmentsTable() {
       const body = document.getElementById('studentAssignmentsTbody');
       if (!body) return;
-      const q = (document.getElementById('assignmentSearch')?.value || '').trim().toLowerCase();
+      const q = (document.getElementById('assignmentSearch')?.value || '').trim().toLocaleLowerCase('th-TH');
       const unitFilter = document.getElementById('assignmentUnitFilter')?.value || 'ALL';
       const studentsById = new Map((state.students || []).map(student => [student.id, student]));
       const assignments = (state.studentAssignments || []).filter(assignment => {
         const student = studentsById.get(assignment.studentId);
-        const searchText = [assignment.studentId, student?.name, assignment.unitCode,
-          findUnit(assignment.unitCode)?.name, assignment.courseRaw, assignment.notes].join(' ').toLowerCase();
-        return (unitFilter === 'ALL' || assignment.unitCode === unitFilter) && (!q || searchText.includes(q));
-      }).sort((a, b) => String(a.unitCode).localeCompare(String(b.unitCode)) ||
-        String(a.rowOrder || 0).localeCompare(String(b.rowOrder || 0), undefined, { numeric: true }));
-      const count = document.getElementById('assignmentCountBadge');
-      if (count) count.textContent = assignments.length.toLocaleString('th-TH') + ' รายการ';
+        const hay = [assignment.studentId, student?.name, student?.faculty, assignment.unitCode,
+          findUnit(assignment.unitCode)?.name, assignment.courseRaw, assignment.notes].join(' ').toLocaleLowerCase('th-TH');
+        return (unitFilter === 'ALL' || assignment.unitCode === unitFilter) && (!q || hay.includes(q));
+      }).sort((a,b) => String(a.unitCode).localeCompare(String(b.unitCode)) ||
+        String(a.rowOrder || 0).localeCompare(String(b.rowOrder || 0),undefined,{numeric:true}));
+      const badge = document.getElementById('assignmentCountBadge');
+      if (badge) badge.textContent = assignments.length.toLocaleString('th-TH') + ' รายการ';
       body.innerHTML = assignments.map(assignment => {
         const student = studentsById.get(assignment.studentId);
         const source = assignment.recruitmentSource === 'unit' ? 'หน่วยงานหาเอง'
           : assignment.recruitmentSource === 'central' ? 'ส่วนกลางจัดให้' : 'ยังไม่ระบุ';
         return '<tr class="hover:bg-slate-50">' +
-          '<td class="p-2 whitespace-nowrap">' + escapeHtml(eventUnitLabel(assignment.unitCode)) + '</td>' +
-          '<td class="p-2 font-mono whitespace-nowrap">' + escapeHtml(assignment.studentId) + '</td>' +
-          '<td class="p-2 whitespace-nowrap">' + escapeHtml(student?.name || 'ไม่พบข้อมูลนักศึกษา') + '</td>' +
-          '<td class="p-2 whitespace-nowrap">' + escapeHtml(source) + '</td>' +
-          '<td class="p-2 whitespace-nowrap">' + escapeHtml(assignment.shirtSizeRaw || assignment.shirtSize || '-') + '</td>' +
-          '<td class="p-2 whitespace-nowrap">' + escapeHtml(assignment.courseRaw || assignment.courseCode || '-') + '</td>' +
-          '<td class="p-2 text-right whitespace-nowrap space-x-1">' +
-          '<button type="button" onclick="editStudentAssignment(\'' + escapeHtml(assignment.id) + '\')" class="rounded-lg border border-amber-200 bg-amber-50 px-2 py-1 text-amber-800">แก้ไข</button>' +
-          '<button type="button" onclick="deleteStudentAssignment(\'' + escapeHtml(assignment.id) + '\')" class="rounded-lg bg-rose-50 px-2 py-1 text-rose-700">ลบ</button></td></tr>';
-      }).join('') || '<tr><td colspan="7" class="p-5 text-center text-slate-400">ยังไม่มีรายการมอบหมายงาน</td></tr>';
+          '<td class="p-2">' + escapeHtml(eventUnitLabel(assignment.unitCode)) + '</td>' +
+          '<td class="p-2 font-mono">' + escapeHtml(assignment.studentId) + '</td>' +
+          '<td class="p-2 font-medium">' + escapeHtml(student?.name || 'ไม่พบข้อมูลนักศึกษา') + '</td>' +
+          '<td class="p-2">' + escapeHtml(source) + '</td>' +
+          '<td class="p-2">' + escapeHtml(assignment.shirtSizeRaw || assignment.shirtSize || '-') + '</td>' +
+          '<td class="p-2">' + escapeHtml(assignment.courseRaw || assignment.courseCode || '-') + '</td>' +
+          '<td class="p-2"><div class="flex flex-wrap justify-end gap-1.5">' +
+          '<button type="button" onclick="editStudentAssignment(\'' + escapeHtml(assignment.id) + '\')" class="rounded-lg border border-amber-200 bg-amber-50 px-2 py-1.5 font-semibold text-amber-800">แก้ไข</button>' +
+          '<button type="button" onclick="deleteStudentAssignment(\'' + escapeHtml(assignment.id) + '\')" class="rounded-lg bg-rose-50 px-2 py-1.5 font-semibold text-rose-700">ลบ</button>' +
+          '</div></td></tr>';
+      }).join('') || '<tr><td colspan="7" class="p-5 text-center text-slate-400">ไม่พบรายการมอบหมายงานที่ตรงกับเงื่อนไข</td></tr>';
     }
     function resetAssignmentForm() {
       ['editAssignmentId', 'assignmentNotes', 'assignmentShirtSize', 'assignmentCourseCode'].forEach(id => {
         const el = document.getElementById(id); if (el) el.value = '';
       });
-      const student = document.getElementById('assignmentStudentSelect');
+      setAssignmentStudentSelection('');
       const unit = document.getElementById('assignmentUnitSelect');
-      if (student) student.value = '';
       if (unit) unit.value = '';
       const source = document.getElementById('assignmentRecruitmentSource');
       if (source) source.value = 'unclassified';
@@ -4237,14 +4358,15 @@
       const assignment = (state.studentAssignments || []).find(item => item.id === id);
       if (!assignment) return;
       document.getElementById('editAssignmentId').value = assignment.id;
-      document.getElementById('assignmentStudentSelect').value = assignment.studentId;
+      setAssignmentStudentSelection(assignment.studentId);
       document.getElementById('assignmentUnitSelect').value = assignment.unitCode;
       document.getElementById('assignmentRecruitmentSource').value = assignment.recruitmentSource || 'unclassified';
       document.getElementById('assignmentShirtSize').value = assignment.shirtSizeRaw || assignment.shirtSize || '';
       document.getElementById('assignmentCourseCode').value = assignment.courseCode || '';
       document.getElementById('assignmentCourseEnrolled').checked = Boolean(assignment.courseEnrolled);
       document.getElementById('assignmentNotes').value = assignment.notes || '';
-      document.getElementById('assignmentStudentSelect').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.getElementById('assignmentStudentSearch').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.getElementById('assignmentStudentSearch').focus({ preventScroll: true });
     }
     function saveStudentAssignment() {
       const studentId = document.getElementById('assignmentStudentSelect').value;
@@ -4941,7 +5063,9 @@
       const q = (document.getElementById('dbUnitSearch')?.value || '').trim().toLowerCase();
       const savedPasswords = loadSavedUnitPasswords();
       const serverAuth = window.WU_SERVER_AUTH_REQUIRED === true;
-      const list = getAllUnits().filter(u => (dbUnitFilter === 'all' || u.type === dbUnitFilter) && (!q || `${u.code} ${u.name}`.toLowerCase().includes(q)));
+      const list = getAllUnits().filter(u => (dbUnitFilter === 'all' || u.type === dbUnitFilter) && (!q || `${u.code} ${u.name}`.toLocaleLowerCase('th-TH').includes(q)));
+      const countEl = document.getElementById('dbUnitResultCount');
+      if (countEl) countEl.textContent = list.length.toLocaleString('th-TH') + ' หน่วยงาน';
       document.getElementById('dbMergedUnitsTbody').innerHTML = list.map(u => {
         const dateLabel = u.dateMode === 'custom'
           ? `กำหนดเอง (${parseWorkDates(u.workDates).length} วัน)`
@@ -4974,6 +5098,8 @@
     function fillUnitToForm(type, code) {
       const u = state[type === 'sport' ? 'sports' : 'depts'].find(x => x.code === code); if (!u) return;
       editingUnit = { type, code };
+      const editor = document.getElementById('unitEditorDetails');
+      if (editor) editor.open = true;
       document.getElementById('addUnitCode').value = u.code;
       document.getElementById('addUnitName').value = u.name;
       document.getElementById('addUnitStartDate').value = u.startDate || '';
@@ -5118,67 +5244,59 @@
       if (!rows.length && student.unitCode) codes.push(student.unitCode);
       return codes;
     }
-    function renderStudentAssignedUnits(student) {
-      const codes = getStudentAssignedUnitCodes(student);
+    function renderStudentAssignedUnits(student, codesOverride = null) {
+      const codes = codesOverride || getStudentAssignedUnitCodes(student);
       return codes.length
         ? '<div class="flex flex-wrap gap-1">' + codes.map(code => renderUnitBadge(code)).join('') + '</div>'
         : '<span class="text-xs text-slate-400">ยังไม่สังกัดหน่วยงาน</span>';
     }
 
-    function renderDbStudents() {
-      const q = document.getElementById('dbStuSearch').value.trim().toLowerCase();
-      const uf = document.getElementById('dbStuUnitFilter').value || 'ALL';
-      const list = state.students.filter(s => {
-        const unitCodes = getStudentAssignedUnitCodes(s);
-        const unitNames = unitCodes.map(code => findUnit(code)?.name || code).join(' ');
-        const search = `${s.id} ${s.name} ${s.faculty} ${s.phone || ''} ${unitCodes.join(' ')} ${unitNames} ${s.enrolledSport}`.toLowerCase();
-        return (uf === 'ALL' || unitCodes.includes(uf)) && (!q || search.includes(q));
+    function buildStudentUnitCodesIndex() {
+      const index = new Map();
+      (state.studentAssignments || []).forEach(item => {
+        if (!item?.studentId) return;
+        let entry = index.get(item.studentId);
+        if (!entry) { entry = { hasRows: false, codes: new Set() }; index.set(item.studentId, entry); }
+        entry.hasRows = true;
+        if (item.status !== 'cancelled' && item.unitCode) entry.codes.add(item.unitCode);
       });
+      return index;
+    }
 
-      const totalItems = list.length;
-      const totalPages = Math.max(1, Math.ceil(totalItems / DB_PAGE_SIZE));
-      dbStuPage = Math.min(totalPages, Math.max(1, dbStuPage));
-      const startIdx = (dbStuPage - 1) * DB_PAGE_SIZE;
-      const pageItems = list.slice(startIdx, startIdx + DB_PAGE_SIZE);
+    function renderDbStudents() {
+      const q = (document.getElementById('dbStuSearch')?.value || '').trim().toLocaleLowerCase('th-TH');
+      const uf = document.getElementById('dbStuUnitFilter')?.value || 'ALL';
+      const unitIndex = buildStudentUnitCodesIndex();
+      const units = new Map(getAllUnits().map(unit => [unit.code, unit.name]));
+      const list = (state.students || []).map(student => {
+        const assigned = unitIndex.get(student.id);
+        const codes = assigned?.hasRows ? [...assigned.codes] : (student.unitCode ? [student.unitCode] : []);
+        const searchable = [student.id, student.name, student.firstName, student.lastName, student.faculty,
+          student.phone, student.enrolledSport, ...codes, ...codes.map(code => units.get(code) || '')]
+          .filter(Boolean).join(' ').toLocaleLowerCase('th-TH');
+        return { student, codes, searchable };
+      }).filter(item => (uf === 'ALL' || item.codes.includes(uf)) && (!q || item.searchable.includes(q)));
 
-      document.getElementById('dbStudentsTbody').innerHTML = pageItems.map(s => {
+      const tbody = document.getElementById('dbStudentsTbody');
+      if (tbody) tbody.innerHTML = list.map(({student:s,codes}) => {
         const plan = getStudentWorkPlan(s);
         return `
           <tr class="hover:bg-slate-50">
-            <td class="p-2.5 min-w-[120px]">${renderStudentAssignedUnits(s)}</td>
-            <td class="p-2.5 font-mono text-xs font-semibold whitespace-nowrap">${escapeHtml(s.id)}</td>
-            <td class="p-2.5 font-medium whitespace-nowrap">${escapeHtml(s.name)}</td>
-            <td class="p-2.5 text-xs text-slate-600 whitespace-nowrap">${escapeHtml(s.faculty || '-')}</td>
-            <td class="p-2.5 whitespace-nowrap">
-              <details class="text-xs"><summary class="cursor-pointer text-indigo-800 font-semibold">ดูด้านคะแนน ${Object.keys(plan).length} วัน</summary><div class="space-y-1 mt-1">${Object.entries(plan).map(([date, cat]) => `<div>${formatThaiDateShort(date)} • ${escapeHtml(cat)}</div>`).join('')}</div></details>
-            </td>
-            <td class="p-2.5 whitespace-nowrap">${renderCourseBadge(s.enrolledSport)}</td>
-            <td class="p-2.5 text-right whitespace-nowrap space-x-1">
-              <button type="button" onclick="openEditStudentModal('${escapeHtml(s.id)}')" class="rounded-lg bg-amber-50 border border-amber-200 text-amber-800 px-2 py-1 text-xs font-semibold">แก้ไข</button>
-              <button type="button" onclick="deleteStudent('${escapeHtml(s.id)}')" class="rounded-lg bg-rose-50 text-rose-700 px-2 py-1 text-xs font-semibold">ลบ</button>
-            </td>
+            <td class="p-2.5">${renderStudentAssignedUnits(s,codes)}</td>
+            <td class="p-2.5 font-mono text-xs font-semibold">${escapeHtml(s.id)}</td>
+            <td class="p-2.5 font-medium">${escapeHtml(s.name || [s.firstName,s.lastName].filter(Boolean).join(' ') || '-')}</td>
+            <td class="p-2.5 text-xs text-slate-600">${escapeHtml(s.faculty || '-')}</td>
+            <td class="p-2.5"><details class="text-xs"><summary class="cursor-pointer text-indigo-800 font-semibold">ดูด้านคะแนน ${Object.keys(plan).length} วัน</summary><div class="space-y-1 mt-1">${Object.entries(plan).map(([date,cat])=>`<div>${formatThaiDateShort(date)} • ${escapeHtml(cat)}</div>`).join('')}</div></details></td>
+            <td class="p-2.5">${renderCourseBadge(s.enrolledSport)}</td>
+            <td class="p-2.5"><div class="flex flex-wrap justify-end gap-1.5">
+              <button type="button" onclick="openEditStudentModal('${escapeHtml(s.id)}')" class="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-xs font-semibold text-amber-800">แก้ไข</button>
+              <button type="button" onclick="deleteStudent('${escapeHtml(s.id)}')" class="rounded-lg bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-700">ลบ</button>
+            </div></td>
           </tr>`;
-      }).join('') || `<tr><td colspan="7" class="p-6 text-center text-slate-400">ไม่พบรายชื่อนักศึกษา</td></tr>`;
+      }).join('') || '<tr><td colspan="7" class="p-6 text-center text-slate-400">ไม่พบรายชื่อที่ตรงกับการค้นหาหรือหน่วยงานที่เลือก</td></tr>';
 
-      const pagEl = document.getElementById('dbStudentsPagination');
-      if (pagEl) {
-        const from = totalItems === 0 ? 0 : startIdx + 1;
-        const to = Math.min(totalItems, startIdx + pageItems.length);
-        let btns = `<div class="flex flex-wrap items-center gap-1">
-          <button type="button" onclick="changeDbStuPage(${dbStuPage - 1})" ${dbStuPage <= 1 ? 'disabled' : ''} class="rounded-lg border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed px-2.5 py-1 text-xs font-semibold text-slate-700">ก่อนหน้า</button>`;
-        for (let p = 1; p <= totalPages; p++) {
-          const active = p === dbStuPage;
-          btns += `<button type="button" onclick="changeDbStuPage(${p})" style="${active ? 'background-color:#6B21A8;' : ''}" class="rounded-lg px-2.5 py-1 text-xs font-semibold transition ${active ? 'text-white shadow-sm' : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50'}">${p}</button>`;
-        }
-        btns += `<button type="button" onclick="changeDbStuPage(${dbStuPage + 1})" ${dbStuPage >= totalPages ? 'disabled' : ''} class="rounded-lg border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed px-2.5 py-1 text-xs font-semibold text-slate-700">ถัดไป</button>
-        </div>`;
-        pagEl.innerHTML = `<span class="font-medium">แสดง ${from}–${to} จากทั้งหมด ${totalItems} รายชื่อ (หน้า ${dbStuPage} / ${totalPages})</span>${btns}`;
-      }
-    }
-
-    function changeDbStuPage(page) {
-      dbStuPage = page;
-      renderDbStudents();
+      const count = document.getElementById('dbStudentResultCount');
+      if (count) count.textContent = list.length.toLocaleString('th-TH') + ' จาก ' + (state.students || []).length.toLocaleString('th-TH') + ' รายชื่อ';
     }
 
     function addStudentManual() {
@@ -6090,6 +6208,7 @@
       };
       document.addEventListener('input', handler);
       document.addEventListener('change', handler);
+      document.addEventListener('pointerdown', closeAssignmentStudentPickerOnOutsideClick);
     }
 
     // ---------- 9. RESPONSIVE TABLES & STARTUP ----------
@@ -6107,8 +6226,8 @@
       const headers = [...table.querySelectorAll('thead th')].map(th => th.textContent.trim());
       if (!headers.length) return;
       table.classList.add('responsive-records');
-      table.classList.toggle('wu-table-wide', headers.length >= WIDE_TABLE_COL_THRESHOLD);
-      const wrap = table.closest('.overflow-x-auto, .wu-table-wrap');
+      table.classList.toggle('wu-table-wide', headers.length >= WIDE_TABLE_COL_THRESHOLD || table.classList.contains('admin-data-table'));
+      const wrap = table.closest('.overflow-auto, .overflow-x-auto, .overflow-y-auto, .wu-table-wrap');
       if (wrap) {
         wrap.classList.add('wu-table-wrap', 'has-responsive-records');
         if (!wrap.hasAttribute('tabindex')) wrap.setAttribute('tabindex', '0');
