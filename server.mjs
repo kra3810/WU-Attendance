@@ -491,7 +491,7 @@ export function createApp(databasePathOrOptions) {
           actor: session.code,
           history
         });
-        if (result.conflict) return json(res, 409, { message: result.message || 'ช่วงเวลาลงเวลาซ้อนกับรายการอื่น' });
+        if (result.conflict) return json(res, 409, { message: result.message || 'มีรายการเดียวกันถูกแก้ไขพร้อมกัน กรุณาโหลดข้อมูลล่าสุดแล้วบันทึกอีกครั้ง' });
         return json(res, 200, {
           ok: true,
           revision: result.revision,
