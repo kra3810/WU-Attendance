@@ -3255,12 +3255,7 @@
         if (en <= st) hasInvalid = true; else { intervals.push([st, en]); parts.push(`${r.start}-${r.end}`); }
       });
       intervals.sort((a, b) => a[0] - b[0]);
-      let totalMins = 0, prevEnd = -1;
-      for (const [st, en] of intervals) {
-        if (st < prevEnd) hasInvalid = true;
-        totalMins += en - st;
-        prevEnd = Math.max(prevEnd, en);
-      }
+      const totalMins = intervals.reduce((sum, [st, en]) => sum + en - st, 0);
       return { totalMins, hasInvalid, timeText: parts.join(', ') || '-' };
     }
 
@@ -3274,7 +3269,7 @@
       document.getElementById('sumTimeText').textContent = `${Math.floor(info.totalMins / 60)} ชม. ${info.totalMins % 60} นาที`;
 
       const b = document.getElementById('timeValidityBadge');
-      if (info.hasInvalid) { b.textContent = 'เวลาไม่ถูกต้องหรือซ้อนทับกัน'; b.className = 'text-xs font-semibold text-rose-600'; }
+      if (info.hasInvalid) { b.textContent = 'เวลาไม่ถูกต้อง'; b.className = 'text-xs font-semibold text-rose-600'; }
       else if (info.totalMins <= 0) { b.textContent = 'กรุณาเลือกอย่างน้อย 1 ช่วงเวลา'; b.className = 'text-xs font-semibold text-amber-700'; }
       else if (rawPts > dailyMax) { b.textContent = `เกินเพดานต่อวัน (สูงสุด ${dailyMax} คะแนน/วัน)`; b.className = 'text-xs font-semibold text-amber-700'; }
       else { b.textContent = `เพดานรายวันสูงสุด ${dailyMax} คะแนน/วัน`; b.className = 'text-xs font-semibold text-emerald-700'; }
@@ -3537,20 +3532,13 @@
       if (info.hasInvalid || info.totalMins <= 0) return showToast('กรุณาเลือกช่วงเวลาที่ถูกต้อง', 'error');
       if (!selectedStudentIds.size) return showToast('กรุณาเลือกนักศึกษาอย่างน้อย 1 คน', 'error');
 
-      const intervalsFromText = text => [...String(text || '').matchAll(/(\d{2}:\d{2})\s*[-–]\s*(\d{2}:\d{2})/g)]
-        .map(m => [timeToMinutes(m[1]), timeToMinutes(m[2])]).filter(([a, b]) => b > a);
-      const proposed = intervalsFromText(info.timeText);
       const scope = new Set(getWorkScopeUnits());
-      let saved = 0, conflicts = 0;
+      let saved = 0;
       selectedStudentIds.forEach(key => {
         const { unitCode, studentId } = parseWorkStudentKey(key);
         const baseStudent = state.students.find(s => s.id === studentId);
         const stu = baseStudent ? { ...baseStudent, unitCode } : null;
         if (!stu || !scope.has(unitCode) || !Object.hasOwn(getStudentWorkPlan(stu, unitCode), activeWorkDate)) return;
-        const existing = state.logs.filter(l => l.studentId === studentId && l.date === activeWorkDate);
-        if (existing.some(l => intervalsFromText(l.timeText).some(([a, b]) => proposed.some(([c, d]) => a < d && c < b)))) {
-          conflicts++; return;
-        }
         const effCat = getStudentWorkPlan(stu, unitCode)[activeWorkDate] || stu.meritCategory || MERIT_CATEGORIES[0];
         state.logs.push({
           id: 'L' + Date.now() + Math.random().toString(36).slice(2, 6),
@@ -3560,7 +3548,7 @@
         saved++;
       });
       saveState(); selectedStudentIds.clear(); renderWorkTab();
-      showToast(`บันทึกเวลาปฏิบัติงาน ${saved} คน${conflicts ? ` ข้าม ${conflicts} คนที่มีเวลาซ้อนทับ` : ''}`, conflicts ? 'warn' : 'success');
+      showToast(`บันทึกเวลาปฏิบัติงาน ${saved} คนเรียบร้อย`, 'success');
     }
 
     // ---------- UNIT PROGRESS (SPORT/DEPT) ----------
@@ -3880,7 +3868,6 @@
         ranges.push({ start, end, text: m[1] + ':' + m[2] + '-' + m[3] + ':' + m[4] });
       }
       ranges.sort((a, b) => a.start - b.start);
-      if (ranges.some((r, i) => i > 0 && r.start < ranges[i - 1].end)) return null;
       return ranges;
     }
     function readEditLogRanges() {
@@ -3916,12 +3903,9 @@
         return;
       }
       const ranges = readEditLogRanges();
-      if (!ranges) return showToast('กรุณาระบุช่วงเวลาให้ถูกต้องและไม่ซ้อนกัน', 'error');
+      if (!ranges) return showToast('กรุณาระบุช่วงเวลาให้ถูกต้อง', 'error');
       const date = document.getElementById('editLogDate').value;
       if (!isIsoDate(date)) return showToast('กรุณาเลือกวันที่ที่ถูกต้อง', 'error');
-      const conflict = state.logs.some(other => other.id !== log.id && other.studentId === log.studentId && other.date === date &&
-        (parseAttendanceRanges(other.timeText) || []).some(a => ranges.some(b => a.start < b.end && b.start < a.end)));
-      if (conflict) return showToast('ช่วงเวลาซ้อนกับรายการอื่นของนักศึกษาคนนี้', 'error');
       log.date = date; log.category = document.getElementById('editLogCategory').value;
       log.timeText = ranges.map(r => r.text).join(', ');
       log.minutes = ranges.reduce((sum, r) => sum + r.end - r.start, 0);
