@@ -605,8 +605,6 @@ async function handleApi(req) {
 
   if (route === "/api/admin/reset-all" && method === "POST") {
     if (!trialResetEnabled()) return jsonResponse(req, 404, { message: "ปิดเครื่องมือรีเซ็ตข้อมูลทดลองแล้ว" });
-    const session = await getSession(req);
-    if (!requireAdmin(session)) return jsonResponse(req, 403, { message: "เฉพาะ Admin เท่านั้นที่รีเซ็ตข้อมูลทั้งหมดได้" });
     const input = await readBody(req);
     if (input?.confirmation !== "RESET_ALL_WU_ATTENDANCE_DATA")
       return jsonResponse(req, 400, { message: "คำยืนยันการรีเซ็ตไม่ถูกต้อง" });
