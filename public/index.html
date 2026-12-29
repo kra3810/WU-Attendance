@@ -1688,74 +1688,80 @@
               <div class="flex justify-end"><button type="button" onclick="saveEventInfo()" class="rounded-xl bg-indigo-700 hover:bg-indigo-800 px-4 py-2 text-sm font-semibold text-white">บันทึกข้อมูลงาน</button></div>
             </div>
 
-            <div class="rounded-2xl border border-purple-200 bg-white p-4 sm:p-5 space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div><h3 class="font-bold text-slate-900">การมอบหมายงานนักศึกษา</h3><p class="text-xs text-slate-500">นักศึกษาหนึ่งคนสามารถได้รับมอบหมายหลายหน่วยงานได้ โดยไม่ต้องสร้างประวัตินักศึกษาซ้ำ</p></div>
-                <span id="assignmentCountBadge" class="rounded-full bg-purple-100 text-purple-800 px-3 py-1 text-xs font-bold">0 รายการ</span>
+            <section id="workforceManagementPanel" class="rounded-3xl border border-purple-200 bg-white p-4 sm:p-5 space-y-5">
+              <header class="flex flex-wrap items-start justify-between gap-3">
+                <div><h3 class="text-lg font-bold text-purple-950">กำลังคนและการมอบหมาย</h3><p class="mt-1 text-xs text-slate-600">ทำงานตามลำดับเดียวกัน: วางแผนจำนวนคน → มอบหมายรายชื่อจริง → กำหนดแผนคะแนนรายวัน</p></div>
+                <span class="rounded-full bg-purple-100 px-3 py-1.5 text-xs font-bold text-purple-900">จัดการกำลังคน</span>
+              </header>
+              <div id="workforceSummary" class="grid grid-cols-2 lg:grid-cols-4 gap-2" aria-live="polite">
+                <div class="rounded-xl border border-slate-200 bg-slate-50 p-3"><p class="text-[11px] text-slate-500">รายการมอบหมายทั้งหมด</p><p class="mt-1 text-xl font-bold text-slate-900">0</p></div>
               </div>
-              <input id="editAssignmentId" type="hidden" />
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-                <div id="assignmentStudentPicker" class="wu-field relative lg:col-span-2">
-                  <label for="assignmentStudentSearch" class="block"><span class="mb-1 block">ค้นหานักศึกษา</span>
-                    <input id="assignmentStudentSearch" type="search" role="combobox" aria-autocomplete="list" aria-controls="assignmentStudentResults" aria-expanded="false" autocomplete="off"
-                      oninput="searchAssignmentStudents()" onkeydown="handleAssignmentStudentSearchKeydown(event)"
-                      placeholder="พิมพ์รหัสหรือชื่อเพื่อค้นหา..." class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm" />
-                  </label>
-                  <select id="assignmentStudentSelect" class="hidden" aria-hidden="true" tabindex="-1"><option value="">เลือกนักศึกษา</option></select>
-                  <div id="assignmentStudentSelected" class="mt-1 hidden rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-900" aria-live="polite"></div>
-                  <div id="assignmentStudentResults" role="listbox" class="absolute left-0 right-0 top-full z-30 mt-1 hidden max-h-72 overflow-y-auto rounded-xl border border-slate-200 bg-white p-1 shadow-xl"></div>
-                  <p class="mt-1 text-[11px] text-slate-500">ค้นหาได้จากรหัส ชื่อ-สกุล คณะ และหน่วยงาน ไม่ต้องเลื่อนรายชื่อ 2,000 คน</p>
-                </div>
-                <label class="wu-field lg:col-span-2"><span>หน่วยงานที่ได้รับมอบหมาย</span><select id="assignmentUnitSelect" onchange="renderPlannedActivitiesTable()" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"></select></label>
-                <label class="wu-field"><span>แหล่งที่มารายชื่อ</span><select id="assignmentRecruitmentSource" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"><option value="unclassified">ยังไม่ระบุ</option><option value="unit">หน่วยงานจัดหาเอง</option><option value="central">ส่วนกลางจัดให้</option></select></label>
-                <label class="wu-field"><span>ขนาดเสื้อ</span><input id="assignmentShirtSize" placeholder="เช่น M (40/27)" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" /></label>
-                <label class="wu-field"><span>รหัสวิชา</span><input id="assignmentCourseCode" placeholder="เช่น CSP67-157" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" /></label>
-                <label class="flex items-center gap-2 text-sm pt-5"><input id="assignmentCourseEnrolled" type="checkbox" class="h-4 w-4 accent-purple-700" /> เรียนรายวิชากีฬา</label>
-              </div>
-              <label class="wu-field"><span>หมายเหตุการมอบหมาย</span><input id="assignmentNotes" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" /></label>
-              <div class="flex flex-wrap justify-end gap-2">
-                <button type="button" onclick="resetAssignmentForm()" class="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold">ล้างแบบฟอร์ม</button>
-                <button type="button" onclick="saveStudentAssignment()" class="rounded-xl bg-purple-700 hover:bg-purple-800 px-4 py-2 text-xs font-semibold text-white">บันทึกการมอบหมาย</button>
-              </div>
-              <div class="flex flex-wrap gap-2">
-                <input id="assignmentSearch" oninput="renderEventAdminTables()" type="search" placeholder="ค้นหารหัส ชื่อ หรือหน่วยงาน" class="flex-1 min-w-[200px] rounded-xl border border-slate-300 px-3 py-2 text-xs" />
-                <select id="assignmentUnitFilter" onchange="renderEventAdminTables()" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs"></select>
-              </div>
-              <div class="wu-table-wrap admin-directory-wrap rounded-xl border border-slate-200">
-                <table class="admin-data-table w-full text-xs text-left">
-                  <thead class="sticky top-0 bg-slate-50"><tr><th class="p-2">หน่วยงาน</th><th class="p-2">รหัสนักศึกษา</th><th class="p-2">ชื่อ</th><th class="p-2">แหล่งรายชื่อ</th><th class="p-2">เสื้อ</th><th class="p-2">รายวิชา</th><th class="p-2 text-right">จัดการ</th></tr></thead>
-                  <tbody id="studentAssignmentsTbody" class="divide-y divide-slate-100"></tbody>
-                </table>
-              </div>
-              <div class="mt-4 rounded-xl border border-indigo-100 bg-indigo-50/40 p-3 space-y-3">
-                <div><h4 class="font-bold text-slate-800 text-sm">แผนคะแนนความดีรายวันของรายการมอบหมาย</h4><p class="text-xs text-slate-500">เลือกนักศึกษาและหน่วยงานด้านบน แล้วเพิ่มหรือแก้หมวดคะแนนของวันนั้นได้ ข้อมูลนี้เป็นแผนที่เลือกไว้ ไม่ใช่บันทึกลงเวลาจริง</p></div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-                  <label class="wu-field"><span>วันที่</span><input id="assignmentActivityDate" type="date" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" /></label>
-                  <label class="wu-field"><span>ประเภทวัน</span><select id="assignmentActivityType" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"><option value="work_day">วันปฏิบัติงาน</option><option value="preparation">เตรียมงาน</option><option value="general_meeting">ประชุมรวม</option><option value="unit_meeting">ประชุมหน่วยงาน</option><option value="custom">อื่น ๆ</option></select></label>
-                  <label class="wu-field"><span>หมวดคะแนนความดี</span><select id="assignmentActivityMerit" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"></select></label>
-                  <label class="wu-field"><span>คะแนนตามแผน (ถ้ามี)</span><input id="assignmentActivityPoints" type="number" min="0" step="0.5" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" placeholder="ไม่ระบุก็ได้" /></label>
-                </div>
-                <input id="editAssignmentActivityId" type="hidden" />
-                <div class="flex justify-end gap-2"><button type="button" onclick="resetAssignmentActivityForm()" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold">ล้าง</button><button type="button" onclick="saveAssignmentActivity()" class="rounded-xl bg-indigo-700 hover:bg-indigo-800 px-4 py-2 text-xs font-semibold text-white">บันทึกแผนคะแนนรายวัน</button></div>
-                <div class="max-h-64 overflow-auto rounded-xl border border-slate-200 bg-white"><table class="min-w-[620px] w-full text-xs text-left"><thead class="sticky top-0 bg-slate-50"><tr><th class="p-2">วันที่</th><th class="p-2">ประเภทกิจกรรม</th><th class="p-2">หมวดคะแนน</th><th class="p-2 text-right">คะแนนตามแผน</th><th class="p-2 text-right">จัดการ</th></tr></thead><tbody id="assignmentActivitiesTbody" class="divide-y divide-slate-100"></tbody></table></div>
-              </div>
-            </div>
 
-            <div class="rounded-2xl border border-emerald-200 bg-white p-4 sm:p-5 space-y-3">
-              <div><h3 class="font-bold text-slate-900">เป้าหมายจำนวนผู้ช่วยงาน</h3><p class="text-xs text-slate-500">เก็บจำนวนที่ต้องการ จำนวนที่หน่วยงานหาเอง และจำนวนที่ส่วนกลางจัดให้แยกจากจำนวนรายชื่อจริง</p></div>
-              <input id="editStaffTargetId" type="hidden" />
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-                <label class="wu-field lg:col-span-2"><span>ผูกกับหน่วยงาน (ไม่เลือกได้)</span><select id="staffTargetUnitSelect" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"></select></label>
-                <label class="wu-field lg:col-span-2"><span>ชื่อเป้าหมาย / กลุ่มงาน</span><input id="staffTargetLabel" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" placeholder="ชื่อหน่วยงานหรือกลุ่มงานย่อย" /></label>
-                <label class="wu-field"><span>จำนวนที่ต้องการ</span><input id="staffTargetRequired" type="number" min="0" step="1" value="0" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" /></label>
-                <label class="wu-field"><span>หน่วยงานจัดหาเอง</span><input id="staffTargetSelf" type="number" min="0" step="1" value="0" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" /></label>
-                <label class="wu-field"><span>ส่วนกลางจัดให้</span><input id="staffTargetCentral" type="number" min="0" step="1" value="0" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" /></label>
-                <label class="wu-field"><span>ส่วนที่ยังไม่จัดสรร</span><input id="staffTargetUnallocated" type="number" min="0" step="1" value="0" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" /></label>
-              </div>
-              <label class="wu-field"><span>หมายเหตุ</span><input id="staffTargetNotes" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" /></label>
-              <div class="flex justify-end gap-2"><button type="button" onclick="resetStaffTargetForm()" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold">ล้าง</button><button type="button" onclick="saveStaffingTarget()" class="rounded-xl bg-emerald-700 hover:bg-emerald-800 px-4 py-2 text-xs font-semibold text-white">บันทึกเป้าหมาย</button></div>
-              <div class="max-h-72 overflow-auto rounded-xl border border-slate-200"><table class="min-w-[740px] w-full text-xs text-left"><thead class="sticky top-0 bg-slate-50"><tr><th class="p-2">ชื่อเป้าหมาย</th><th class="p-2">หน่วยงาน</th><th class="p-2 text-right">ต้องการ</th><th class="p-2 text-right">จัดหาเอง</th><th class="p-2 text-right">ส่วนกลาง</th><th class="p-2 text-right">ยังไม่จัดสรร</th><th class="p-2 text-right">จัดการ</th></tr></thead><tbody id="staffingTargetsTbody" class="divide-y divide-slate-100"></tbody></table></div>
-            </div>
+              <section id="staffingPlanSection" class="rounded-2xl border border-emerald-200 bg-emerald-50/30 p-3 sm:p-4 space-y-3">
+                <div class="flex flex-wrap items-start justify-between gap-2"><div><h4 class="font-bold text-emerald-950">1. เป้าหมายกำลังคน</h4><p class="mt-0.5 text-xs text-slate-600">ตัวเลขส่วนนี้คือจำนวนที่วางแผนไว้ ยังไม่ใช่จำนวนรายชื่อนักศึกษาที่มอบหมายจริง</p></div><span class="rounded-full bg-emerald-100 px-3 py-1 text-[11px] font-bold text-emerald-900">แผนกำลังคน</span></div>
+                <input id="editStaffTargetId" type="hidden" />
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                  <label class="wu-field lg:col-span-2"><span>ผูกกับหน่วยงาน (ไม่เลือกได้)</span><select id="staffTargetUnitSelect" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"></select></label>
+                  <label class="wu-field lg:col-span-2"><span>ชื่อเป้าหมาย / กลุ่มงาน</span><input id="staffTargetLabel" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" placeholder="ชื่อหน่วยงานหรือกลุ่มงานย่อย" /></label>
+                  <label class="wu-field"><span>จำนวนที่ต้องการ</span><input id="staffTargetRequired" type="number" min="0" step="1" value="0" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" /></label>
+                  <label class="wu-field"><span>หน่วยงานจัดหาเอง (ตามแผน)</span><input id="staffTargetSelf" type="number" min="0" step="1" value="0" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" /></label>
+                  <label class="wu-field"><span>ส่วนกลางจัดให้ (ตามแผน)</span><input id="staffTargetCentral" type="number" min="0" step="1" value="0" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" /></label>
+                  <label class="wu-field"><span>ยังไม่จัดสรร (ตามแผน)</span><input id="staffTargetUnallocated" type="number" min="0" step="1" value="0" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" /></label>
+                </div>
+                <label class="wu-field"><span>หมายเหตุของเป้าหมาย</span><input id="staffTargetNotes" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" /></label>
+                <div class="flex flex-wrap justify-end gap-2"><button type="button" onclick="resetStaffTargetForm()" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold">ล้างแบบฟอร์มเป้าหมาย</button><button type="button" onclick="saveStaffingTarget()" class="rounded-xl bg-emerald-700 hover:bg-emerald-800 px-4 py-2 text-xs font-semibold text-white">บันทึกเป้าหมาย</button></div>
+                <div class="wu-table-wrap rounded-xl border border-slate-200 bg-white"><table class="w-full min-w-[720px] text-xs text-left">
+                  <thead class="sticky top-0 bg-slate-50"><tr><th class="p-2">ชื่อเป้าหมาย</th><th class="p-2">หน่วยงาน</th><th class="p-2 text-right">ต้องการ</th><th class="p-2 text-right">หน่วยงานหาเอง (แผน)</th><th class="p-2 text-right">ส่วนกลาง (แผน)</th><th class="p-2 text-right">ยังไม่จัดสรร</th><th class="p-2 text-right">จัดการ</th></tr></thead>
+                  <tbody id="staffingTargetsTbody" class="divide-y divide-slate-100"></tbody>
+                </table></div>
+              </section>
+
+              <section id="studentAssignmentSection" class="rounded-2xl border border-purple-200 bg-purple-50/30 p-3 sm:p-4 space-y-3">
+                <div class="flex flex-wrap items-start justify-between gap-2"><div><h4 class="font-bold text-purple-950">2. รายชื่อนักศึกษาที่มอบหมาย</h4><p class="mt-0.5 text-xs text-slate-600">หนึ่งรายการคือการมอบหมายนักศึกษาให้หนึ่งหน่วยงาน นักศึกษาหนึ่งคนจึงมีได้หลายรายการเมื่ออยู่หลายหน่วยงาน</p></div><span id="assignmentCountBadge" class="rounded-full bg-purple-100 text-purple-900 px-3 py-1 text-xs font-bold">0 รายการ</span></div>
+                <input id="editAssignmentId" type="hidden" />
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                  <div id="assignmentStudentPicker" class="wu-field relative">
+                    <label for="assignmentStudentSearch" class="block"><span class="mb-1 block">นักศึกษา</span><input id="assignmentStudentSearch" type="search" role="combobox" aria-autocomplete="list" aria-controls="assignmentStudentResults" aria-expanded="false" autocomplete="off" oninput="searchAssignmentStudents()" onkeydown="handleAssignmentStudentSearchKeydown(event)" placeholder="ค้นหารหัสหรือชื่อ ไม่ต้องเลื่อนรายชื่อทั้งหมด..." class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm" /></label>
+                    <select id="assignmentStudentSelect" class="hidden" aria-hidden="true" tabindex="-1"><option value="">เลือกนักศึกษา</option></select>
+                    <div id="assignmentStudentSelected" class="mt-1 hidden rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-900" aria-live="polite"></div>
+                    <div id="assignmentStudentResults" role="listbox" class="absolute left-0 right-0 top-full z-30 mt-1 hidden max-h-72 overflow-y-auto rounded-xl border border-slate-200 bg-white p-1 shadow-xl"></div>
+                  </div>
+                  <label class="wu-field"><span>หน่วยงานที่ได้รับมอบหมาย</span><select id="assignmentUnitSelect" class="rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm"></select></label>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                  <label class="wu-field"><span>แหล่งที่มาของรายชื่อ (ข้อมูลจริง)</span><select id="assignmentRecruitmentSource" class="rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm"><option value="unclassified">ยังไม่ระบุ</option><option value="unit">หน่วยงานจัดหาเอง</option><option value="central">ส่วนกลางจัดให้</option></select></label>
+                  <label class="wu-field"><span>ขนาดเสื้อ</span><input id="assignmentShirtSize" placeholder="เช่น M (40/27)" class="rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm" /></label>
+                  <div class="wu-field rounded-xl border border-slate-200 bg-white p-3"><span class="mb-2 block">ข้อมูลรายวิชา</span><label class="flex items-center gap-2 text-sm"><input id="assignmentCourseEnrolled" type="checkbox" class="h-4 w-4 accent-purple-700" /> เรียนรายวิชากีฬา</label><label class="mt-2 block"><span class="mb-1 block text-xs text-slate-500">รหัสวิชา (ถ้ามี)</span><input id="assignmentCourseCode" placeholder="เช่น CSP67-157" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" /></label></div>
+                </div>
+                <label class="wu-field"><span>หมายเหตุการมอบหมาย</span><input id="assignmentNotes" class="rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm" /></label>
+                <div class="flex flex-wrap items-center justify-between gap-2 border-t border-purple-100 pt-3"><p class="text-[11px] text-slate-500">กรอกนักศึกษาและหน่วยงานก่อนบันทึก • ตรวจสอบรายการซ้ำให้อัตโนมัติ</p><div class="flex flex-wrap justify-end gap-2"><button type="button" onclick="resetAssignmentForm()" class="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold">ล้างแบบฟอร์ม</button><button type="button" onclick="saveStudentAssignment()" class="rounded-xl bg-purple-700 hover:bg-purple-800 px-4 py-2 text-xs font-semibold text-white">บันทึกการมอบหมาย</button></div></div>
+                <div class="space-y-2 border-t border-purple-100 pt-3">
+                  <div class="flex flex-wrap items-center gap-2"><input id="assignmentSearch" oninput="renderEventAdminTables()" type="search" placeholder="ค้นหารหัส ชื่อ หรือหน่วยงาน..." class="min-w-[220px] flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm" /><select id="assignmentUnitFilter" onchange="renderEventAdminTables()" class="w-full sm:w-64 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm"></select></div>
+                  <div class="wu-table-wrap admin-directory-wrap rounded-xl border border-slate-200 bg-white"><table class="admin-data-table w-full text-xs text-left">
+                    <thead class="sticky top-0 bg-slate-50"><tr><th class="p-2">หน่วยงาน</th><th class="p-2">รหัสนักศึกษา</th><th class="p-2">ชื่อ-สกุล</th><th class="p-2">แหล่งรายชื่อ (จริง)</th><th class="p-2">เสื้อ</th><th class="p-2">รายวิชา</th><th class="p-2 text-right">ดำเนินการ</th></tr></thead>
+                    <tbody id="studentAssignmentsTbody" class="divide-y divide-slate-100"></tbody>
+                  </table></div>
+                </div>
+              </section>
+
+              <section id="assignmentDailyPlanSection" class="rounded-2xl border border-indigo-200 bg-indigo-50/40 p-3 sm:p-4 space-y-3">
+                <div class="flex flex-wrap items-start justify-between gap-2"><div><h4 class="font-bold text-indigo-950">3. แผนคะแนนความดีรายวันของรายการที่เลือก</h4><p id="assignmentPlanContext" class="mt-1 text-xs text-slate-600">ยังไม่ได้เลือกรายการมอบหมาย • กด “แผนรายวัน” จากแถวรายชื่อเพื่อจัดการ</p></div><button type="button" onclick="clearAssignmentPlanSelection()" class="rounded-xl border border-indigo-200 bg-white px-3 py-1.5 text-xs font-semibold text-indigo-800">ยกเลิกการเลือกรายการ</button></div>
+                <div id="assignmentPlanEditor" class="hidden space-y-3">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                    <label class="wu-field"><span>วันที่</span><input id="assignmentActivityDate" type="date" class="rounded-xl border border-indigo-200 bg-white px-3 py-2 text-sm" /></label>
+                    <label class="wu-field"><span>ประเภทวัน</span><select id="assignmentActivityType" class="rounded-xl border border-indigo-200 bg-white px-3 py-2 text-sm"><option value="work_day">วันปฏิบัติงาน</option><option value="preparation">เตรียมงาน</option><option value="general_meeting">ประชุมรวม</option><option value="unit_meeting">ประชุมหน่วยงาน</option><option value="custom">อื่น ๆ</option></select></label>
+                    <label class="wu-field"><span>หมวดคะแนนความดี</span><select id="assignmentActivityMerit" class="rounded-xl border border-indigo-200 bg-white px-3 py-2 text-sm"></select></label>
+                    <label class="wu-field"><span>คะแนนตามแผน (ถ้ามี)</span><input id="assignmentActivityPoints" type="number" min="0" step="0.5" class="rounded-xl border border-indigo-200 bg-white px-3 py-2 text-sm" placeholder="ไม่ระบุก็ได้" /></label>
+                  </div>
+                  <input id="editAssignmentActivityId" type="hidden" />
+                  <div class="flex flex-wrap justify-end gap-2"><button type="button" onclick="resetAssignmentActivityForm()" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold">ล้าง</button><button type="button" onclick="saveAssignmentActivity()" class="rounded-xl bg-indigo-700 hover:bg-indigo-800 px-4 py-2 text-xs font-semibold text-white">บันทึกแผนคะแนนรายวัน</button></div>
+                </div>
+                <div class="wu-table-wrap rounded-xl border border-slate-200 bg-white"><table class="w-full min-w-[620px] text-xs text-left">
+                  <thead class="sticky top-0 bg-slate-50"><tr><th class="p-2">วันที่</th><th class="p-2">ประเภทกิจกรรม</th><th class="p-2">หมวดคะแนน</th><th class="p-2 text-right">คะแนนตามแผน</th><th class="p-2 text-right">จัดการ</th></tr></thead>
+                  <tbody id="assignmentActivitiesTbody" class="divide-y divide-slate-100"><tr><td colspan="5" class="p-4 text-center text-slate-400">เลือกรายการมอบหมายเพื่อดูแผนคะแนนรายวัน</td></tr></tbody>
+                </table></div>
+              </section>
+            </section>
 
             <div class="rounded-2xl border border-amber-200 bg-white p-4 sm:p-5 space-y-3">
               <div><h3 class="font-bold text-slate-900">สิทธิประโยชน์และคะแนน</h3><p class="text-xs text-slate-500">เพิ่มหรือแก้ไขค่าอาหาร เสื้อสตาฟ เกียรติบัตร และคะแนนของแต่ละหน่วยงาน</p></div>
@@ -2024,6 +2030,7 @@
 
 
     let dbUnitFilter = 'all';
+    let activeAssignmentPlanId = '';
     let editingUnit = null;
     let unitDateMode = 'range';
     let unitCustomDatesSet = new Set();
@@ -4306,7 +4313,50 @@
       renderMeritCategoryCaps();
       renderEventAdminTables();
     }
+    function renderWorkforceSummary() {
+      const box = document.getElementById('workforceSummary');
+      if (!box) return;
+      const rows = state.studentAssignments || [];
+      const unit = rows.filter(item => item.recruitmentSource === 'unit').length;
+      const central = rows.filter(item => item.recruitmentSource === 'central').length;
+      const unclassified = rows.length - unit - central;
+      const cards = [
+        { label: 'รายการมอบหมายจริง', value: rows.length, tone: 'purple' },
+        { label: 'หน่วยงานจัดหาเอง', value: unit, tone: 'blue' },
+        { label: 'ส่วนกลางจัดให้', value: central, tone: 'emerald' },
+        { label: 'ยังไม่ระบุแหล่ง', value: unclassified, tone: 'slate' }
+      ];
+      const tones = {
+        purple: 'border-purple-200 bg-purple-50 text-purple-950',
+        blue: 'border-blue-200 bg-blue-50 text-blue-950',
+        emerald: 'border-emerald-200 bg-emerald-50 text-emerald-950',
+        slate: 'border-slate-200 bg-slate-50 text-slate-900'
+      };
+      box.innerHTML = cards.map(card =>
+        '<div class="rounded-xl border p-3 ' + tones[card.tone] + '">' +
+          '<p class="text-[11px] opacity-75">' + escapeHtml(card.label) + '</p>' +
+          '<p class="mt-1 text-xl font-bold">' + Number(card.value).toLocaleString('th-TH') + '</p>' +
+        '</div>'
+      ).join('');
+    }
+
+    function selectAssignmentForPlan(id) {
+      const assignment = (state.studentAssignments || []).find(item => item.id === id);
+      if (!assignment) return showToast('ไม่พบรายการมอบหมายนี้', 'error');
+      activeAssignmentPlanId = assignment.id;
+      resetAssignmentActivityForm();
+      renderPlannedActivitiesTable();
+      document.getElementById('assignmentDailyPlanSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function clearAssignmentPlanSelection() {
+      activeAssignmentPlanId = '';
+      resetAssignmentActivityForm();
+      renderPlannedActivitiesTable();
+    }
+
     function renderEventAdminTables() {
+      renderWorkforceSummary();
       renderStudentAssignmentsTable();
       renderPlannedActivitiesTable();
       renderStaffingTargetsTable();
@@ -4323,17 +4373,19 @@
       const assignments = (state.studentAssignments || []).filter(assignment => {
         const student = studentsById.get(assignment.studentId);
         const hay = [assignment.studentId, student?.name, student?.faculty, assignment.unitCode,
-          findUnit(assignment.unitCode)?.name, assignment.courseRaw, assignment.notes].join(' ').toLocaleLowerCase('th-TH');
+          findUnit(assignment.unitCode)?.name, assignment.courseRaw, assignment.courseCode,
+          assignment.shirtSizeRaw, assignment.notes].join(' ').toLocaleLowerCase('th-TH');
         return (unitFilter === 'ALL' || assignment.unitCode === unitFilter) && (!q || hay.includes(q));
       }).sort((a,b) => String(a.unitCode).localeCompare(String(b.unitCode)) ||
-        String(a.rowOrder || 0).localeCompare(String(b.rowOrder || 0),undefined,{numeric:true}));
+        String(a.rowOrder || 0).localeCompare(String(b.rowOrder || 0), undefined, { numeric: true }));
       const badge = document.getElementById('assignmentCountBadge');
       if (badge) badge.textContent = assignments.length.toLocaleString('th-TH') + ' รายการ';
       body.innerHTML = assignments.map(assignment => {
         const student = studentsById.get(assignment.studentId);
         const source = assignment.recruitmentSource === 'unit' ? 'หน่วยงานหาเอง'
           : assignment.recruitmentSource === 'central' ? 'ส่วนกลางจัดให้' : 'ยังไม่ระบุ';
-        return '<tr class="hover:bg-slate-50">' +
+        const isSelected = assignment.id === activeAssignmentPlanId;
+        return '<tr class="hover:bg-slate-50 ' + (isSelected ? 'bg-indigo-50' : '') + '">' +
           '<td class="p-2">' + escapeHtml(eventUnitLabel(assignment.unitCode)) + '</td>' +
           '<td class="p-2 font-mono">' + escapeHtml(assignment.studentId) + '</td>' +
           '<td class="p-2 font-medium">' + escapeHtml(student?.name || 'ไม่พบข้อมูลนักศึกษา') + '</td>' +
@@ -4341,6 +4393,7 @@
           '<td class="p-2">' + escapeHtml(assignment.shirtSizeRaw || assignment.shirtSize || '-') + '</td>' +
           '<td class="p-2">' + escapeHtml(assignment.courseRaw || assignment.courseCode || '-') + '</td>' +
           '<td class="p-2"><div class="flex flex-wrap justify-end gap-1.5">' +
+          '<button type="button" onclick="selectAssignmentForPlan(\'' + escapeHtml(assignment.id) + '\')" aria-pressed="' + isSelected + '" class="rounded-lg border border-indigo-200 bg-indigo-50 px-2 py-1.5 font-semibold text-indigo-800">แผนรายวัน</button>' +
           '<button type="button" onclick="editStudentAssignment(\'' + escapeHtml(assignment.id) + '\')" class="rounded-lg border border-amber-200 bg-amber-50 px-2 py-1.5 font-semibold text-amber-800">แก้ไข</button>' +
           '<button type="button" onclick="deleteStudentAssignment(\'' + escapeHtml(assignment.id) + '\')" class="rounded-lg bg-rose-50 px-2 py-1.5 font-semibold text-rose-700">ลบ</button>' +
           '</div></td></tr>';
@@ -4429,6 +4482,7 @@
       if (!(await openConfirm('ต้องการลบการมอบหมาย ' + assignment.studentId + ' ไปยัง ' + assignment.unitCode + ' หรือไม่?'))) return;
       state.studentAssignments = state.studentAssignments.filter(item => item.id !== id);
       state.plannedActivities = (state.plannedActivities || []).filter(item => item.assignmentId !== id);
+      if (activeAssignmentPlanId === id) activeAssignmentPlanId = '';
       const student = (state.students || []).find(item => item.id === assignment.studentId);
       if (student?.unitCode === assignment.unitCode) {
         const remaining = state.studentAssignments.find(item => item.studentId === student.id && item.status !== 'cancelled');
@@ -4448,14 +4502,21 @@
       if (merit && merit.options.length) merit.selectedIndex = 0;
     }
     function renderPlannedActivitiesTable() {
-      const body = document.getElementById('assignmentActivitiesTbody'); if (!body) return;
-      const studentId = document.getElementById('assignmentStudentSelect')?.value || '';
-      const unitCode = document.getElementById('assignmentUnitSelect')?.value || '';
-      const assignment = (state.studentAssignments || []).find(a => a.studentId === studentId && a.unitCode === unitCode);
+      const body = document.getElementById('assignmentActivitiesTbody');
+      if (!body) return;
+      const assignment = (state.studentAssignments || []).find(item => item.id === activeAssignmentPlanId);
+      const context = document.getElementById('assignmentPlanContext');
+      const editor = document.getElementById('assignmentPlanEditor');
       if (!assignment) {
-        body.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-slate-400">เลือกนักศึกษาและหน่วยงานเพื่อดูแผนคะแนนรายวัน</td></tr>';
+        activeAssignmentPlanId = '';
+        if (context) context.textContent = 'ยังไม่ได้เลือกรายการมอบหมาย • กด “แผนรายวัน” จากแถวรายชื่อเพื่อจัดการ';
+        if (editor) editor.classList.add('hidden');
+        body.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-slate-400">เลือกรายการมอบหมายจากตารางด้านบนเพื่อดูหรือเพิ่มแผนคะแนนรายวัน</td></tr>';
         return;
       }
+      const student = (state.students || []).find(item => item.id === assignment.studentId);
+      if (context) context.textContent = 'กำลังจัดการ: ' + assignment.studentId + ' • ' + (student?.name || 'ไม่พบข้อมูลนักศึกษา') + ' • ' + eventUnitLabel(assignment.unitCode);
+      if (editor) editor.classList.remove('hidden');
       const rows = (state.plannedActivities || []).filter(item => item.assignmentId === assignment.id)
         .sort((a, b) => String(a.workDate || '').localeCompare(String(b.workDate || '')));
       body.innerHTML = rows.map(item =>
@@ -4469,17 +4530,20 @@
     function editAssignmentActivity(id) {
       const item = (state.plannedActivities || []).find(activity => activity.id === id);
       if (!item) return;
+      activeAssignmentPlanId = item.assignmentId || '';
+      renderPlannedActivitiesTable();
       document.getElementById('editAssignmentActivityId').value = item.id;
       document.getElementById('assignmentActivityDate').value = item.workDate || '';
       document.getElementById('assignmentActivityType').value = item.activityType || 'work_day';
       document.getElementById('assignmentActivityMerit').value = item.meritCategory || '';
       document.getElementById('assignmentActivityPoints').value = item.plannedPoints ?? '';
+      document.getElementById('assignmentDailyPlanSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
     function saveAssignmentActivity() {
-      const studentId = document.getElementById('assignmentStudentSelect').value;
-      const unitCode = document.getElementById('assignmentUnitSelect').value;
-      const assignment = (state.studentAssignments || []).find(a => a.studentId === studentId && a.unitCode === unitCode);
-      if (!assignment) return showToast('กรุณาบันทึกหรือเลือกการมอบหมายงานก่อนเพิ่มแผนคะแนน', 'error');
+      const assignment = (state.studentAssignments || []).find(item => item.id === activeAssignmentPlanId);
+      if (!assignment) return showToast('กรุณาเลือกรายการมอบหมายจากตารางก่อนเพิ่มแผนคะแนนรายวัน', 'error');
+      const studentId = assignment.studentId;
+      const unitCode = assignment.unitCode;
       const workDate = document.getElementById('assignmentActivityDate').value;
       const meritCategory = document.getElementById('assignmentActivityMerit').value;
       if (!isIsoDate(workDate) || !meritCategory) return showToast('กรุณาระบุวันที่และหมวดคะแนนให้ครบ', 'error');
@@ -4511,15 +4575,17 @@
       const index = state.plannedActivities.findIndex(item => item.id === record.id);
       if (index >= 0) state.plannedActivities[index] = { ...state.plannedActivities[index], ...record };
       else state.plannedActivities.push(record);
-      if (assignment.unitCode === (state.students.find(s => s.id === studentId)?.unitCode)) {
-        const student = state.students.find(s => s.id === studentId);
+      if (assignment.unitCode === (state.students.find(student => student.id === studentId)?.unitCode)) {
+        const student = state.students.find(student => student.id === studentId);
         if (student) {
           student.workPlan = student.workPlan || {};
           if (activityType === 'work_day' || activityType === 'preparation') student.workPlan[workDate] = meritCategory;
           student.dateSource = 'custom';
         }
       }
-      saveState(); renderPlannedActivitiesTable(); resetAssignmentActivityForm();
+      saveState();
+      renderPlannedActivitiesTable();
+      resetAssignmentActivityForm();
       showToast('บันทึกแผนคะแนนรายวันแล้ว');
     }
     async function deleteAssignmentActivity(id) {
