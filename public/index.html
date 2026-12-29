@@ -888,7 +888,9 @@
 #tab-database .wf-course-fields{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:end;gap:10px}
 #tab-database .wf-course-check{display:flex;align-items:center;gap:8px;min-height:40px;padding:8px 10px;border:1px solid #e0e4eb;border-radius:9px;background:#fff;color:#505b70;font-size:11px;font-weight:650}
 #tab-database .wf-course-check input{flex:0 0 auto}
-#tab-database .wf-daily-plan{margin:0;border-top:1px solid #e8eaf0;background:#fbfaff}
+#tab-database .wf-daily-plan{display:block;margin:14px 0 0;border:1px solid #e3dced;border-radius:15px;background:linear-gradient(180deg,#fcfaff 0%,#fff 100%);box-shadow:0 4px 14px rgba(54,38,78,.06);overflow:hidden}
+#tab-database .wf-daily-plan>summary{background:#f7f3fb;border-bottom:1px solid #ebe4f2}
+#tab-database .wf-daily-plan:not([open])>summary{border-bottom:0}
 #tab-database .wf-daily-plan>summary{display:flex;flex-wrap:wrap;align-items:center;gap:5px 12px;padding:13px 16px;cursor:pointer;list-style:none}
 #tab-database .wf-daily-plan>summary::-webkit-details-marker{display:none}
 #tab-database .wf-daily-plan>summary:before{content:"＋";display:grid;place-items:center;flex:0 0 24px;width:24px;height:24px;border:1px solid #e5def0;border-radius:7px;background:#fff;color:#694a99;font-size:14px;font-weight:700}
@@ -2886,7 +2888,8 @@
               <tbody id="studentAssignmentsTbody"></tbody>
             </table>
           </div>
-          <details id="assignmentDailyPlanSection" class="wf-daily-plan">
+        </div>
+        <details id="assignmentDailyPlanSection" class="wf-daily-plan">
             <summary>
               <span class="wf-daily-title">แผนคะแนนความดีรายวัน</span>
               <span id="assignmentPlanContext" class="wf-daily-context">เลือกแผนรายวันจากรายการในทะเบียน เพื่อดูหรือแก้ไขแผนของนักศึกษาคนนั้น</span>
@@ -2914,8 +2917,7 @@
                 </table>
               </div>
             </div>
-          </details>
-        </div>
+        </details>
       </div>
     </div>
   </section>
