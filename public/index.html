@@ -675,6 +675,119 @@
 #tab-database .db-panel .admin-directory-wrap{max-height:64vh}
 }
 @media(prefers-reduced-motion:reduce){#tab-database *{scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+/* Second visual pass: refined dashboard composition, calmer contrast, aligned controls */
+#tab-database>.admin-console-shell{display:grid;gap:18px}
+#tab-database .admin-console-header{
+  min-height:0;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:22px;
+  padding:24px 26px!important;
+  border:1px solid #e4e2ee!important;
+  border-left:5px solid #5c36a1!important;
+  border-radius:22px!important;
+  background:linear-gradient(110deg,#fff 0%,#fcfbff 68%,#f3effb 100%)!important;
+  box-shadow:0 5px 20px #2520440a!important;
+  color:#20233f!important;
+}
+#tab-database .admin-console-header:after{width:220px;height:220px;right:-100px;top:-140px;background:radial-gradient(circle,#6b42b314 0%,#6b42b300 72%)}
+#tab-database .admin-console-header h2{color:#25213c!important;font-size:clamp(22px,2.2vw,28px);font-weight:800;letter-spacing:-.04em}
+#tab-database .admin-console-header p{color:#6b7186!important;font-size:12px}
+#tab-database .admin-console-header b{color:#4c2c85!important;font-weight:800}
+#tab-database .admin-console-header>div:last-child{justify-content:flex-end}
+#tab-database .admin-console-header button{background:#5b329a!important;border-color:#5b329a!important;color:#fff!important;box-shadow:0 5px 12px #5b329a1c!important}
+#tab-database .admin-console-header label{background:#fff!important;border-color:#d9d2e8!important;color:#4d327a!important}
+#tab-database .admin-console-header button:hover{background:#47257f!important}
+#tab-database .admin-console-header label:hover{background:#f5f1fb!important}
+#tab-database .admin-console-tabs{
+  gap:5px!important;
+  padding:6px!important;
+  margin:0!important;
+  border:1px solid #e4e5ed!important;
+  border-radius:16px!important;
+  background:#eef0f6!important;
+}
+#tab-database .db-sub-btn{min-height:45px;padding:10px 17px!important;border-radius:11px!important}
+#tab-database .db-sub-btn.bg-purple-700{background:#fff!important;color:#4d278b!important;border-color:#e4d9f5!important;box-shadow:0 2px 7px #2b1a4b12!important}
+#tab-database .db-sub-btn:not(.bg-purple-700){background:transparent!important;border-color:transparent!important;color:#687087!important}
+#tab-database .db-sub-btn:not(.bg-purple-700):hover{background:#fff!important;border-color:#e5e1ee!important;color:#4d278b!important}
+#tab-database .db-panel:not(.hidden){padding:24px!important;border:1px solid #e4e6ef!important;border-radius:22px!important;background:#fff!important;box-shadow:0 5px 22px #26324b0a!important}
+#tab-database .db-panel>.flex:first-child{padding-bottom:18px;margin-bottom:2px;border-bottom:1px solid #e9ebf2}
+#tab-database .db-panel h3{font-size:19px!important;font-weight:800!important;letter-spacing:-.035em!important;color:#26213d!important}
+#tab-database .db-panel h4{font-size:16px!important;font-weight:800!important;color:#302547!important}
+#tab-database .db-panel h5{font-size:14px!important;font-weight:750!important;color:#3a4058!important}
+#tab-database .db-panel p{color:#68738a}
+#tab-database .db-panel .rounded-2xl.border,
+#tab-database .db-panel .rounded-xl.border,
+#tab-database .db-panel .rounded-3xl.border{
+  border-color:#e4e6ef!important;
+  border-radius:16px!important;
+}
+#tab-database .db-panel .bg-slate-50{background:#f7f8fc!important}
+#tab-database .db-panel .bg-purple-50{background:#f8f5fc!important}
+#tab-database .db-panel .bg-indigo-50{background:#f4f1fb!important}
+#tab-database .db-panel .text-purple-900,
+#tab-database .db-panel .text-purple-950{color:#4a2a7b!important}
+#tab-database .db-panel .border-purple-100,
+#tab-database .db-panel .border-purple-200{border-color:#e6def2!important}
+#tab-database .db-panel .border-indigo-100,
+#tab-database .db-panel .border-indigo-200{border-color:#e2def0!important}
+#tab-database .db-panel .grid{min-width:0}
+#tab-database .db-panel .wu-field{min-width:0}
+#tab-database .db-panel .wu-field input,
+#tab-database .db-panel .wu-field select,
+#tab-database .db-panel .wu-field textarea{width:100%;max-width:100%}
+#tab-database .db-panel .flex.flex-wrap{row-gap:10px}
+#tab-database .db-panel .flex.justify-end button,
+#tab-database .db-panel .flex.flex-wrap.justify-end button{min-width:112px}
+#tab-database .db-panel table{border-radius:14px;overflow:hidden}
+#tab-database .db-panel table thead th{background:#f0f2f8;color:#424d67;border-color:#e0e4ee}
+#tab-database .db-panel table tbody td{color:#303c55}
+#tab-database .db-panel table tbody tr:nth-child(even){background:#fafbfe}
+#tab-database .db-panel table tbody tr:hover{background:#f3effa!important}
+#tab-database #db-event{padding:18px!important;background:#f5f6fb!important;border:1px solid #e4e6ef!important;border-radius:20px!important}
+#tab-database #db-event>.event-admin-tabs{top:calc(var(--wu-shared-bar-h,0px) + 68px);padding:6px!important;border-radius:14px!important;background:#e9ebf3!important;border-color:#e1e4ed!important;box-shadow:0 5px 16px #2520440b}
+#tab-database .event-section-btn{min-height:44px;padding:10px 16px!important;border-radius:10px!important}
+#tab-database .event-section-btn.bg-indigo-700{background:#fff!important;color:#4e2a88!important;border-color:#e1d8f0!important;box-shadow:0 2px 6px #2b1a4b12!important}
+#tab-database .event-section-btn:not(.bg-indigo-700){background:transparent!important;border-color:transparent!important;color:#657087!important}
+#tab-database .event-section-btn:not(.bg-indigo-700):hover{background:#fff!important;border-color:#e5e1ee!important;color:#4e2a88!important}
+#tab-database #db-event>.event-admin-section:not(.hidden){gap:16px}
+#tab-database #event-admin-section-overview>div,
+#tab-database #event-admin-section-benefits>div,
+#tab-database #event-admin-section-schedule>div{border-radius:17px!important;box-shadow:0 3px 12px #26324b08!important}
+#tab-database #workforceManagementPanel{gap:16px!important}
+#tab-database #workforceManagementPanel>header{border-left-width:5px;border-radius:17px}
+#tab-database #workforceSummary{gap:12px}
+#tab-database #workforceSummary>div{border-radius:16px!important;padding:17px!important}
+#tab-database #staffingPlanSection,#tab-database #studentAssignmentSection{border-top-width:4px!important;border-radius:20px!important;padding:22px!important}
+#tab-database #staffingPlanSection{border-top-color:#169a79!important}
+#tab-database #studentAssignmentSection{border-top-color:#6942a8!important}
+#tab-database #staffingPlanSection>div:first-child,#tab-database #studentAssignmentSection>div:first-child{margin-bottom:3px}
+#tab-database #staffingPlanSection>.grid{padding:15px;border:1px solid #e5e8ef;border-radius:15px;background:#fafbfe}
+#tab-database #staffingPlanSection>.grid .wu-field{padding:0}
+#tab-database #staffingPlanSection>.rounded-xl.border,
+#tab-database #studentAssignmentSection .rounded-xl.border-slate-200.bg-white{border-radius:15px!important}
+#tab-database #studentAssignmentSection>.grid{background:#f8f7fc;border-color:#e4e0ed}
+#tab-database #studentAssignmentSection .assignment-records-wrap{border-radius:15px}
+#tab-database #assignmentDailyPlanSection{border-radius:15px!important}
+#tab-database #db-units .duf-btn{min-height:38px;padding:9px 14px!important;border-radius:10px!important}
+#tab-database #db-units .duf-btn.bg-purple-700{background:#542b91!important;box-shadow:0 3px 8px #542b911c}
+#tab-database #db-units .duf-btn:not(.bg-purple-700){border:1px solid #e1e5ee;background:#fff!important;color:#667087!important}
+#tab-database #db-units .duf-btn:not(.bg-purple-700):hover{background:#f7f4fc!important;color:#4d278b!important}
+@media(max-width:760px){
+ #tab-database .admin-console-header{padding:20px!important;align-items:flex-start}
+ #tab-database .admin-console-header>div:last-child{justify-content:flex-start}
+ #tab-database .admin-console-tabs{gap:4px!important}
+ #tab-database .db-sub-btn{min-height:42px;padding:9px 13px!important}
+ #tab-database .db-panel:not(.hidden){padding:16px!important;border-radius:18px!important}
+ #tab-database #db-event{padding:10px!important}
+ #tab-database #db-event>.event-admin-tabs{top:calc(var(--wu-shared-bar-h,0px) + 58px)}
+ #tab-database #staffingPlanSection,#tab-database #studentAssignmentSection{padding:15px!important;border-radius:17px!important}
+ #tab-database #staffingPlanSection>.grid{padding:11px}
+ #tab-database .db-panel .flex.justify-end button,#tab-database .db-panel .flex.flex-wrap.justify-end button{min-width:0}
+}
 </style>
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen antialiased selection:bg-purple-200 selection:text-purple-900">
