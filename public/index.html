@@ -6809,7 +6809,7 @@
     }
 
     function labelResponsiveTable(table) {
-      if (!table || table.closest('#pdfPreviewBody, #printReportArea')) return;
+      if (!table || table.classList.contains('wf-data-table') || table.closest('#pdfPreviewBody, #printReportArea')) return;
       const headers = [...table.querySelectorAll('thead th')].map(th => th.textContent.trim());
       if (!headers.length) return;
       table.classList.add('responsive-records');
