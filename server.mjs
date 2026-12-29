@@ -393,7 +393,6 @@ export function createApp(databasePathOrOptions) {
         if (!authRequired || store.provider !== 'supabase' || typeof store.resetApplicationState !== 'function') {
           return json(res, 503, { message: 'เครื่องมือรีเซ็ตทั้งหมดต้องเชื่อมต่อ Supabase ก่อน' });
         }
-        if (!requireAdmin(req)) return json(res, 403, { message: 'เฉพาะ Admin เท่านั้นที่รีเซ็ตข้อมูลทั้งหมดได้' });
         if (!checkOrigin(req)) return json(res, 403, { message: 'คำขอไม่ถูกต้อง' });
 
         const input = await body(req);
