@@ -1431,53 +1431,151 @@
 #tab-database #event-admin-section-benefits #meritCategoryCapsEditor>.merit-cap-card:nth-child(4){--cap-color:#936c3e;--cap-line:#e5d2b6;--cap-tint:#f7f0e5}
 #tab-database #event-admin-section-benefits #meritCategoryCapsEditor>.merit-cap-card:nth-child(5){--cap-color:#965e70;--cap-line:#e4cbd3;--cap-tint:#f7edf0}
 </style>
-<style id="admin-workforce-no-empty-space-and-color">
-/* Do not stretch the registry to match the longer data-entry form. */
+<style id="admin-workforce-layout-and-merit-cards">
+/* Assignment workflow is stacked intentionally: no side-by-side height mismatch or dead space. */
 #tab-database #studentAssignmentSection .wf-assignment-workspace{
-  display:grid!important;align-items:start!important;
-  grid-template-columns:minmax(265px,.68fr) minmax(0,2fr)!important;
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:auto auto!important;align-items:start!important;align-content:start!important;gap:16px!important;
 }
-#tab-database #studentAssignmentSection .wf-registry-column{
-  display:block!important;align-self:start!important;height:auto!important;min-height:0!important;
+#tab-database #studentAssignmentSection .wf-assignment-form{
+  width:100%!important;height:auto!important;min-height:0!important;align-self:start!important;
+  padding:16px 18px!important;border:1px solid #e5e1eb!important;border-radius:15px!important;
+  background:linear-gradient(115deg,#fbfaff,#f8f7fb)!important;
 }
+#tab-database #studentAssignmentSection .wf-assignment-form .wf-fields{
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:11px 13px!important;align-items:end;
+}
+#tab-database #studentAssignmentSection .wf-assignment-form #assignmentStudentPicker{grid-column:span 2!important}
+#tab-database #studentAssignmentSection .wf-assignment-form .wf-fields>label:nth-of-type(1){grid-column:span 2!important}
+#tab-database #studentAssignmentSection .wf-assignment-form .wf-fields>.wf-number-pair{grid-column:span 2!important}
+#tab-database #studentAssignmentSection .wf-assignment-form .wf-fields>.wf-course-fields{grid-column:span 2!important}
+#tab-database #studentAssignmentSection .wf-assignment-form .wf-fields>.wu-field:last-child{grid-column:span 2!important}
+#tab-database #studentAssignmentSection .wf-assignment-form .wf-form-actions{
+  margin-top:13px!important;padding-top:12px!important;border-top:1px solid #ebe7f0!important;
+}
+#tab-database #studentAssignmentSection .wf-registry-column,
 #tab-database #studentAssignmentSection .wf-registry-panel{
-  display:block!important;position:relative;height:auto!important;min-height:0!important;
+  display:block!important;position:relative!important;width:100%!important;
+  height:auto!important;min-height:0!important;max-height:none!important;
   align-self:start!important;flex:none!important;
 }
+#tab-database #studentAssignmentSection .wf-registry-panel{
+  overflow:hidden!important;border:1px solid #e4e0e9!important;border-radius:15px!important;background:#fff!important;
+}
 #tab-database #studentAssignmentSection .assignment-registry-scroll{
-  display:block!important;box-sizing:border-box;width:100%!important;
-  height:auto!important;min-height:0!important;max-height:min(64vh,700px)!important;
-  flex:none!important;overflow:auto!important;
+  display:block!important;box-sizing:border-box!important;width:100%!important;
+  height:auto!important;min-height:0!important;max-height:min(58vh,620px)!important;
+  flex:none!important;overflow:auto!important;overscroll-behavior:contain;scrollbar-gutter:stable;
 }
 #tab-database #studentAssignmentSection .assignment-registry-scroll table{
-  height:auto!important;min-height:0!important;
+  width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;
+  table-layout:fixed!important;border-collapse:separate;border-spacing:0;
 }
+#tab-database #studentAssignmentSection .assignment-registry-scroll th,
+#tab-database #studentAssignmentSection .assignment-registry-scroll td{
+  padding:11px 12px!important;line-height:1.5;vertical-align:middle!important;
+  white-space:normal!important;overflow-wrap:anywhere;
+}
+#tab-database #studentAssignmentSection .assignment-registry-scroll thead th{
+  position:sticky;top:0;z-index:5;background:#f4f2f8!important;color:#554b66;
+  border-bottom:1px solid #e6e0ed;font-size:11px;font-weight:800;
+}
+#tab-database #studentAssignmentSection .assignment-registry-scroll tbody tr:nth-child(even){background:#fbfafd}
+#tab-database #studentAssignmentSection .assignment-registry-scroll tbody tr:hover{background:#f5f2f9}
+#tab-database #studentAssignmentSection .assignment-registry-scroll th:nth-child(1){width:17%}
+#tab-database #studentAssignmentSection .assignment-registry-scroll th:nth-child(2){width:11%}
+#tab-database #studentAssignmentSection .assignment-registry-scroll th:nth-child(3){width:20%}
+#tab-database #studentAssignmentSection .assignment-registry-scroll th:nth-child(4){width:14%}
+#tab-database #studentAssignmentSection .assignment-registry-scroll th:nth-child(5){width:10%}
+#tab-database #studentAssignmentSection .assignment-registry-scroll th:nth-child(6){width:13%}
+#tab-database #studentAssignmentSection .assignment-registry-scroll th:nth-child(7){width:15%;text-align:center}
 #tab-database #studentAssignmentSection #assignmentDailyPlanSection{
-  display:block;margin:22px 14px 16px!important;
+  display:block!important;height:auto!important;min-height:0!important;
+  margin:19px 14px 15px!important;border:1px solid #e6e1eb!important;
+  border-radius:14px!important;background:#fbfafd!important;
 }
-/* Match category card variables to a softer, cohesive palette. Inline variables are generated by JS. */
+#tab-database #studentAssignmentSection #assignmentDailyPlanSection>summary{padding:14px 16px!important}
+#tab-database #studentAssignmentSection #assignmentDailyPlanSection .wf-daily-content{padding:15px 16px 17px!important}
+
+/* Score policy cards: one designed component, five distinct but harmonious accents. */
+#tab-database #event-admin-section-benefits #meritCategoryCapsEditor{
+  display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  gap:12px!important;margin-top:7px!important;
+}
 #tab-database #event-admin-section-benefits #meritCategoryCapsEditor>.merit-cap-card{
-  background:linear-gradient(140deg,var(--cap-bg) 0%,#fff 100%)!important;
-  border-color:var(--cap-line)!important;
-  box-shadow:0 2px 9px rgba(50,42,65,.045)!important;
+  position:relative;display:flex!important;flex-direction:column;justify-content:space-between;
+  gap:15px!important;min-width:0;min-height:148px;padding:16px 15px 12px!important;
+  border:1px solid var(--cap-line)!important;border-radius:15px!important;
+  background:linear-gradient(155deg,var(--cap-bg) 0%,#fff 92%)!important;
+  box-shadow:0 3px 11px rgba(45,36,60,.055)!important;overflow:hidden;
 }
 #tab-database #event-admin-section-benefits #meritCategoryCapsEditor>.merit-cap-card:before{
-  width:4px!important;opacity:.9!important;border-radius:5px 0 0 5px;
+  content:"";position:absolute;left:0;right:0;top:0;height:5px;background:var(--cap-color);
 }
-#tab-database #event-admin-section-benefits #meritCategoryCapsEditor>.merit-cap-card>span{
-  color:var(--cap-color)!important;font-weight:800!important;
+#tab-database #event-admin-section-benefits #meritCategoryCapsEditor>.merit-cap-card .merit-cap-head{
+  display:flex;align-items:center;gap:9px;min-height:34px;color:#3f394b;
 }
-#tab-database #event-admin-section-benefits #meritCategoryCapsEditor>.merit-cap-card>span i{
-  color:var(--cap-color)!important;background:#fff!important;
-  border:1px solid var(--cap-line);box-shadow:none!important;
+#tab-database #event-admin-section-benefits #meritCategoryCapsEditor>.merit-cap-card .merit-cap-index{
+  display:grid;place-items:center;flex:0 0 29px;height:29px;border-radius:9px;
+  background:var(--cap-color);color:#fff;font-size:10px;font-style:normal;font-weight:850;
+  box-shadow:0 2px 5px rgba(45,36,60,.10);
 }
-#tab-database #event-admin-section-benefits #meritCategoryCapsEditor>.merit-cap-card>input{
-  border-color:var(--cap-line)!important;background:#fff!important;color:#353044!important;
-  box-shadow:inset 0 1px 2px rgba(50,42,65,.025)!important;
+#tab-database #event-admin-section-benefits #meritCategoryCapsEditor>.merit-cap-card .merit-cap-name{
+  color:#40394b;font-size:12px;font-weight:800;line-height:1.5;
 }
-#tab-database #event-admin-section-benefits #meritCategoryCapsEditor>.merit-cap-card>input:focus{
-  border-color:var(--cap-color)!important;box-shadow:0 0 0 3px var(--cap-bg)!important;
+#tab-database #event-admin-section-benefits #meritCategoryCapsEditor>.merit-cap-card .merit-cap-input{
+  display:flex;align-items:center;gap:8px;padding:7px 9px;border:1px solid var(--cap-line);
+  border-radius:11px;background:#fff;
 }
+#tab-database #event-admin-section-benefits #meritCategoryCapsEditor>.merit-cap-card .merit-cap-input input{
+  width:100%;min-width:0;height:34px;padding:2px 5px!important;border:0!important;
+  outline:0!important;background:transparent!important;box-shadow:none!important;
+  color:var(--cap-color)!important;font-size:23px!important;font-weight:850!important;
+}
+#tab-database #event-admin-section-benefits #meritCategoryCapsEditor>.merit-cap-card .merit-cap-input>i{
+  flex:0 0 auto;color:var(--cap-color);font-size:11px;font-style:normal;font-weight:750;
+}
+#tab-database #event-admin-section-benefits #meritCategoryCapsEditor>.merit-cap-card .merit-cap-foot{
+  padding-top:2px;color:var(--cap-color);font-size:8px;font-weight:850;letter-spacing:.1em;opacity:.85;
+}
+#tab-database #event-admin-section-benefits #meritCategoryCapsEditor>.merit-cap-card:nth-child(1){--cap-color:#347d70;--cap-line:#c9e2d9;--cap-bg:#edf6f2}
+#tab-database #event-admin-section-benefits #meritCategoryCapsEditor>.merit-cap-card:nth-child(2){--cap-color:#4c75a5;--cap-line:#cddbed;--cap-bg:#eff4fa}
+#tab-database #event-admin-section-benefits #meritCategoryCapsEditor>.merit-cap-card:nth-child(3){--cap-color:#765ca4;--cap-line:#d8cfea;--cap-bg:#f3eff8}
+#tab-database #event-admin-section-benefits #meritCategoryCapsEditor>.merit-cap-card:nth-child(4){--cap-color:#a4773e;--cap-line:#ead9bd;--cap-bg:#faf4e9}
+#tab-database #event-admin-section-benefits #meritCategoryCapsEditor>.merit-cap-card:nth-child(5){--cap-color:#a65f78;--cap-line:#e9d0d9;--cap-bg:#faf0f3}
+#tab-database #event-admin-section-benefits .merit-daily-limit-panel{
+  margin-top:15px;padding:14px 16px;border:1px solid #dfe3ec;border-radius:13px;
+  background:linear-gradient(110deg,#f5f6fa,#f8f6fa);
+}
+#tab-database #event-admin-section-benefits .merit-daily-limit-panel label{
+  display:grid;grid-template-columns:minmax(160px,.7fr) minmax(200px,1fr) minmax(150px,220px);
+  align-items:center;gap:12px;
+}
+#tab-database #event-admin-section-benefits .merit-daily-limit-panel label>span{color:#514766;font-size:12px;font-weight:800}
+#tab-database #event-admin-section-benefits .merit-daily-limit-panel small{color:#7b7687;font-size:11px;line-height:1.5}
+#tab-database #event-admin-section-benefits .merit-daily-limit-panel input{
+  width:100%;min-height:41px;border:1px solid #d9dce6!important;border-radius:10px!important;
+  background:#fff!important;padding:8px 11px!important;color:#51466a;font-size:17px;font-weight:850;
+}
+@media(max-width:1100px){
+ #tab-database #studentAssignmentSection .wf-assignment-form .wf-fields{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #tab-database #studentAssignmentSection .wf-assignment-form .wf-fields>*{grid-column:span 1!important}
+ #tab-database #studentAssignmentSection .wf-assignment-form #assignmentStudentPicker{grid-column:1/-1!important}
+ #tab-database #studentAssignmentSection .wf-assignment-form .wf-fields>.wu-field:last-child{grid-column:1/-1!important}
+ #tab-database #event-admin-section-benefits #meritCategoryCapsEditor{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media(max-width:640px){
+ #tab-database #studentAssignmentSection .wf-assignment-form .wf-fields{grid-template-columns:minmax(0,1fr)!important}
+ #tab-database #studentAssignmentSection .wf-assignment-form .wf-fields>*{grid-column:1/-1!important}
+ #tab-database #studentAssignmentSection .wf-assignment-form #assignmentStudentPicker{grid-column:1/-1!important}
+ #tab-database #studentAssignmentSection .wf-assignment-form .wf-fields>.wf-number-pair{grid-column:1/-1!important}
+ #tab-database #studentAssignmentSection .wf-assignment-form .wf-fields>.wf-course-fields{grid-column:1/-1!important}
+ #tab-database #studentAssignmentSection .assignment-registry-scroll{max-height:55vh!important}
+ #tab-database #event-admin-section-benefits #meritCategoryCapsEditor{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #tab-database #event-admin-section-benefits .merit-daily-limit-panel label{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:420px){#tab-database #event-admin-section-benefits #meritCategoryCapsEditor{grid-template-columns:minmax(0,1fr)!important}}
 </style>
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen antialiased selection:bg-purple-200 selection:text-purple-900">
@@ -5960,19 +6058,20 @@
       if (box) {
         const categories = state.meritCategories || [];
         const tones = [
-          ['#557f75','#d7e5df','#f1f6f3'],
-          ['#5f7897','#d9e2ec','#f1f4f8'],
-          ['#786b96','#e1dbe9','#f4f1f7'],
-          ['#977c58','#e9dfd1','#f7f3ed'],
-          ['#946b78','#e8dce0','#f7f1f3']
+          ['#347d70','#c9e2d9','#edf6f2'],
+          ['#4c75a5','#cddbed','#eff4fa'],
+          ['#765ca4','#d8cfea','#f3eff8'],
+          ['#a4773e','#ead9bd','#faf4e9'],
+          ['#a65f78','#e9d0d9','#faf0f3']
         ];
         box.innerHTML = MERIT_CATEGORIES.map((name, index) => {
           const item = categories.find(category => category.name === name);
           const cap = Number(item?.cap ?? state.settings?.categoryCaps?.[index] ?? DEFAULT_CAPS[index]);
           return '<label class="wu-field merit-cap-card" style="--cap-color:' + tones[index][0] + ';--cap-line:' + tones[index][1] + ';--cap-bg:' + tones[index][2] + '">' +
-            '<span><i>' + String(index + 1).padStart(2, '0') + '</i>' + escapeHtml(name) + '</span>' +
-            '<input type="number" min="1" max="500" step="0.5" data-merit-cap-index="' + index +
-            '" value="' + cap + '" aria-label="เพดานคะแนน' + escapeHtml(name) + '" /></label>';
+            '<span class="merit-cap-head"><i class="merit-cap-index">' + String(index + 1).padStart(2, '0') + '</i><span class="merit-cap-name">' + escapeHtml(name) + '</span></span>' +
+            '<span class="merit-cap-input"><input type="number" min="1" max="500" step="0.5" data-merit-cap-index="' + index +
+            '" value="' + cap + '" aria-label="เพดานคะแนน' + escapeHtml(name) + '" /><i>คะแนน</i></span>' +
+            '<span class="merit-cap-foot">MAX CATEGORY SCORE</span></label>';
         }).join('');
       }
       const dailyLimit = document.getElementById('benefitDailyMaxInput');
