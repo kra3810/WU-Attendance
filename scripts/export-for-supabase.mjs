@@ -80,7 +80,6 @@ function normalizeState(data, history) {
     faculty: s.faculty || '-',
     unit_code: s.unitCode || null,
     enrolled_sport: s.enrolledSport || '',
-    eligible: s.eligible !== false,
     merit_category: s.meritCategory || '',
     date_source: s.dateSource || 'unit',
     work_plan: s.workPlan && typeof s.workPlan === 'object' ? s.workPlan : {},
@@ -91,7 +90,6 @@ function normalizeState(data, history) {
     shirt_size: s.shirtSize || '',
     shirt_chest_inches: Number.isFinite(s.shirtChestInches) ? s.shirtChestInches : null,
     shirt_length_inches: Number.isFinite(s.shirtLengthInches) ? s.shirtLengthInches : null,
-    eligibility_confirmed: Boolean(s.eligibilityConfirmed),
     source_workbook: s.sourceWorkbook || '',
     source_sheet: s.sourceSheet || '',
     source_row: Number.isFinite(s.sourceRow) ? s.sourceRow : null
