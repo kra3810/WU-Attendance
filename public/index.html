@@ -2218,8 +2218,8 @@
     width: 100%;
     margin: 0;
   }
-  #appShell #headerActions.unit-header-actions > #unitContactBtn,
-  #appShell #headerActions.unit-header-actions > #unitChangePassBtn {
+  #appShell #headerActions.unit-header-actions > #unitContactBtn:not(.hidden),
+  #appShell #headerActions.unit-header-actions > #unitChangePassBtn:not(.hidden) {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -2234,7 +2234,7 @@
     line-height: 1.25;
     border-radius: 11px;
   }
-  #appShell #headerActions.unit-header-actions > #logoutBtn {
+  #appShell #headerActions.unit-header-actions > #logoutBtn:not(.hidden) {
     position: absolute;
     top: 12px;
     right: 12px;
@@ -2245,7 +2245,7 @@
     white-space: nowrap;
     border-radius: 11px;
   }
-  #appShell > header #mainNavTabs:has(> .main-tab-btn) {
+  #appShell > header:has(#headerActions.unit-header-actions) #mainNavTabs {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 7px;
@@ -2253,7 +2253,7 @@
     padding: 0 12px 11px;
     overflow: visible;
   }
-  #appShell > header #mainNavTabs > .main-tab-btn:not(.hidden) {
+  #appShell > header:has(#headerActions.unit-header-actions) #mainNavTabs > .main-tab-btn:not(.hidden) {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -2265,6 +2265,9 @@
     white-space: normal;
     line-height: 1.25;
     border-radius: 12px;
+  }
+  #appShell #headerActions.unit-header-actions:has(> #unitChangePassBtn.hidden) > #unitContactBtn:not(.hidden) {
+    grid-column: 1 / -1;
   }
 }
 </style>
