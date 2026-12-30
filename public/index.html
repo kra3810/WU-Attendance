@@ -343,7 +343,7 @@
     }
     /* Very narrow phones: single-column card cells so text never squishes */
     @container data-table (width < 340px) {
-      table.responsive-records:not(#stuScoreTable) tbody tr {
+      table.responsive-records:not(#stuScoreTable):not(.db-student-directory-table) tbody tr {
         grid-template-columns: minmax(0, 1fr);
       }
     }
@@ -3077,13 +3077,12 @@
             </div>
 
             <div class="wu-table-wrap admin-directory-wrap rounded-2xl border border-slate-200 bg-white">
-              <table class="admin-data-table w-full text-left text-xs sm:text-sm">
+              <table class="admin-data-table db-student-directory-table w-full text-left text-xs sm:text-sm">
                 <thead class="bg-slate-50 border-b border-slate-200 sticky top-0 z-10 shadow-sm">
                   <tr>
                     <th class="p-2.5">หน่วยงาน</th>
                     <th class="p-2.5">รหัสนักศึกษา</th>
                     <th class="p-2.5">ชื่อ-สกุล</th>
-                    <th class="p-2.5">คณะ</th>
                             <th class="p-2.5">ด้านคะแนนรายวัน</th>
                     <th class="p-2.5">วิชากีฬาที่ลงเรียน</th>
                     <th class="p-2.5 text-right">จัดการ</th>
@@ -7030,7 +7029,6 @@
             <td class="p-2.5">${renderStudentAssignedUnits(s,codes)}</td>
             <td class="p-2.5 font-mono text-xs font-semibold">${escapeHtml(s.id)}</td>
             <td class="p-2.5 font-medium">${escapeHtml(s.name || [s.firstName,s.lastName].filter(Boolean).join(' ') || '-')}</td>
-            <td class="p-2.5 text-xs text-slate-600">${escapeHtml(s.faculty || '-')}</td>
             <td class="p-2.5"><details class="text-xs"><summary class="cursor-pointer text-indigo-800 font-semibold">ดูด้านคะแนน ${Object.keys(plan).length} วัน</summary><div class="space-y-1 mt-1">${Object.entries(plan).map(([date,cat])=>`<div>${formatThaiDateShort(date)} • ${escapeHtml(cat)}</div>`).join('')}</div></details></td>
             <td class="p-2.5">${renderCourseBadge(s.enrolledSport)}</td>
             <td class="p-2.5"><div class="flex flex-wrap justify-end gap-1.5">
@@ -7038,7 +7036,7 @@
               <button type="button" onclick="deleteStudent('${escapeHtml(s.id)}')" class="rounded-lg bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-700">ลบ</button>
             </div></td>
           </tr>`;
-      }).join('') || '<tr><td colspan="7" class="p-6 text-center text-slate-400">ไม่พบรายชื่อที่ตรงกับการค้นหาหรือหน่วยงานที่เลือก</td></tr>';
+      }).join('') || '<tr><td colspan="6" class="p-6 text-center text-slate-400">ไม่พบรายชื่อที่ตรงกับการค้นหาหรือหน่วยงานที่เลือก</td></tr>';
 
       const count = document.getElementById('dbStudentResultCount');
       if (count) count.textContent = list.length.toLocaleString('th-TH') + ' จาก ' + (state.students || []).length.toLocaleString('th-TH') + ' รายชื่อ';
@@ -8000,6 +7998,7 @@
           }
         });
         if (isColspan || cells.length !== headers.length) return;
+        const isDbStudentDirectory = table.classList.contains('db-student-directory-table');
         cells.forEach((td, i) => {
           const label = headers[i];
           if (label) td.setAttribute('data-label', label);
@@ -8008,10 +8007,12 @@
             td.classList.add('wu-cell-check');
           } else if (label === 'จัดการ' || td.querySelector('button')) {
             td.classList.add('wu-cell-actions');
-          } else if (
+          } else if (isDbStudentDirectory && label === 'วิชากีฬาที่ลงเรียน') {
+            td.classList.add('wu-cell-full');
+          } else if (!isDbStudentDirectory && (
             /ชื่อ-สกุล|ชื่อหน่วยงาน|หน่วยงาน|คณะ|วิชากีฬา|วิชาที่ลงเรียน|รูปแบบวัน|ช่วงเวลา|ด้านคะแนนรายวัน|สถานะ/.test(label) ||
             td.querySelector('select, input[type="number"], details, .wu-score-reason')
-          ) {
+          )) {
             td.classList.add('wu-cell-full');
           }
         });
@@ -8025,7 +8026,7 @@
             run.push(td);
           }
         });
-        flushRun();
+        if (!isDbStudentDirectory) flushRun();
       });
     }
 
