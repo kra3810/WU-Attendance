@@ -2302,22 +2302,18 @@
           <p id="contactLetterSender" class="text-xs text-slate-600 mt-1"></p></div>
         <button type="button" onclick="closeContactLetter()" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-semibold">ปิด</button>
       </div>
-      <section class="rounded-2xl border border-indigo-100 bg-indigo-50/70 p-4 space-y-3">
-        <div>
-          <h3 class="text-sm font-bold text-slate-900">ข้อมูลสำหรับให้แอดมินติดต่อกลับ</h3>
-          <p class="mt-1 text-xs leading-relaxed text-slate-600">กรอกเบอร์โทรศัพท์และรายละเอียดการติดต่อของคุณ ไม่ต้องกรอกชื่อ ระบบจะแสดงชื่อและรหัสจากบัญชีที่เข้าสู่ระบบให้อัตโนมัติ</p>
-        </div>
-        <label for="senderContactPhone" class="block space-y-1.5">
-          <span class="text-xs font-semibold text-slate-700">เบอร์โทรศัพท์ของคุณ</span>
-          <input id="senderContactPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" placeholder="กรอกเบอร์ที่แอดมินสามารถติดต่อกลับได้" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm" oninput="saveContactLetterDraft()" />
-        </label>
-        <label for="senderContactDetails" class="block space-y-1.5">
-          <span class="text-xs font-semibold text-slate-700">รายละเอียดการติดต่อเพิ่มเติม</span>
-          <textarea id="senderContactDetails" rows="2" maxlength="500" placeholder="เช่น ช่วงเวลาที่สะดวก หรือช่องทางที่สะดวกให้ติดต่อกลับ" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm" oninput="saveContactLetterDraft()"></textarea>
-        </label>
-      </section>
-      <label for="studentLetterText" class="block text-xs font-semibold text-slate-700">ข้อความถึงแอดมิน</label>
-      <textarea id="studentLetterText" rows="5" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" placeholder="พิมพ์คำถามหรือแจ้งปัญหาที่นี่" oninput="saveContactLetterDraft()"></textarea>
+      <label for="studentLetterSubject" class="block space-y-1.5">
+        <span class="text-xs font-semibold text-slate-700">หัวข้อหลัก</span>
+        <input id="studentLetterSubject" type="text" maxlength="150" placeholder="ระบุหัวข้อที่ต้องการติดต่อ" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" oninput="saveContactLetterDraft()" />
+      </label>
+      <label for="studentLetterText" class="block space-y-1.5">
+        <span class="text-xs font-semibold text-slate-700">รายละเอียด</span>
+        <textarea id="studentLetterText" rows="5" maxlength="5000" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" placeholder="อธิบายเรื่องที่ต้องการติดต่อแอดมิน" oninput="saveContactLetterDraft()"></textarea>
+      </label>
+      <label for="senderContactPhone" class="block space-y-1.5">
+        <span class="text-xs font-semibold text-slate-700">เบอร์ติดต่อของคุณ</span>
+        <input id="senderContactPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" placeholder="กรอกเบอร์โทรศัพท์สำหรับติดต่อกลับ" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" oninput="saveContactLetterDraft()" />
+      </label>
       <p id="studentLetterStatus" role="status" class="text-xs text-slate-600"></p>
       <div class="flex justify-end">
         <button id="sendStudentLetterBtn" type="button" onclick="sendContactLetter()" class="rounded-xl bg-purple-700 hover:bg-purple-800 px-5 py-2 text-sm font-semibold text-white">ส่งข้อความ</button>
@@ -4519,9 +4515,9 @@
           draft = parsed && typeof parsed === 'object' ? parsed : { message: savedDraft };
         } catch (error) { draft = { message: savedDraft }; }
       }
+      document.getElementById('studentLetterSubject').value = String(draft.subject || draft.title || '');
+      document.getElementById('studentLetterText').value = String(draft.details || draft.message || '');
       document.getElementById('senderContactPhone').value = String(draft.phone || '');
-      document.getElementById('senderContactDetails').value = String(draft.contactDetails || '');
-      document.getElementById('studentLetterText').value = String(draft.message || '');
       document.getElementById('studentLetterStatus').textContent = usesLetterSheet()
         ? 'เมื่อส่งสำเร็จ จดหมายจะถูกบันทึกลง Google Sheets'
         : window.sharedOfflineCopy ? 'จดหมายในสำเนานี้เก็บในเบราว์เซอร์เท่านั้น' : 'จดหมายจะถูกส่งไปยังฐานข้อมูลกลางเมื่อเชื่อมต่อสำเร็จ';
@@ -4533,8 +4529,9 @@
       if (!sender) return;
       const draft = {
         phone: document.getElementById('senderContactPhone').value.trim(),
-        contactDetails: document.getElementById('senderContactDetails').value.trim(),
-        message: document.getElementById('studentLetterText').value
+        subject: document.getElementById('studentLetterSubject').value.trim(),
+        details: document.getElementById('studentLetterText').value,
+        phone: document.getElementById('senderContactPhone').value.trim()
       };
       clearTimeout(letterDraftTimers.get(sender.draftId));
       letterDraftTimers.set(sender.draftId, setTimeout(() => {
@@ -4552,9 +4549,9 @@
         clearTimeout(letterDraftTimers.get(sender.draftId));
         letterDraftTimers.delete(sender.draftId);
         if (persist) safeSetStorage(letterDraftKey(sender.draftId), JSON.stringify({
-          phone: document.getElementById('senderContactPhone').value.trim(),
-          contactDetails: document.getElementById('senderContactDetails').value.trim(),
-          message: document.getElementById('studentLetterText').value
+          subject: document.getElementById('studentLetterSubject').value.trim(),
+          details: document.getElementById('studentLetterText').value,
+          phone: document.getElementById('senderContactPhone').value.trim()
         }));
       }
       document.getElementById('contactLetterDialog').close();
@@ -4578,24 +4575,25 @@
       const field = document.getElementById('studentLetterText');
       const status = document.getElementById('studentLetterStatus');
       const button = document.getElementById('sendStudentLetterBtn');
+      const subject = document.getElementById('studentLetterSubject').value.trim();
       const message = field.value;
       const phone = document.getElementById('senderContactPhone').value.trim();
-      const contactDetails = document.getElementById('senderContactDetails').value.trim();
       const dialablePhone = phone.replace(/[^\d+]/g, '');
       if (phone && !/^\+?\d{6,15}$/.test(dialablePhone)) {
         status.textContent = 'กรุณาตรวจสอบรูปแบบเบอร์โทรศัพท์อีกครั้ง'; return;
       }
-      if (!message.trim()) { status.textContent = 'กรุณาพิมพ์ข้อความก่อนส่ง'; return; }
-      const payloadKey = JSON.stringify({ message, phone, contactDetails });
+      if (!subject) { status.textContent = 'กรุณากรอกหัวข้อหลักก่อนส่ง'; return; }
+      if (!message.trim()) { status.textContent = 'กรุณากรอกรายละเอียดก่อนส่ง'; return; }
+      const payloadKey = JSON.stringify({ subject, message, phone });
       const pending = pendingLetterIds.get(sender.key);
       const id = pending?.payloadKey === payloadKey ? pending.id : makeLetterId();
       pendingLetterIds.set(sender.key, { id, payloadKey });
       const letter = { id, sentAt: new Date().toISOString(), unitCode: sender.unitCode,
         unitType: sender.unitType, studentId: sender.studentId, studentName: sender.studentName,
-        phone, contactDetails, message };
+        subject, phone, message };
       contactSending = true; button.disabled = true;
+      document.getElementById('studentLetterSubject').disabled = true;
       document.getElementById('senderContactPhone').disabled = true;
-      document.getElementById('senderContactDetails').disabled = true;
       field.disabled = true; status.textContent = 'กำลังบันทึกข้อความ...';
       try {
         if (usesLetterSheet()) {
@@ -4612,25 +4610,25 @@
           }
         }
         safeRemoveStorage(letterDraftKey(sender.draftId)); pendingLetterIds.delete(sender.key);
+        document.getElementById('studentLetterSubject').value = '';
         field.value = '';
         document.getElementById('senderContactPhone').value = '';
-        document.getElementById('senderContactDetails').value = '';
         contactSending = false; closeContactLetter(false);
         showToast(usesLetterSheet() ? 'ส่งและบันทึกข้อความลงชีตเรียบร้อย' : window.sharedOfflineCopy
           ? 'บันทึกจดหมายในสำเนาออฟไลน์แล้ว' : 'ส่งและบันทึกจดหมายกลางเรียบร้อย');
       } catch (error) {
         status.textContent = 'ส่งไม่สำเร็จ ข้อความยังอยู่ในช่อง กรุณาลองใหม่ • ' + error.message;
-        safeSetStorage(letterDraftKey(sender.draftId), JSON.stringify({ phone, contactDetails, message }));
+        safeSetStorage(letterDraftKey(sender.draftId), JSON.stringify({ subject, details: message, phone }));
       } finally {
         contactSending = false; button.disabled = false;
+        document.getElementById('studentLetterSubject').disabled = false;
         document.getElementById('senderContactPhone').disabled = false;
-        document.getElementById('senderContactDetails').disabled = false;
         field.disabled = false;
       }
     }
     function letterMatches(letter, query) {
       return !query || [letter.unitCode, letter.unitType, letter.studentId, letter.studentName,
-        letter.phone, letter.contactDetails, letter.message]
+        letter.subject, letter.phone, letter.message]
         .some(v => String(v || '').toLowerCase().includes(query));
     }
     async function fetchLetterPage(offset, query) {
@@ -4649,15 +4647,16 @@
         const preview = Array.from(String(l.message || '')).slice(0, 120).join('');
         return '<details class="rounded-2xl border border-slate-200 bg-slate-50 p-3 sm:p-4">' +
           '<summary class="cursor-pointer space-y-1"><div class="font-semibold text-sm text-slate-900">' +
+          escapeHtml(l.subject || 'ไม่มีหัวข้อ') + '</div>' +
+          '<div class="text-xs text-slate-600">' +
           (l.studentId ? escapeHtml(l.studentName) + ' · ' + escapeHtml(l.studentId)
-            : 'ข้อความจาก' + escapeHtml(l.unitType) + ' ' + escapeHtml(l.unitCode)) + '</div>' +
-          '<div class="text-xs text-slate-600">' + escapeHtml(l.unitType) + ' ' + escapeHtml(l.unitCode) +
+            : 'ข้อความจาก' + escapeHtml(l.unitType) + ' ' + escapeHtml(l.unitCode)) +
+          ' · ' + escapeHtml(l.unitType) + ' ' + escapeHtml(l.unitCode) +
           ' · ' + escapeHtml(formatLetterTime(l.sentAt)) + '</div>' +
           '<div class="text-xs text-slate-700 break-words">' + escapeHtml(preview) + (Array.from(String(l.message || '')).length > 120 ? '…' : '') + '</div></summary>' +
           '<div class="mt-3 border-t border-slate-200 pt-3 space-y-2 text-sm">' +
-          (l.phone ? '<p><span class="font-semibold text-slate-600">เบอร์ติดต่อกลับ: </span><a class="font-semibold text-indigo-700 underline" href="tel:' + escapeHtml(String(l.phone).replace(/[^\d+]/g, '')) + '">' + escapeHtml(l.phone) + '</a></p>' : '') +
-          (l.contactDetails ? '<p class="whitespace-pre-wrap break-words"><span class="font-semibold text-slate-600">รายละเอียดการติดต่อ: </span>' + escapeHtml(l.contactDetails) + '</p>' : '') +
-          '<p class="whitespace-pre-wrap break-words"><span class="font-semibold text-slate-600">ข้อความ: </span>' + escapeHtml(l.message) + '</p></div></details>';
+          (l.phone ? '<p><span class="font-semibold text-slate-600">เบอร์ติดต่อกลับ: </span><a class="font-semibold text-indigo-700 underline" href="tel:' + escapeHtml(String(l.phone).replace(/[^\\d+]/g, '')) + '">' + escapeHtml(l.phone) + '</a></p>' : '') +
+          '<p class="whitespace-pre-wrap break-words"><span class="font-semibold text-slate-600">รายละเอียด: </span>' + escapeHtml(l.message || '') + '</p></div></details>';
       }).join('') || '<p class="text-sm text-slate-500">ยังไม่มีจดหมายที่ตรงกับเงื่อนไข</p>';
     }
     async function loadStudentInbox(more = false) {
@@ -4702,8 +4701,8 @@
         } while (offset !== null);
         if (!rows.length) { status.textContent = 'ไม่มีจดหมายสำหรับส่งออก'; return; }
         downloadCsvFile('student-letters-' + new Date().toISOString().slice(0, 10) + '.csv', [
-          ['เวลาส่ง', 'รหัสหน่วยงาน', 'ประเภทหน่วยงาน', 'รหัสนักศึกษา', 'ชื่อสกุล', 'เบอร์ติดต่อกลับ', 'รายละเอียดการติดต่อ', 'ข้อความ'],
-          ...rows.map(l => [l.sentAt, l.unitCode, l.unitType, l.studentId, l.studentName, l.phone || '', l.contactDetails || '', l.message])
+          ['เวลาส่ง', 'รหัสหน่วยงาน', 'ประเภทหน่วยงาน', 'รหัสนักศึกษา', 'ชื่อสกุล', 'หัวข้อหลัก', 'เบอร์ติดต่อกลับ', 'รายละเอียด'],
+          ...rows.map(l => [l.sentAt, l.unitCode, l.unitType, l.studentId, l.studentName, l.subject || '', l.phone || '', l.message || ''])
         ]);
         status.textContent = 'เตรียม CSV ' + rows.length + ' จดหมายเรียบร้อย';
       } catch (error) { status.textContent = 'ส่งออกไม่สำเร็จ • ' + error.message; }
