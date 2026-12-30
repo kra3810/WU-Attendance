@@ -1,0 +1,38 @@
+name: WU Attendance staged health diagnostic (1-25 VUs)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/wu-health-diagnostic.yml"
+      - "tests/load/wu-health-diagnostic.js"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wu-attendance-health-diagnostic
+  cancel-in-progress: false
+
+jobs:
+  diagnostic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up k6
+        uses: grafana/setup-k6-action@v1
+
+      - name: Run staged diagnostic (1, 5, 10, 25 VUs)
+        run: k6 run --summary-export=health-diagnostic-summary.json tests/load/wu-health-diagnostic.js
+
+      - name: Upload diagnostic summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wu-health-diagnostic-summary
+          path: health-diagnostic-summary.json
+          if-no-files-found: ignore
+          retention-days: 7
