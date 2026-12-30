@@ -852,18 +852,21 @@ async function handleApi(req) {
     const input = await readBody(req);
     if (!Number.isSafeInteger(input.baseRevision) || input.baseRevision < 0 || !valid(input.data))
       return jsonResponse(req, 400, { message: "รูปแบบข้อมูลไม่ถูกต้อง" });
+    const preserveCollections = Array.isArray(input.preserveCollections)
+      ? [...new Set(input.preserveCollections.filter(key => key === "plannedActivities"))]
+      : [];
     let candidate = input.data;
     if (["unit", "student"].includes(session.role)) {
       const base = await readRevision(input.baseRevision);
       if (!base.data) return jsonResponse(req, 409, { message: "สำเนาต้นทางหมดอายุ กรุณาโหลดข้อมูลใหม่" });
-      try { candidate = mergeScopedSubmission(base.data, input.data, session); }
+      const submitted = preserveCollections.includes("plannedActivities")
+        ? { ...input.data, plannedActivities: clone(base.data.plannedActivities || []) }
+        : input.data;
+      try { candidate = mergeScopedSubmission(base.data, submitted, session); }
       catch (error) { return jsonResponse(req, 403, { message: error.message || "ไม่มีสิทธิ์แก้ไขข้อมูลนี้" }); }
     }
     candidate = clone(candidate);
     candidate.logs = [];
-    const preserveCollections = session.role === "admin" && Array.isArray(input.preserveCollections)
-      ? [...new Set(input.preserveCollections.filter(key => key === "plannedActivities"))]
-      : [];
     const includePlannedActivities = !preserveCollections.includes("plannedActivities");
     const result = await commitState({
       baseRevision: input.baseRevision, data: candidate,
