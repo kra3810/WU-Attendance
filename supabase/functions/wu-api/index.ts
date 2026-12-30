@@ -195,23 +195,55 @@ const STATE_CORE_KEYS = [
   "settings", "unitSchedules", "dailyNotes", "studentAssignments", "staffingTargets",
   "unitBenefits", "scheduleEntries", "eventCalendar", "meritCategories", "importIssues"
 ];
-async function readLatestCore() {
-  const projection = STATE_CORE_KEYS.map(key => key + ":payload->" + key).join(",");
-  const rows = await resourceRows(
-    "state_revisions",
-    "?select=revision,history," + projection + "&order=revision.desc&limit=1"
-  );
-  const row = rows[0];
-  if (!row) return { revision: 0, data: emptyState(), history: [] };
-  const data = emptyState();
-  for (const key of STATE_CORE_KEYS) {
-    if (row[key] !== undefined && row[key] !== null) data[key] = row[key];
+// payload_core is added by migration 20261230180000. Until that has been applied, read the
+// full payload once instead: still one unpack rather than one per selected key.
+let coreColumnMissing = false;
+async function fetchLatestCoreRow() {
+  const tail = "&order=revision.desc&limit=1";
+  if (!coreColumnMissing) {
+    const response = await resourceRequest("state_revisions", "?select=revision,saved_at,core:payload_core" + tail);
+    if (response.ok) return (await response.json())[0];
+    const detail = await response.text().catch(() => "");
+    if (response.status !== 400 || !detail.includes("42703"))
+      throw new Error("อ่านข้อมูลจาก Supabase ไม่สำเร็จ (" + response.status + ") " + detail.slice(0, 300));
+    coreColumnMissing = true;
   }
-  return {
-    revision: Number(row.revision),
-    data,
-    history: Array.isArray(row.history) ? row.history : []
-  };
+  return (await resourceRows("state_revisions", "?select=revision,saved_at,core:payload" + tail))[0];
+}
+// Every user needs the same core snapshot, so keep the parsed copy in this isolate and
+// re-read it only when the newest row changes. Concurrent callers share one read.
+// Treat the returned data as read-only.
+let coreCache = null;
+let coreLoading = null;
+const snapshotKey = row => row.revision + "|" + row.saved_at;
+async function loadLatestCore() {
+  const row = await fetchLatestCoreRow();
+  const data = emptyState();
+  if (!row) return { revision: 0, data };
+  for (const key of STATE_CORE_KEYS) {
+    if (row.core?.[key] !== undefined && row.core[key] !== null) data[key] = row.core[key];
+  }
+  const value = { revision: Number(row.revision), data };
+  coreCache = { key: snapshotKey(row), value };
+  return value;
+}
+async function readLatestCore() {
+  const rows = await resourceRows("state_revisions", "?select=revision,saved_at&order=revision.desc&limit=1");
+  if (!rows.length) return { revision: 0, data: emptyState() };
+  const key = snapshotKey(rows[0]);
+  if (coreCache?.key === key) return coreCache.value;
+  if (coreLoading?.key !== key) {
+    const loading = { key, promise: loadLatestCore() };
+    coreLoading = loading;
+    const done = () => { if (coreLoading === loading) coreLoading = null; };
+    loading.promise.then(done, done);
+  }
+  return coreLoading.promise;
+}
+async function readRevisionHistory(revision) {
+  const rows = await resourceRows("state_revisions",
+    "?select=history&revision=eq." + encodeURIComponent(revision) + "&limit=1");
+  return Array.isArray(rows[0]?.history) ? rows[0].history : [];
 }
 async function readPlannedActivitiesAtRevision(revision) {
   const rows = await resourceRows(
@@ -268,13 +300,18 @@ async function readLatestRevision() {
   const rows = await resourceRows("state_revisions", "?select=revision&order=revision.desc&limit=1");
   return rows.length ? Number(rows[0].revision) : 0;
 }
-async function readAttendanceLogs() {
+function attendanceScopeFilter(session) {
+  if (session?.role === "unit") return "&unit_code=eq." + encodeURIComponent(session.unitCode);
+  if (session?.role === "student") return "&student_id=eq." + encodeURIComponent(session.studentId);
+  return "";
+}
+async function readAttendanceLogs(session) {
   const all = [];
   const size = 1000;
   for (let offset = 0; ; offset += size) {
     const rows = await resourceRows(
       "attendance_logs",
-      "?select=id,work_date,unit_code,student_id,category,time_text,minutes,manual_points,score_reason,created_by&order=work_date.asc,id.asc",
+      "?select=id,work_date,unit_code,student_id,category,time_text,minutes,manual_points,score_reason,created_by&order=work_date.asc,id.asc" + attendanceScopeFilter(session),
       { headers: { Range: offset + "-" + (offset + size - 1), "Range-Unit": "items" } }
     );
     for (const row of rows) all.push({
@@ -295,16 +332,24 @@ async function readSyncHistory() {
   const rows = await resourceRows("app_sync_history", "?select=payload&order=event_at.desc&limit=500");
   return rows.map(row => row.payload).filter(Boolean);
 }
-async function getCurrentAppState({ includePlannedActivities = true } = {}) {
-  const latest = includePlannedActivities ? await readLatest() : await readLatestCore();
-  const data = latest.data ? clone(latest.data) : emptyState();
-  const [logs, revision, history] = await Promise.all([
-    readAttendanceLogs(), readSyncRevision(), readSyncHistory()
+// Reads only what the session may see. Callers must still pass the result through
+// scopeState/scopeHistory, which also copies the shared cached data.
+async function getCurrentAppState({ session, includePlannedActivities = true, knownRevision = null }) {
+  // Read the sync revision first: a save landing midway then causes one extra reload
+  // instead of leaving the client with old data marked as current.
+  const revision = knownRevision ?? await readSyncRevision();
+  const [latest, logs] = await Promise.all([
+    includePlannedActivities ? readLatest() : readLatestCore(), readAttendanceLogs(session)
   ]);
-  data.logs = logs;
+  const history = session?.role === "admin"
+    ? historyUnion(...await Promise.all([
+      latest.history || readRevisionHistory(latest.revision), readSyncHistory()
+    ]))
+    : [];
   return {
-    revision, snapshotRevision: latest.revision, data,
-    history: historyUnion(latest.history, history),
+    revision, snapshotRevision: latest.revision,
+    data: { ...(latest.data || emptyState()), logs },
+    history,
     ...(includePlannedActivities ? {} : { lazyCollections: ["plannedActivities"] })
   };
 }
@@ -679,7 +724,7 @@ async function handleApi(req) {
     if (!valid(input?.data)) return jsonResponse(req, 400, { message: "ชุดข้อมูลเริ่มต้นไม่ถูกต้อง จึงยกเลิกการรีเซ็ต" });
     const result = await resetApplicationState(stripUnitPasswords(input.data));
     if (result?.ok !== true) throw new Error("Supabase ไม่ยืนยันผลการรีเซ็ต");
-    const refreshed = await getCurrentAppState({ includePlannedActivities: false });
+    const refreshed = { revision: await readSyncRevision() };
     return jsonResponse(req, 200, {
       ok: true, revision: refreshed.revision,
       removedRevisions: Number(result.removedRevisions || 0),
@@ -776,14 +821,10 @@ async function handleApi(req) {
       });
     }
 
-    const rows = await resourceRows(
-      "state_revisions",
-      "?select=revision,event:payload->event&revision=eq." +
-        encodeURIComponent(requestedRevision) + "&limit=1"
-    );
-    const snapshot = rows[0];
-    if (!snapshot) return jsonResponse(req, 404, { message: "ไม่พบข้อมูลรุ่นที่ร้องขอ" });
-    const eventId = String(snapshot.event?.id || "");
+    const snapshot = await readLatestCore();
+    if (snapshot.revision !== requestedRevision)
+      return jsonResponse(req, 409, { message: "ข้อมูลมีการเปลี่ยนแปลง กรุณาโหลดข้อมูลล่าสุด" });
+    const eventId = String(snapshot.data.event?.id || "");
     if (!eventId) return jsonResponse(req, 409, { message: "ไม่พบกิจกรรมหลักในข้อมูลรุ่นนี้" });
 
     let filterName, filterValue, scope, unitCode = "";
@@ -791,12 +832,7 @@ async function handleApi(req) {
       unitCode = String(url.searchParams.get("unitCode") || "").trim().toUpperCase();
       if (!/^[A-Z0-9_-]{1,20}$/.test(unitCode))
         return jsonResponse(req, 400, { message: "รหัสหน่วยงานไม่ถูกต้อง" });
-      const unitRows = await resourceRows(
-        "state_revisions",
-        "?select=revision,sports:payload->sports,depts:payload->depts&revision=eq." +
-          encodeURIComponent(requestedRevision) + "&limit=1"
-      );
-      const units = [...(unitRows[0]?.sports || []), ...(unitRows[0]?.depts || [])];
+      const units = [...(snapshot.data.sports || []), ...(snapshot.data.depts || [])];
       if (!units.some(unit => unit.code === unitCode))
         return jsonResponse(req, 404, { message: "ไม่พบหน่วยงานที่ร้องขอ" });
       filterName = "unit_code"; filterValue = unitCode; scope = "unit";
@@ -830,12 +866,13 @@ async function handleApi(req) {
         revision: 0, snapshotRevision: 0, data: emptyState(), history: []
       });
     }
+    let currentSyncRevision = null;
     if (since !== null) {
-      const currentSyncRevision = await readSyncRevision();
+      currentSyncRevision = await readSyncRevision();
       if (Number(since) === currentSyncRevision) return noContent(req);
     }
     const includePlannedActivities = false;
-    const latest = await getCurrentAppState({ includePlannedActivities });
+    const latest = await getCurrentAppState({ session, includePlannedActivities, knownRevision: currentSyncRevision });
     if (since !== null && Number(since) === latest.revision) return noContent(req);
     return jsonResponse(req, 200, {
       revision: latest.revision, snapshotRevision: latest.snapshotRevision,
@@ -874,7 +911,7 @@ async function handleApi(req) {
       preserveCollections
     });
     if (result.conflict) {
-      const current = await getCurrentAppState({ includePlannedActivities });
+      const current = await getCurrentAppState({ session, includePlannedActivities });
       return jsonResponse(req, 409, {
         message: result.message,
         current: {
@@ -884,7 +921,7 @@ async function handleApi(req) {
         }
       });
     }
-    const current = await getCurrentAppState({ includePlannedActivities });
+    const current = await getCurrentAppState({ session, includePlannedActivities });
     return jsonResponse(req, 200, {
       revision: current.revision, snapshotRevision: result.revision,
       data: scopeState(current.data, session), history: scopeHistory(current.history, session),
