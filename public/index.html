@@ -5862,13 +5862,14 @@
     function exportLogsCsvNoPoints() {
       const logs = getFilteredExportLogs();
       if (!logs.length) return showToast('ไม่มีข้อมูลตามเงื่อนไขที่เลือก', 'warn');
-      const header = ['วันที่', 'รหัสหน่วยงาน', 'ชื่อหน่วยงาน', 'รหัสนักศึกษา', 'ชื่อ-นามสกุล', 'คณะ/สำนักวิชา', 'วิชากีฬาที่ลงเรียน', 'ช่วงเวลา', 'คำอธิบายที่มาคะแนน', 'ชั่วโมง'];
+      const awarded = getAwardedLogPoints(logs);
+      const header = ['วันที่', 'รหัสหน่วยงาน', 'ชื่อหน่วยงาน', 'รหัสนักศึกษา', 'ชื่อ-นามสกุล', 'คณะ/สำนักวิชา', 'วิชากีฬาที่ลงเรียน', 'ช่วงเวลา', 'คำอธิบายที่มาคะแนน', 'ชั่วโมง', 'ด้านคะแนน', 'คะแนนที่ได้'];
       const rows = [header, ...logs.map(l => {
         const st = state.students.find(s => s.id === l.studentId), u = findUnit(l.unitCode);
-        return [formatThaiDateFull(l.date), l.unitCode, u?.name || '', l.studentId, st?.name || '', st?.faculty || '', st?.enrolledSport || '', l.timeText, l.scoreReason || '', (l.minutes / 60).toFixed(2)];
+        return [formatThaiDateFull(l.date), l.unitCode, u?.name || '', l.studentId, st?.name || '', st?.faculty || '', st?.enrolledSport || '', l.timeText, l.scoreReason || '', Number.isFinite(l.manualPoints) ? '' : (l.minutes / 60).toFixed(2), l.category || MERIT_CATEGORIES[0], awarded.get(l.id) || 0];
       })];
       downloadCsvFile(`wu-attendance-${new Date().toISOString().slice(0, 10)}.csv`, rows);
-      showToast('ดาวน์โหลด CSV รายการลงเวลาเรียบร้อย');
+      showToast('ดาวน์โหลด CSV รายการลงเวลา พร้อมด้านคะแนนและคะแนนที่ได้เรียบร้อย');
     }
 
     function exportStudentIdsCsv() {
@@ -5888,6 +5889,7 @@
     function openPdfPreview() {
       const logs = getFilteredExportLogs();
       if (!logs.length) return showToast('ไม่มีข้อมูลตามเงื่อนไขที่เลือก', 'warn');
+      const awarded = getAwardedLogPoints(logs);
       const byDate = {};
       logs.forEach(l => { if (!byDate[l.date]) byDate[l.date] = []; byDate[l.date].push(l); });
       const html = `
@@ -5907,10 +5909,10 @@
                   <span>วันที่ ${formatThaiDateFull(d)}</span><span>${list.length} รายการ • ${(list.reduce((s, l) => s + l.minutes, 0) / 60).toFixed(1)} ชม.</span>
                 </div>
                 <table class="w-full text-left border-collapse text-[11px] border border-slate-300">
-                  <thead class="bg-slate-100"><tr><th class="border border-slate-300 p-2">หน่วยงาน</th><th class="border border-slate-300 p-2">รหัสนักศึกษา</th><th class="border border-slate-300 p-2">ชื่อ-สกุล</th><th class="border border-slate-300 p-2">คณะ</th><th class="border border-slate-300 p-2">วิชากีฬา</th><th class="border border-slate-300 p-2 text-center">ช่วงเวลา</th><th class="border border-slate-300 p-2 text-center">ชั่วโมง</th></tr></thead>
+                  <thead class="bg-slate-100"><tr><th class="border border-slate-300 p-2">หน่วยงาน</th><th class="border border-slate-300 p-2">รหัสนักศึกษา</th><th class="border border-slate-300 p-2">ชื่อ-สกุล</th><th class="border border-slate-300 p-2">คณะ</th><th class="border border-slate-300 p-2">วิชากีฬา</th><th class="border border-slate-300 p-2">ด้านคะแนน</th><th class="border border-slate-300 p-2 text-center">คะแนนที่ได้</th><th class="border border-slate-300 p-2 text-center">ช่วงเวลา</th><th class="border border-slate-300 p-2 text-center">ชั่วโมง</th></tr></thead>
                   <tbody>${list.map(l => {
                     const st = state.students.find(s => s.id === l.studentId), u = findUnit(l.unitCode);
-                    return `<tr><td class="border border-slate-300 p-1.5">${escapeHtml(l.unitCode)} ${escapeHtml(u?.name || '')}</td><td class="border border-slate-300 p-1.5 font-mono">${escapeHtml(l.studentId)}</td><td class="border border-slate-300 p-1.5">${escapeHtml(st?.name || '-')}</td><td class="border border-slate-300 p-1.5">${escapeHtml(st?.faculty || '-')}</td><td class="border border-slate-300 p-1.5">${escapeHtml(st?.enrolledSport || '-')}</td><td class="border border-slate-300 p-1.5 text-center">${escapeHtml(l.timeText)}${l.scoreReason ? `<div class="mt-1 text-slate-600">ที่มาคะแนน: ${escapeHtml(l.scoreReason)}</div>` : ''}</td><td class="border border-slate-300 p-1.5 text-center font-semibold">${(l.minutes / 60).toFixed(1)}</td></tr>`;
+                    return `<tr><td class="border border-slate-300 p-1.5">${escapeHtml(l.unitCode)} ${escapeHtml(u?.name || '')}</td><td class="border border-slate-300 p-1.5 font-mono">${escapeHtml(l.studentId)}</td><td class="border border-slate-300 p-1.5">${escapeHtml(st?.name || '-')}</td><td class="border border-slate-300 p-1.5">${escapeHtml(st?.faculty || '-')}</td><td class="border border-slate-300 p-1.5">${escapeHtml(st?.enrolledSport || '-')}</td><td class="border border-slate-300 p-1.5">${escapeHtml(l.category || MERIT_CATEGORIES[0])}</td><td class="border border-slate-300 p-1.5 text-center font-semibold">${formatScoreValue(awarded.get(l.id) || 0)}</td><td class="border border-slate-300 p-1.5 text-center">${escapeHtml(l.timeText)}${l.scoreReason ? `<div class="mt-1 text-slate-600">ที่มาคะแนน: ${escapeHtml(l.scoreReason)}</div>` : ''}</td><td class="border border-slate-300 p-1.5 text-center font-semibold">${Number.isFinite(l.manualPoints) ? '-' : (l.minutes / 60).toFixed(1)}</td></tr>`;
                   }).join('')}</tbody>
                 </table>
               </div>`;
