@@ -454,6 +454,9 @@ async function pollShared() {
     setSharedBaseline(remote.data, sharedSnapshotRevision, businessHistory);
     persistBusinessHistory(); cacheSharedData(state); lastBusinessSnapshot = snapshotBusinessRecords();
     if (currentUser?.role === 'student') await ensureSharedPlannedActivities('student');
+    else if (currentUser?.role === 'admin' &&
+      document.querySelector('.main-panel:not(.hidden)')?.id === 'tab-database')
+      await ensureSharedPlannedActivities('all');
     else if (currentUser && ['admin', 'sport', 'dept'].includes(currentUser.role))
       await ensureSharedPlannedActivitiesForWorkScope(getWorkScopeUnits());
     refreshSharedView(); sharedStatus('อัปเดตข้อมูลกลางแล้ว · รุ่นข้อมูล ' + sharedRevision);
