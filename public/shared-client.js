@@ -5,6 +5,8 @@ let sharedPending = false, sharedConflict = false, sharedBusy = null, sharedTime
 let sharedEditing = false, sharedPolling = false, sharedMerge = null;
 let sharedConfirmedLogIds = new Set();
 let sharedSnapshotRevision = 0;
+let sharedSyncFailures = 0;
+const SHARED_POLL_MS = 15000, SHARED_RETRY_MS = 5000, SHARED_MAX_WAIT_MS = 120000;
 let sharedConfirmedState = null;
 let sharedConfirmedHistoryIds = new Set();
 let sharedLazyCollections = new Set();
@@ -273,7 +275,7 @@ async function startSharedApp() {
       sharedConflict ? 'conflict' : sharedPending ? 'offline' : 'ok');
     document.addEventListener('input', markSharedEditing, true);
     document.addEventListener('change', markSharedEditing, true);
-    setInterval(() => { if (sharedPending && !sharedConflict) flushShared(); else pollShared(); }, 5000);
+    scheduleSharedSync();
   } catch (error) {
     sharedStatus('เริ่มระบบไม่ได้ กรุณาตรวจว่าตัวรันและฐานข้อมูลกำลังทำงาน แล้วโหลดหน้าใหม่');
     const login = document.getElementById('loginView');
@@ -283,6 +285,21 @@ async function startSharedApp() {
     retry.textContent = 'โหลดใหม่'; retry.onclick = () => location.reload();
     sharedBar().appendChild(retry);
   }
+}
+// Random spread stops every open tab reloading at the same moment after a save;
+// growing waits after failures give an overloaded database time to recover.
+function scheduleSharedSync() {
+  const base = sharedPending ? SHARED_RETRY_MS : SHARED_POLL_MS;
+  const wait = Math.min(base * 2 ** Math.min(sharedSyncFailures, 4), SHARED_MAX_WAIT_MS);
+  setTimeout(async () => {
+    try {
+      if (sharedPending && !sharedConflict) {
+        await flushShared();
+        sharedSyncFailures = sharedPending ? sharedSyncFailures + 1 : 0;
+      } else await pollShared();
+    } catch { sharedSyncFailures++; }
+    finally { scheduleSharedSync(); }
+  }, wait * (0.8 + Math.random() * 0.4));
 }
 function markSharedEditing(event) {
   if (currentUser && event.target?.matches('input,textarea,select')) {
@@ -445,6 +462,7 @@ async function pollShared() {
   sharedPolling = true;
   try {
     const remote = await sharedRequest('GET', null, sharedRevision);
+    sharedSyncFailures = 0;
     if (!remote || sharedPending || sharedBusy || sharedEditing || remote.revision <= sharedRevision) return;
     state = remote.data;
     updateSharedLazyCollections(remote);
@@ -460,7 +478,7 @@ async function pollShared() {
     else if (currentUser && ['admin', 'sport', 'dept'].includes(currentUser.role))
       await ensureSharedPlannedActivitiesForWorkScope(getWorkScopeUnits());
     refreshSharedView(); sharedStatus('อัปเดตข้อมูลกลางแล้ว · รุ่นข้อมูล ' + sharedRevision);
-  } catch { sharedStatus('ติดต่อข้อมูลกลางไม่ได้ จะลองใหม่อัตโนมัติ'); }
+  } catch { sharedSyncFailures++; sharedStatus('ติดต่อข้อมูลกลางไม่ได้ จะลองใหม่อัตโนมัติ'); }
   finally { sharedPolling = false; }
 }
 async function useSharedCopy(confirmBeforeLoad = true) {
