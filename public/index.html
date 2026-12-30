@@ -2030,6 +2030,21 @@
     }
   </style>
 
+
+<style id="student-navigation-cleanup">
+/* Student accounts get a clean header with only the logout action; no staff/admin navigation. */
+#appShell.student-mode #mainNavTabs{display:none!important}
+#appShell.student-mode #userRoleBadge{display:none!important}
+#appShell.student-mode #headerActions{margin-left:auto;flex:0 0 auto}
+#appShell.student-mode #unitContactBtn,
+#appShell.student-mode #unitProgressBtn,
+#appShell.student-mode #unitChangePassBtn{display:none!important}
+@media(max-width:480px){
+  #appShell.student-mode header>.mx-auto{align-items:flex-start}
+  #appShell.student-mode #headerActions{width:auto}
+  #appShell.student-mode #logoutBtn{min-height:40px;white-space:nowrap}
+}
+</style>
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen antialiased selection:bg-purple-200 selection:text-purple-900">
 
@@ -4026,6 +4041,7 @@
     }
 
     function enterApp() {
+      document.getElementById('appShell')?.classList.toggle('student-mode', isStudent());
       activeUnitCode = isUnitUser() ? currentUser.code : 'G01';
       progSelectedUnit = 'ALL';
       progressFilter = 'all';
@@ -4085,8 +4101,7 @@
       }
 
       if (isStudent()) {
-        roleBadge.classList.remove('hidden');
-        roleBadge.textContent = 'STUDENT';
+        roleBadge.classList.add('hidden');
         headerSub.classList.add('hidden');
         headerSub.textContent = '';
         nav.classList.add('hidden');
@@ -4416,6 +4431,7 @@
     }
 
     function showStudentPortal() {
+      document.getElementById('appShell')?.classList.add('student-mode');
       updateWorkspaceHeading('student');
       document.querySelectorAll('.main-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById('tab-student').classList.remove('hidden');
