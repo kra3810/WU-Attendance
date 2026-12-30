@@ -4119,7 +4119,9 @@
       document.getElementById('workspaceDescription').textContent = heading[1];
     }
 
-    function switchTab(tab) {
+    let mainTabSwitchSequence = 0;
+    async function switchTab(tab) {
+      const requestSequence = ++mainTabSwitchSequence;
       if (typeof finishSharedEditing === 'function') finishSharedEditing();
       else sharedEditing = false;
       if (isStudent()) return showStudentPortal();
@@ -4128,6 +4130,18 @@
       if (isChecker() && (tab === 'work' || tab === 'database')) return;
       if (tab === 'database' && !isAdmin()) return;
       if (tab === 'inbox' && !isAdmin() && !isChecker()) return;
+
+      if (isAdmin() && typeof ensureSharedPlannedActivitiesForWorkScope === 'function') {
+        try {
+          if (tab === 'database') await ensureSharedPlannedActivities('all');
+          else if (tab === 'work') await ensureSharedPlannedActivitiesForWorkScope(getWorkScopeUnits());
+        } catch (error) {
+          if (requestSequence === mainTabSwitchSequence)
+            showToast(error?.message || 'โหลดแผนกิจกรรมไม่สำเร็จ กรุณาลองอีกครั้ง', 'error');
+          return;
+        }
+        if (requestSequence !== mainTabSwitchSequence) return;
+      }
 
       document.querySelectorAll('.main-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById(`tab-${tab}`).classList.remove('hidden');
@@ -4554,7 +4568,7 @@
       selectedSlotIds = new Set(sch?.slots?.length ? [sch.slots[0].id] : []);
     }
 
-    function onUnitSelectChange(code) {
+    async function onUnitSelectChange(code) {
       if (!isAdmin()) return;
       document.getElementById('workDailyNoteCard').dataset.noteEditOpen = 'false';
       activeUnitCode = code;
@@ -4565,6 +4579,15 @@
       const cur = findUnit(code);
       document.getElementById('activeUnitTitle').textContent = workScopeTitle(code) || (cur ? `${cur.code} : ${cur.name}` : '-');
       syncActiveWorkDate();
+      try {
+        if (typeof ensureSharedPlannedActivitiesForWorkScope === 'function')
+          await ensureSharedPlannedActivitiesForWorkScope(getWorkScopeUnits());
+      } catch (error) {
+        if (activeUnitCode === code)
+          showToast(error?.message || 'โหลดแผนกิจกรรมไม่สำเร็จ กรุณาลองอีกครั้ง', 'error');
+        return;
+      }
+      if (activeUnitCode !== code) return;
       renderWorkTab();
     }
 
