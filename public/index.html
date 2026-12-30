@@ -2304,21 +2304,15 @@
       </div>
       <section id="contactAdminInfo" class="rounded-2xl border border-indigo-100 bg-indigo-50/70 p-4 space-y-3">
         <div>
-          <p class="text-[11px] font-semibold uppercase tracking-wide text-indigo-700">ข้อมูลผู้ประสานงาน</p>
-          <h3 id="contactAdminTitle" class="mt-0.5 text-base font-bold text-slate-900">-</h3>
+          <p class="text-[11px] font-semibold uppercase tracking-wide text-indigo-700">ช่องทางติดต่อ</p>
+          <h3 id="contactAdminTitle" class="mt-0.5 text-base font-bold text-slate-900">ช่องทางติดต่อแอดมิน</h3>
         </div>
         <p id="contactAdminDetails" class="hidden whitespace-pre-line text-sm leading-relaxed text-slate-700"></p>
-        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          <div id="contactAdminNameRow" class="hidden rounded-xl border border-indigo-100 bg-white/80 px-3 py-2">
-            <p class="text-[11px] text-slate-500">ผู้ประสานงาน</p>
-            <p id="contactAdminName" class="mt-0.5 break-words text-sm font-semibold text-slate-900"></p>
-          </div>
-          <div id="contactAdminPhoneRow" class="hidden rounded-xl border border-indigo-100 bg-white/80 px-3 py-2">
-            <p class="text-[11px] text-slate-500">เบอร์ติดต่อ</p>
-            <a id="contactAdminPhone" class="mt-0.5 inline-block break-all text-sm font-semibold text-indigo-700 underline decoration-indigo-300 underline-offset-2"></a>
-          </div>
+        <div id="contactAdminPhoneRow" class="hidden rounded-xl border border-indigo-100 bg-white/80 px-3 py-2">
+          <p class="text-[11px] text-slate-500">เบอร์ติดต่อ</p>
+          <a id="contactAdminPhone" class="mt-0.5 inline-block break-all text-sm font-semibold text-indigo-700 underline decoration-indigo-300 underline-offset-2"></a>
         </div>
-        <p id="contactAdminEmpty" class="hidden text-xs text-slate-500">หน่วยงานนี้ยังไม่ได้ระบุผู้ประสานงานหรือเบอร์ติดต่อ</p>
+        <p id="contactAdminEmpty" class="hidden text-xs text-slate-500">แอดมินยังไม่ได้กำหนดรายละเอียดหรือเบอร์ติดต่อ</p>
       </section>
       <label for="studentLetterText" class="block text-xs font-semibold text-slate-700">ข้อความถึงแอดมิน</label>
       <textarea id="studentLetterText" rows="7" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" placeholder="พิมพ์คำถามหรือแจ้งปัญหาที่นี่" oninput="saveContactLetterDraft()"></textarea>
@@ -3264,10 +3258,6 @@
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
                 <label class="wu-field"><span>คณะอนุกรรมการ / หน่วยงานกำกับ</span><input id="addUnitCommittee" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" /></label>
                 <label class="wu-field"><span>สถานที่ปฏิบัติงาน / แข่งขัน</span><input id="addUnitVenue" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" /></label>
-                <label class="wu-field"><span>ผู้ประสานงาน</span><input id="addUnitCoordinator" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" /></label>
-                <label class="wu-field"><span>เบอร์ติดต่อผู้ประสานงาน</span><input id="addUnitCoordinatorPhone" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" /></label>
-                <label class="wu-field lg:col-span-2"><span>หัวข้อหลักในหน้าติดต่อแอดมิน</span><input id="addUnitContactTitle" maxlength="120" placeholder="หัวข้อที่ต้องการแสดงในหน้าติดต่อแอดมิน" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" /></label>
-                <label class="wu-field lg:col-span-2"><span>รายละเอียดที่แสดงในหน้าติดต่อแอดมิน</span><textarea id="addUnitContactDetails" rows="2" maxlength="1000" placeholder="รายละเอียดเพิ่มเติมสำหรับผู้ที่ต้องการติดต่อ" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"></textarea></label>
                 <label class="wu-field"><span>ค่าอาหารต่อวัน (บาท)</span><input id="addUnitMealAllowance" type="number" min="0" step="0.01" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" /></label>
                 <label class="wu-field"><span>คะแนนรายวิชาสูงสุด</span><input id="addUnitCourseScoreMax" type="number" min="0" step="0.5" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" /></label>
                 <label class="wu-field"><span>จำนวนวันปฏิบัติงานตามแผน</span><input id="addUnitExpectedDays" type="number" min="0" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" /></label>
@@ -3689,6 +3679,30 @@
               <div id="defaultSlotsEditor" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
               <div class="flex justify-end">
                 <button type="button" onclick="saveDefaultSlots()" class="rounded-xl bg-purple-700 hover:bg-purple-800 text-white px-5 py-2 text-xs sm:text-sm font-semibold shadow">บันทึกช่วงเวลาหลัก</button>
+              </div>
+            </div>
+            <div class="rounded-2xl border border-indigo-100 bg-white p-4 sm:p-5 space-y-4">
+              <div>
+                <h3 class="text-sm sm:text-base font-bold text-slate-900">ข้อมูลติดต่อแอดมิน</h3>
+                <p class="mt-1 text-xs leading-relaxed text-slate-500">กรอกหัวข้อ รายละเอียด และเบอร์ที่ต้องการให้แสดงในหน้าติดต่อแอดมิน ผู้ดูแลกำหนดข้อมูลเองได้ และไม่ต้องระบุชื่อบุคคล</p>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label class="block min-w-0 space-y-1.5">
+                  <span class="text-xs font-semibold text-slate-700">หัวข้อหลัก</span>
+                  <input id="contactAdminTitleInput" type="text" maxlength="120" placeholder="เช่น ช่องทางติดต่อสอบถาม" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-indigo-500 focus:outline-none" />
+                </label>
+                <label class="block min-w-0 space-y-1.5">
+                  <span class="text-xs font-semibold text-slate-700">เบอร์ติดต่อ</span>
+                  <input id="contactAdminPhoneInput" type="tel" maxlength="30" autocomplete="tel" placeholder="กรอกเบอร์โทรศัพท์" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-indigo-500 focus:outline-none" />
+                </label>
+                <label class="block min-w-0 space-y-1.5 sm:col-span-2">
+                  <span class="text-xs font-semibold text-slate-700">รายละเอียด</span>
+                  <textarea id="contactAdminDetailsInput" rows="3" maxlength="1000" placeholder="ระบุรายละเอียดหรือช่วงเวลาที่สะดวกให้ติดต่อ" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-indigo-500 focus:outline-none"></textarea>
+                </label>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <p class="text-[11px] text-slate-500">ข้อมูลจะแสดงให้ผู้ใช้เห็นในหน้าติดต่อแอดมินหลังบันทึก</p>
+                <button type="button" onclick="saveContactAdminSettings()" class="rounded-xl bg-indigo-700 hover:bg-indigo-800 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-sm">บันทึกข้อมูลติดต่อ</button>
               </div>
             </div>
           </div>
@@ -4114,7 +4128,7 @@
         { id: 's3', label: 'ช่วงที่ 3', start: '17:00', end: '22:00' }
       ];
 
-      const settings = { dailyMax: 15, categoryCaps: [...DEFAULT_CAPS] };
+      const settings = { dailyMax: 15, categoryCaps: [...DEFAULT_CAPS], contactAdmin: { title: '', details: '', phone: '' } };
       const unitSchedules = {};
       const dailyNotes = {
         G01: { '2027-01-19': 'รวมพลหน้าสนามกีฬากลาง เวลา 06:45 น. แต่งกายด้วยเสื้อสตาฟสีม่วง' },
@@ -4176,9 +4190,16 @@
           if (!Array.isArray(state.settings.categoryCaps) || state.settings.categoryCaps.length !== 5) {
             state.settings.categoryCaps = [...DEFAULT_CAPS];
           }
+          const savedContactAdmin = state.settings.contactAdmin && typeof state.settings.contactAdmin === 'object'
+            ? state.settings.contactAdmin : {};
           state.settings = {
             dailyMax: state.settings.dailyMax,
-            categoryCaps: state.settings.categoryCaps
+            categoryCaps: state.settings.categoryCaps,
+            contactAdmin: {
+              title: String(savedContactAdmin.title || ''),
+              details: String(savedContactAdmin.details || ''),
+              phone: String(savedContactAdmin.phone || '')
+            }
           };
           return;
         } catch (error) {}
@@ -4515,27 +4536,23 @@
       }
       return null;
     }
-    function renderContactAdminInfo(unit) {
+    function renderContactAdminInfo() {
       const title = document.getElementById('contactAdminTitle');
       const details = document.getElementById('contactAdminDetails');
-      const nameRow = document.getElementById('contactAdminNameRow');
-      const name = document.getElementById('contactAdminName');
       const phoneRow = document.getElementById('contactAdminPhoneRow');
       const phoneLink = document.getElementById('contactAdminPhone');
       const empty = document.getElementById('contactAdminEmpty');
-      if (!title || !details || !nameRow || !name || !phoneRow || !phoneLink || !empty) return;
+      if (!title || !details || !phoneRow || !phoneLink || !empty) return;
 
-      const heading = String(unit?.contactTitle || '').trim() || String(unit?.name || '').trim() || 'ข้อมูลผู้ประสานงาน';
-      const description = String(unit?.contactDetails || '').trim();
-      const coordinator = String(unit?.coordinatorName || '').trim();
-      const phone = String(unit?.coordinatorPhone || '').trim();
+      const contact = state.settings?.contactAdmin || {};
+      const heading = String(contact.title || '').trim() || 'ช่องทางติดต่อแอดมิน';
+      const description = String(contact.details || '').trim();
+      const phone = String(contact.phone || '').trim();
       const dialablePhone = phone.replace(/[^\d+]/g, '');
 
       title.textContent = heading;
       details.textContent = description;
       details.classList.toggle('hidden', !description);
-      name.textContent = coordinator;
-      nameRow.classList.toggle('hidden', !coordinator);
       phoneLink.textContent = phone;
       phoneRow.classList.toggle('hidden', !phone);
       if (/^\+?\d{6,15}$/.test(dialablePhone)) {
@@ -4545,14 +4562,14 @@
         phoneLink.removeAttribute('href');
         phoneLink.classList.add('pointer-events-none', 'no-underline');
       }
-      empty.classList.toggle('hidden', Boolean(coordinator || phone));
+      empty.classList.toggle('hidden', Boolean(description || phone));
     }
 
     function openContactLetter() {
       const sender = getContactSender();
       if (!sender) return showToast('ไม่พบข้อมูลผู้ส่ง', 'error');
       activeContactSender = sender;
-      renderContactAdminInfo(findUnit(sender.unitCode));
+      renderContactAdminInfo();
       document.getElementById('contactLetterSender').textContent = sender.studentId
         ? sender.studentName + ' · ' + sender.studentId + ' · ' + sender.unitType + ' ' + sender.unitCode
         : sender.unitType + ' ' + sender.unitCode;
@@ -5999,6 +6016,7 @@
       renderDbStudents();
       renderDefaultSlotsEditor();
       renderSystemSettingsForm();
+      renderContactAdminSettingsForm();
       renderEventAdminForms();
     }
 
@@ -7132,10 +7150,6 @@
       document.getElementById('addUnitEndDate').value = u.endDate || '';
       document.getElementById('addUnitCommittee').value = u.committeeName || '';
       document.getElementById('addUnitVenue').value = u.venue || '';
-      document.getElementById('addUnitCoordinator').value = u.coordinatorName || '';
-      document.getElementById('addUnitCoordinatorPhone').value = u.coordinatorPhone || '';
-      document.getElementById('addUnitContactTitle').value = u.contactTitle || '';
-      document.getElementById('addUnitContactDetails').value = u.contactDetails || '';
       document.getElementById('addUnitExpectedDays').value = u.expectedDays ?? '';
       document.getElementById('addUnitExpectedHours').value = u.expectedHoursPerDay ?? '';
       document.getElementById('addUnitCourseScoreMax').value = u.courseScoreMax ?? '';
@@ -7168,6 +7182,7 @@
       let workDateNotes = {};
 
       const previousUnitCode = editingUnit?.code || null;
+      const previousUnitRecord = editingUnit ? findUnit(editingUnit.code) : null;
       if (editingUnit && editingUnit.code !== code && findUnit(code))
         return showToast('รหัสใหม่ซ้ำกับหน่วยงานที่มีอยู่แล้ว', 'error');
       if (unitDateMode === 'custom') {
@@ -7203,10 +7218,10 @@
         code, name, ...(serverAuth ? {} : { password }), dateMode: unitDateMode, startDate, endDate, workDates, workDateNotes,
         committeeName: document.getElementById('addUnitCommittee').value.trim(),
         venue: document.getElementById('addUnitVenue').value.trim(),
-        coordinatorName: document.getElementById('addUnitCoordinator').value.trim(),
-        coordinatorPhone: document.getElementById('addUnitCoordinatorPhone').value.trim(),
-        contactTitle: document.getElementById('addUnitContactTitle').value.trim(),
-        contactDetails: document.getElementById('addUnitContactDetails').value.trim(),
+        ...(previousUnitRecord?.coordinatorName ? { coordinatorName: previousUnitRecord.coordinatorName } : {}),
+        ...(previousUnitRecord?.coordinatorPhone ? { coordinatorPhone: previousUnitRecord.coordinatorPhone } : {}),
+        ...(previousUnitRecord?.contactTitle ? { contactTitle: previousUnitRecord.contactTitle } : {}),
+        ...(previousUnitRecord?.contactDetails ? { contactDetails: previousUnitRecord.contactDetails } : {}),
         expectedDays: numberValue('addUnitExpectedDays'),
         expectedHoursPerDay: numberValue('addUnitExpectedHours'),
         courseScoreMax: numberValue('addUnitCourseScoreMax'),
@@ -7229,7 +7244,7 @@
       saveState(); renderDatabaseTab(); refreshUnitSwitcher();
       document.getElementById('addUnitCode').value = '';
       document.getElementById('addUnitName').value = '';
-      ['addUnitCommittee','addUnitVenue','addUnitCoordinator','addUnitCoordinatorPhone','addUnitContactTitle','addUnitContactDetails','addUnitMealAllowance','addUnitCourseScoreMax','addUnitExpectedDays','addUnitExpectedHours','addUnitNotes'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+      ['addUnitCommittee','addUnitVenue','addUnitMealAllowance','addUnitCourseScoreMax','addUnitExpectedDays','addUnitExpectedHours','addUnitNotes'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
       unitCustomDatesSet.clear(); unitCustomDateNotes.clear(); setUnitDateMode('range');
       showToast(`บันทึกหน่วยงาน ${code} และซิงค์วันที่ไปยังนักศึกษาเรียบร้อย`);
     }
@@ -7774,6 +7789,33 @@
       const legacyDailyMax = document.getElementById('setDailyMax');
       if (legacyDailyMax) legacyDailyMax.value = state.settings?.dailyMax ?? 15;
       if (capsEditor || legacyDailyMax) applyDraftGroup('settings');
+    }
+
+    function renderContactAdminSettingsForm() {
+      const contact = state.settings?.contactAdmin || {};
+      const title = document.getElementById('contactAdminTitleInput');
+      const details = document.getElementById('contactAdminDetailsInput');
+      const phone = document.getElementById('contactAdminPhoneInput');
+      if (title) title.value = String(contact.title || '');
+      if (details) details.value = String(contact.details || '');
+      if (phone) phone.value = String(contact.phone || '');
+    }
+
+    function saveContactAdminSettings() {
+      const title = document.getElementById('contactAdminTitleInput')?.value.trim() || '';
+      const details = document.getElementById('contactAdminDetailsInput')?.value.trim() || '';
+      const phone = document.getElementById('contactAdminPhoneInput')?.value.trim() || '';
+      const dialablePhone = phone.replace(/[^\d+]/g, '');
+      if (phone && !/^\+?\d{6,15}$/.test(dialablePhone))
+        return showToast('กรุณาตรวจสอบรูปแบบเบอร์ติดต่ออีกครั้ง', 'error');
+
+      state.settings = {
+        ...(state.settings || {}),
+        contactAdmin: { title, details, phone }
+      };
+      saveState();
+      renderContactAdminInfo();
+      showToast('บันทึกข้อมูลติดต่อแอดมินแล้ว');
     }
 
     function saveSystemSettings() {
