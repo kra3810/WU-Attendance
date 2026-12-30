@@ -2194,39 +2194,77 @@
 }
 </style>
 <style id="unit-header-actions-mobile-layout">
-/* Present sport/department header actions as one compact, evenly sized toolbar on phones. */
-@media (max-width: 480px) {
-  #appShell > header #headerActions.unit-header-actions {
-    width: 100%;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    align-items: stretch;
-    justify-content: stretch;
-    gap: 6px;
-    margin-left: 0;
+/* Mobile navigation for sport/department accounts: identity, account tools, then primary destinations. */
+@media (max-width: 540px) {
+  #appShell > header > .mx-auto:has(> #headerActions.unit-header-actions) {
+    position: relative;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 12px !important;
   }
-  #appShell #headerActions.unit-header-actions > button {
+  #appShell > header > .mx-auto:has(> #headerActions.unit-header-actions) > .flex.items-center.gap-3 {
+    flex: 1 1 100%;
+    width: 100%;
+    min-width: 0;
+    padding-right: 108px;
+  }
+  #appShell > header > .mx-auto:has(> #headerActions.unit-header-actions) #headerActions.unit-header-actions {
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 8px;
+    width: 100%;
+    margin: 0;
+  }
+  #appShell #headerActions.unit-header-actions > #unitContactBtn,
+  #appShell #headerActions.unit-header-actions > #unitChangePassBtn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    padding: 8px 7px;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 11px;
+    line-height: 1.25;
+    border-radius: 11px;
+  }
+  #appShell #headerActions.unit-header-actions > #logoutBtn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: auto;
+    min-width: 94px;
+    min-height: 36px;
+    padding: 8px 10px;
+    white-space: nowrap;
+    border-radius: 11px;
+  }
+  #appShell > header #mainNavTabs:has(> .main-tab-btn) {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    width: 100%;
+    padding: 0 12px 11px;
+    overflow: visible;
+  }
+  #appShell > header #mainNavTabs > .main-tab-btn:not(.hidden) {
     display: flex;
     align-items: center;
     justify-content: center;
     width: 100%;
     min-width: 0;
     min-height: 44px;
-    padding: 7px 4px;
+    padding: 9px 7px;
     text-align: center;
     white-space: normal;
-    overflow-wrap: anywhere;
-    font-size: clamp(10px, 2.8vw, 11.5px);
-    line-height: 1.2;
-    border-radius: 11px;
-  }
-  #appShell #headerActions.unit-header-actions > #logoutBtn {
-    grid-column: auto;
-    justify-self: stretch;
-  }
-  /* When the progress view hides two actions, let the remaining contact action use the full row. */
-  #appShell #headerActions.unit-header-actions:has(> #unitChangePassBtn.hidden) > #unitContactBtn {
-    grid-column: 1 / -1;
+    line-height: 1.25;
+    border-radius: 12px;
   }
 }
 </style>
