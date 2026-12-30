@@ -1,0 +1,37 @@
+name: WU Attendance read-only load test (1000 VUs)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/wu-health-load-1000.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wu-attendance-health-load-test
+  cancel-in-progress: false
+
+jobs:
+  load-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up k6
+        uses: grafana/setup-k6-action@v1
+
+      - name: Run 1000 concurrent read-only health requests
+        run: k6 run --summary-export=load-test-summary.json tests/load/wu-health-1000.js
+
+      - name: Upload test summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wu-health-load-test-summary
+          path: load-test-summary.json
+          if-no-files-found: ignore
+          retention-days: 7
