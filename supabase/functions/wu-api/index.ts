@@ -679,7 +679,7 @@ async function handleApi(req) {
     if (!valid(input?.data)) return jsonResponse(req, 400, { message: "ชุดข้อมูลเริ่มต้นไม่ถูกต้อง จึงยกเลิกการรีเซ็ต" });
     const result = await resetApplicationState(stripUnitPasswords(input.data));
     if (result?.ok !== true) throw new Error("Supabase ไม่ยืนยันผลการรีเซ็ต");
-    const refreshed = await getCurrentAppState();
+    const refreshed = await getCurrentAppState({ includePlannedActivities: false });
     return jsonResponse(req, 200, {
       ok: true, revision: refreshed.revision,
       removedRevisions: Number(result.removedRevisions || 0),
@@ -707,7 +707,7 @@ async function handleApi(req) {
     if (deletedIds.some(id => typeof id !== "string" || !id || id.length > 120))
       return jsonResponse(req, 400, { message: "รายการลบไม่ถูกต้อง" });
 
-    const latest = await readLatest();
+    const latest = await readLatestCore();
     const master = latest.data || emptyState();
     const units = new Set([...(master.sports || []), ...(master.depts || [])].map(unit => unit.code));
     const students = new Map((master.students || []).map(student => [student.id, student]));
