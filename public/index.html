@@ -2057,15 +2057,15 @@
 </style>
 
 
-<style id="unit-students-mobile-two-column">
-/* Unit student list: show two student cards side-by-side on phones. */
+<style id="student-list-mobile-two-column">
+/* Mobile student lists: one student card per row, with information in two columns. */
 @media (max-width: 640px) {
-  #unitStudentsModal .unit-all-students-wrap {
-    overflow: visible !important;
-    max-height: none !important;
-    border: 0 !important;
-    background: transparent !important;
+  #tab-work .work-students-table-wrap {
+    overflow-x: hidden !important;
+    max-height: min(62vh, 520px);
   }
+  #workStudentsTable,
+  #db-students table.db-student-directory-table,
   #unitStudentsModal table.unit-all-students-table {
     display: block !important;
     width: 100% !important;
@@ -2073,41 +2073,61 @@
     table-layout: fixed !important;
     border-collapse: separate !important;
   }
+  #workStudentsTable thead,
+  #db-students table.db-student-directory-table thead,
   #unitStudentsModal table.unit-all-students-table thead {
     display: none !important;
   }
+  #workStudentsTable tbody,
+  #db-students table.db-student-directory-table tbody,
   #unitStudentsModal table.unit-all-students-table tbody {
     display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 8px !important;
-    padding: 0 !important;
-    background: transparent !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 9px !important;
+    padding: 8px !important;
+    background: #f8fafc !important;
   }
+  #workStudentsTable tbody tr,
+  #db-students table.db-student-directory-table tbody tr,
   #unitStudentsModal table.unit-all-students-table tbody tr {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     align-content: start;
-    gap: 8px !important;
+    gap: 8px 12px !important;
+    width: 100% !important;
     min-width: 0 !important;
-    padding: 10px !important;
+    padding: 11px !important;
     border: 1px solid #e2e8f0 !important;
     border-radius: 13px !important;
     background: #fff !important;
     box-shadow: 0 2px 7px rgba(30, 41, 59, .06);
   }
-  #unitStudentsModal table.unit-all-students-table tbody td {
+  #workStudentsTable tbody tr > td,
+  #db-students table.db-student-directory-table tbody tr > td,
+  #unitStudentsModal table.unit-all-students-table tbody tr > td {
     display: block !important;
-    min-width: 0 !important;
+    grid-column: auto !important;
     width: auto !important;
+    min-width: 0 !important;
     padding: 0 !important;
     border: 0 !important;
-    font-size: 11px !important;
-    line-height: 1.4 !important;
     text-align: left !important;
-    overflow-wrap: anywhere !important;
     white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    word-break: normal !important;
+    font-size: 11px !important;
+    line-height: 1.45 !important;
+    box-sizing: border-box !important;
   }
-  #unitStudentsModal table.unit-all-students-table tbody td::before {
+  /* Do not let the generic full-width label rule stack every field vertically. */
+  #workStudentsTable tbody tr > td.wu-cell-full,
+  #db-students table.db-student-directory-table tbody tr > td.wu-cell-full,
+  #unitStudentsModal table.unit-all-students-table tbody tr > td.wu-cell-full {
+    grid-column: auto !important;
+  }
+  #workStudentsTable tbody tr > td[data-label]::before,
+  #db-students table.db-student-directory-table tbody tr > td[data-label]::before,
+  #unitStudentsModal table.unit-all-students-table tbody tr > td[data-label]::before {
     content: attr(data-label);
     display: block;
     margin-bottom: 2px;
@@ -2116,11 +2136,52 @@
     font-weight: 700;
     line-height: 1.3;
   }
-  #unitStudentsModal table.unit-all-students-table tbody td:last-child,
-  #unitStudentsModal table.unit-all-students-table tbody td[colspan] {
+  #workStudentsTable tbody tr > td.wu-cell-check {
+    grid-column: 1 / -1 !important;
+    display: flex !important;
+    align-items: center;
+    gap: 9px;
+    padding-bottom: 7px !important;
+    border-bottom: 1px solid #eef2f7 !important;
+  }
+  #workStudentsTable tbody tr > td.wu-cell-check::before {
+    order: 2;
+    margin: 0;
+  }
+  #workStudentsTable tbody tr > td.wu-cell-check input {
+    flex: 0 0 auto;
+  }
+  #db-students table.db-student-directory-table tbody tr > td:nth-child(5),
+  #db-students table.db-student-directory-table tbody tr > td.wu-cell-actions,
+  #unitStudentsModal table.unit-all-students-table tbody tr > td:last-child {
     grid-column: 1 / -1 !important;
   }
+  #db-students table.db-student-directory-table tbody tr > td.wu-cell-actions {
+    justify-content: flex-start !important;
+    display: flex !important;
+    flex-wrap: wrap;
+    gap: 7px;
+    border-top: 1px solid #eef2f7 !important;
+    padding-top: 7px !important;
+  }
+  #db-students table.db-student-directory-table tbody tr > td.wu-cell-actions::before {
+    display: none !important;
+  }
+  #workStudentsTable tbody tr > td select,
+  #workStudentsTable tbody tr > td input:not([type="checkbox"]) {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+  #workStudentsTable tbody tr > td button,
+  #db-students table.db-student-directory-table tbody tr > td button {
+    max-width: 100%;
+    min-width: 0;
+  }
+  #workStudentsTable tbody td[colspan],
+  #db-students table.db-student-directory-table tbody td[colspan],
   #unitStudentsModal table.unit-all-students-table tbody td[colspan] {
+    grid-column: 1 / -1 !important;
     text-align: center !important;
     padding: 12px 6px !important;
   }
@@ -2745,11 +2806,11 @@
             </div>
           </div>
 
-          <input id="workStudentSearch" aria-label="ค้นหารายชื่อนักศึกษาที่ปฏิบัติงาน" type="search" oninput="renderWorkStudents();" placeholder="ค้นหารหัสนักศึกษา, ชื่อ-สกุล, คณะ หรือวิชาที่ลงเรียน..."
+          <input id="workStudentSearch" aria-label="ค้นหารายชื่อนักศึกษาที่ปฏิบัติงาน" type="search" oninput="renderWorkStudents();" placeholder="ค้นหารหัสนักศึกษา, ชื่อ-สกุล หรือวิชาที่ลงเรียน..."
             class="w-full rounded-2xl border border-slate-300 px-4 py-2.5 text-sm focus:border-purple-700 focus:outline-none" />
 
-          <div class="max-h-[520px] overflow-y-auto overflow-x-auto rounded-2xl border border-slate-200">
-            <table id="workStudentsTable" class="w-full text-left border-collapse text-xs sm:text-sm">
+          <div class="work-students-table-wrap wu-table-wrap max-h-[520px] overflow-y-auto overflow-x-auto rounded-2xl border border-slate-200">
+            <table id="workStudentsTable" class="w-full text-left border-collapse text-xs sm:text-sm responsive-records">
               <thead id="workStudentsThead" class="bg-slate-50 border-b border-slate-200 text-xs text-slate-600 sticky top-0 z-10 shadow-sm"></thead>
               <tbody id="workStudentsTbody" class="divide-y divide-slate-100 bg-white"></tbody>
             </table>
@@ -3157,7 +3218,7 @@
             </div>
 
             <div class="wu-table-wrap admin-directory-wrap rounded-2xl border border-slate-200 bg-white">
-              <table class="admin-data-table db-student-directory-table w-full text-left text-xs sm:text-sm">
+              <table class="admin-data-table db-student-directory-table responsive-records w-full text-left text-xs sm:text-sm">
                 <thead class="bg-slate-50 border-b border-slate-200 sticky top-0 z-10 shadow-sm">
                   <tr>
                     <th class="p-2.5">หน่วยงาน</th>
@@ -5065,9 +5126,9 @@
 
     function renderAdminManualStudents(list, savedKeys) {
       const table = document.getElementById('workStudentsTable');
-      table.className = 'w-full text-left border-collapse text-xs sm:text-sm min-w-[920px]';
+      table.className = 'w-full text-left border-collapse text-xs sm:text-sm responsive-records';
       document.getElementById('workStudentsThead').innerHTML = '<tr>' +
-        ['เลือก', 'หน่วยงาน', 'รหัสนักศึกษา', 'ชื่อ-สกุล', 'คณะ', 'ด้านคะแนน', 'คะแนนที่กำหนด', 'สถานะ'].map(t => '<th class="p-3">' + t + '</th>').join('') + '</tr>';
+        ['เลือก', 'หน่วยงาน', 'รหัสนักศึกษา', 'ชื่อ-สกุล', 'ด้านคะแนน', 'คะแนนที่กำหนด', 'สถานะ'].map(t => '<th class="p-3">' + t + '</th>').join('') + '</tr>';
       document.getElementById('workStudentsTbody').innerHTML = list.map(s => {
         const key = workStudentKey(s.unitCode, s.id);
         const draft = manualScoreDrafts.get(key) || {};
@@ -5086,7 +5147,6 @@
           ' onchange="toggleSelectWorkStu(this.dataset.studentId,this.dataset.unitCode)" class="w-4 h-4 accent-purple-700"></td>' +
           '<td class="p-3">' + renderUnitBadge(s.unitCode) + '<div class="text-xs text-slate-600">' + escapeHtml(unit?.name || '') + '</div></td>' +
           '<td class="p-3 font-mono">' + escapeHtml(s.id) + '</td><td class="p-3">' + escapeHtml(s.name) + '</td>' +
-          '<td class="p-3">' + escapeHtml(s.faculty || '-') + '</td>' +
           '<td class="p-3"><select aria-label="ด้านคะแนน" data-field="category"' + attr +
           ' onchange="updateManualScoreDraft(this)" class="w-full sm:w-auto min-w-0 max-w-full rounded-lg border border-slate-300 bg-white p-2">' +
           MERIT_CATEGORIES.map(c => '<option value="' + escapeHtml(c) + '"' + (c === category ? ' selected' : '') + '>' + escapeHtml(c) + '</option>').join('') +
@@ -5095,7 +5155,7 @@
           ' oninput="updateManualScoreDraft(this)" class="w-full sm:w-24 rounded-lg border border-slate-300 p-2"></td>' +
           '<td class="p-3 text-xs">' + (hasPending ? 'รอส่งข้อมูลกลาง' : manual ? 'กำหนดแล้ว ' + formatScoreValue(manual.manualPoints) + ' คะแนน' : logs.length ? 'มีรายการเวลาแล้ว' : 'ยังไม่บันทึก') +
           (manual?.scoreReason ? '<div class="wu-score-reason mt-1 whitespace-normal text-slate-500">ที่มา: ' + escapeHtml(manual.scoreReason) + '</div>' : '') + '</td></tr>';
-      }).join('') || '<tr><td colspan="8" class="p-8 text-center text-slate-400">ไม่พบรายชื่อนักศึกษาในวันที่เลือก</td></tr>';
+      }).join('') || '<tr><td colspan="7" class="p-8 text-center text-slate-400">ไม่พบรายชื่อนักศึกษาในวันที่เลือก</td></tr>';
       document.getElementById('selectedStuCount').textContent = selectedStudentIds.size;
     }
 
@@ -5114,17 +5174,16 @@
       const theadEl = document.getElementById('workStudentsThead');
 
       if (unitMode) {
-        tableEl.className = 'w-full text-left border-collapse text-xs sm:text-sm min-w-[800px]';
-        theadEl.innerHTML = `<tr><th class="p-3">เลือก</th><th class="p-3">รหัสนักศึกษา</th><th class="p-3">ชื่อ-สกุล</th><th class="p-3">คณะ</th><th class="p-3">ด้านคะแนนวันนี้</th><th class="p-3">วิชาที่ลงเรียน</th></tr>`;
+        tableEl.className = 'w-full text-left border-collapse text-xs sm:text-sm responsive-records';
+        theadEl.innerHTML = `<tr><th class="p-3">เลือก</th><th class="p-3">รหัสนักศึกษา</th><th class="p-3">ชื่อ-สกุล</th><th class="p-3">ด้านคะแนนวันนี้</th><th class="p-3">วิชาที่ลงเรียน</th></tr>`;
       } else {
-        tableEl.className = 'w-full text-left border-collapse text-xs sm:text-sm min-w-[1000px]';
+        tableEl.className = 'w-full text-left border-collapse text-xs sm:text-sm responsive-records';
         theadEl.innerHTML = `
           <tr>
             <th class="p-3 w-12 text-center whitespace-nowrap">เลือก</th>
             <th class="p-3 whitespace-nowrap">รหัสหน่วยงาน</th>
             <th class="p-3 whitespace-nowrap">รหัสนักศึกษา</th>
             <th class="p-3 whitespace-nowrap">ชื่อ-สกุล</th>
-            <th class="p-3 whitespace-nowrap">คณะ</th>
             <th class="p-3 whitespace-nowrap">ด้านคะแนนวันนี้</th>
             <th class="p-3 whitespace-nowrap">วิชากีฬาที่ลงเรียน</th>
             <th class="p-3 text-center whitespace-nowrap">สถานะวันนี้</th>
@@ -5132,7 +5191,7 @@
         `;
       }
 
-      const colSpan = unitMode ? 6 : 8;
+      const colSpan = unitMode ? 5 : 7;
       document.getElementById('workStudentsTbody').innerHTML = list.map(s => {
         const selectionKey = workStudentKey(s.unitCode, s.id);
         const checked = selectedStudentIds.has(selectionKey);
@@ -5144,7 +5203,7 @@
           return `<tr class="hover:bg-slate-50 ${saved ? 'work-student-saved' : ''} ${checked ? 'work-student-selected' : ''}">
             <td class="p-3"><input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleSelectWorkStu('${escapeHtml(s.id)}','${escapeHtml(s.unitCode)}')" class="w-4 h-4 accent-purple-700" /></td>
             <td class="p-3 font-mono">${escapeHtml(s.id)}</td><td class="p-3">${escapeHtml(s.name)}</td>
-            <td class="p-3">${escapeHtml(s.faculty || '-')}</td><td class="p-3">${escapeHtml(todayCat)}</td>
+            <td class="p-3">${escapeHtml(todayCat)}</td>
             <td class="p-3">${renderCourseBadge(s.enrolledSport)}</td></tr>`;
         }
 
@@ -5156,7 +5215,6 @@
             <td class="p-3 whitespace-nowrap">${renderUnitBadge(s.unitCode)}</td>
             <td class="p-3 font-mono text-xs font-semibold whitespace-nowrap">${escapeHtml(s.id)}</td>
             <td class="p-3 font-medium whitespace-nowrap">${escapeHtml(s.name)}</td>
-            <td class="p-3 text-xs text-slate-600 whitespace-nowrap">${escapeHtml(s.faculty || '-')}</td>
             <td class="p-3 text-xs text-indigo-800 whitespace-nowrap">${escapeHtml(todayCat)}</td>
             <td class="p-3 whitespace-nowrap">${renderCourseBadge(s.enrolledSport)}</td>
             <td class="p-3 text-center whitespace-nowrap">${saved ? `<span class="rounded-full bg-emerald-100 text-emerald-800 px-2.5 py-0.5 text-[11px] font-semibold">บันทึกแล้ว (${escapeHtml(timesSummary)})</span>` : dayLogs.length ? '<span class="text-xs text-amber-700">รอส่งข้อมูลกลาง</span>' : '<span class="text-xs text-slate-400">ยังไม่บันทึก</span>'}</td>
