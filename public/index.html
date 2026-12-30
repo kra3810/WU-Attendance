@@ -2056,30 +2056,73 @@
 }
 </style>
 
-<style id="db-student-mobile-two-column">
-/* Mobile student directory: arrange each record's fields side-by-side in two columns. */
+
+<style id="unit-students-mobile-two-column">
+/* Unit student list: show two student cards side-by-side on phones. */
 @media (max-width: 640px) {
-  #db-students table.db-student-directory-table.responsive-records tbody tr {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
-    gap: 0 !important;
-    align-items: stretch;
+  #unitStudentsModal .wu-table-wrap:has(> table.unit-all-students-table) {
+    overflow: visible !important;
+    max-height: none !important;
+    border: 0 !important;
+    background: transparent !important;
   }
-  #db-students table.db-student-directory-table.responsive-records tbody tr > td {
+  #unitStudentsModal table.unit-all-students-table {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    table-layout: fixed !important;
+    border-collapse: separate !important;
+  }
+  #unitStudentsModal table.unit-all-students-table thead {
+    display: none !important;
+  }
+  #unitStudentsModal table.unit-all-students-table tbody {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    padding: 0 !important;
+    background: transparent !important;
+  }
+  #unitStudentsModal table.unit-all-students-table tbody tr {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    align-content: start;
+    gap: 8px !important;
+    min-width: 0 !important;
+    padding: 10px !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 13px !important;
+    background: #fff !important;
+    box-shadow: 0 2px 7px rgba(30, 41, 59, .06);
+  }
+  #unitStudentsModal table.unit-all-students-table tbody td {
     display: block !important;
     min-width: 0 !important;
     width: auto !important;
-    grid-column: auto !important;
-    box-sizing: border-box;
-    overflow-wrap: anywhere;
+    padding: 0 !important;
+    border: 0 !important;
+    font-size: 11px !important;
+    line-height: 1.4 !important;
+    text-align: left !important;
+    overflow-wrap: anywhere !important;
+    white-space: normal !important;
   }
-  #db-students table.db-student-directory-table.responsive-records tbody tr > td.wu-cell-actions,
-  #db-students table.db-student-directory-table.responsive-records tbody tr > td.wu-cell-colspan {
+  #unitStudentsModal table.unit-all-students-table tbody td::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 2px;
+    color: #64748b;
+    font-size: 9px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  #unitStudentsModal table.unit-all-students-table tbody td:last-child,
+  #unitStudentsModal table.unit-all-students-table tbody td[colspan] {
     grid-column: 1 / -1 !important;
   }
-  #db-students table.db-student-directory-table.responsive-records tbody tr > td.wu-cell-actions > button {
-    width: auto !important;
-    min-width: 0;
+  #unitStudentsModal table.unit-all-students-table tbody td[colspan] {
+    text-align: center !important;
+    padding: 12px 6px !important;
   }
 }
 </style>
@@ -2342,12 +2385,11 @@
       <input id="unitAllStudentsSearch" aria-label="ค้นหารายชื่อนักศึกษาในหน่วยงาน" type="search" oninput="renderUnitAllStudents();" placeholder="ค้นหารหัสนักศึกษา หรือชื่อ-สกุล..."
         class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-purple-700 focus:outline-none" />
       <div class="wu-table-wrap admin-directory-wrap rounded-2xl border border-slate-200">
-        <table class="admin-data-table w-full text-left text-xs sm:text-sm">
+        <table class="admin-data-table unit-all-students-table w-full text-left text-xs sm:text-sm">
           <thead class="bg-slate-50 border-b border-slate-200 sticky top-0 z-10 shadow-sm">
             <tr>
               <th class="p-3 whitespace-nowrap">รหัสนักศึกษา</th>
               <th class="p-3 whitespace-nowrap">ชื่อ-สกุล</th>
-              <th class="p-3 whitespace-nowrap">คณะ</th>
               <th class="p-3 text-center whitespace-nowrap">จำนวนที่ปฏิบัติงาน</th>
               <th class="p-3 whitespace-nowrap">วิชาที่ลงเรียน</th>
               <th class="p-3 text-center whitespace-nowrap">สถานะการทำงานล่าสุด</th>
@@ -5280,13 +5322,12 @@
           ? '<span class="inline-flex rounded-full bg-emerald-100 text-emerald-800 px-2.5 py-0.5 text-[11px] font-bold">ล่าสุด '+formatThaiDateShort(latest.date)+'</span>'
           : '<span class="inline-flex rounded-full bg-slate-100 text-slate-600 px-2.5 py-0.5 text-[11px] font-semibold">ยังไม่เคยลงเวลา</span>';
         return '<tr class="hover:bg-slate-50">' +
-          '<td class="p-3 font-mono text-xs font-semibold">'+escapeHtml(student.id||'-')+'</td>' +
-          '<td class="p-3 font-medium">'+escapeHtml(student.name||'-')+'</td>' +
-          '<td class="p-3 text-xs text-slate-600">'+escapeHtml(student.faculty||'-')+'</td>' +
-          '<td class="p-3 text-center font-semibold text-indigo-800">'+days+' วัน</td>' +
-          '<td class="p-3">'+renderCourseBadge(student.enrolledSport)+'</td>' +
-          '<td class="p-3 text-center">'+latestHtml+'</td></tr>';
-      }).join('') || '<tr><td colspan="6" class="p-6 text-center text-sm text-slate-400">ไม่พบรายชื่อนักศึกษาในหน่วยงานของคุณ</td></tr>';
+          '<td data-label="รหัสนักศึกษา" class="p-3 font-mono text-xs font-semibold">'+escapeHtml(student.id||'-')+'</td>' +
+          '<td data-label="ชื่อ-สกุล" class="p-3 font-medium">'+escapeHtml(student.name||'-')+'</td>' +
+          '<td data-label="จำนวนที่ปฏิบัติงาน" class="p-3 text-center font-semibold text-indigo-800">'+days+' วัน</td>' +
+          '<td data-label="วิชาที่ลงเรียน" class="p-3">'+renderCourseBadge(student.enrolledSport)+'</td>' +
+          '<td data-label="สถานะการทำงานล่าสุด" class="p-3 text-center">'+latestHtml+'</td></tr>';
+      }).join('') || '<tr><td colspan="5" class="p-6 text-center text-sm text-slate-400">ไม่พบรายชื่อนักศึกษาในหน่วยงานของคุณ</td></tr>';
     }
 
     // ---------- 6. PROGRESS TAB (ADMIN & CHECKER) ----------
