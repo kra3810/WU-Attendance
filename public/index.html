@@ -341,6 +341,16 @@
         overflow-wrap: break-word;
       }
     }
+    /* Keep all student-directory fields and actions in a balanced two-column phone grid. */
+    @container data-table (width < 880px) {
+      table.wu-table-wide.responsive-records.db-student-directory-table tbody tr > td.wu-cell-actions {
+        grid-column: auto !important;
+        justify-content: flex-start;
+        padding-top: 0 !important;
+        margin-top: 0 !important;
+        border-top: 0 !important;
+      }
+    }
     /* Very narrow phones: single-column card cells so text never squishes */
     @container data-table (width < 340px) {
       table.responsive-records:not(#stuScoreTable):not(.db-student-directory-table) tbody tr {
@@ -8007,8 +8017,6 @@
             td.classList.add('wu-cell-check');
           } else if (label === 'จัดการ' || td.querySelector('button')) {
             td.classList.add('wu-cell-actions');
-          } else if (isDbStudentDirectory && label === 'วิชากีฬาที่ลงเรียน') {
-            td.classList.add('wu-cell-full');
           } else if (!isDbStudentDirectory && (
             /ชื่อ-สกุล|ชื่อหน่วยงาน|หน่วยงาน|คณะ|วิชากีฬา|วิชาที่ลงเรียน|รูปแบบวัน|ช่วงเวลา|ด้านคะแนนรายวัน|สถานะ/.test(label) ||
             td.querySelector('select, input[type="number"], details, .wu-score-reason')
