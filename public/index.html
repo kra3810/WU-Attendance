@@ -2055,6 +2055,34 @@
   #appShell.student-mode #logoutBtn{min-height:40px;white-space:nowrap}
 }
 </style>
+
+<style id="db-student-mobile-two-column">
+/* Mobile student directory: arrange each record's fields side-by-side in two columns. */
+@media (max-width: 640px) {
+  #db-students table.db-student-directory-table.responsive-records tbody tr {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    gap: 0 !important;
+    align-items: stretch;
+  }
+  #db-students table.db-student-directory-table.responsive-records tbody tr > td {
+    display: block !important;
+    min-width: 0 !important;
+    width: auto !important;
+    grid-column: auto !important;
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+  }
+  #db-students table.db-student-directory-table.responsive-records tbody tr > td.wu-cell-actions,
+  #db-students table.db-student-directory-table.responsive-records tbody tr > td.wu-cell-colspan {
+    grid-column: 1 / -1 !important;
+  }
+  #db-students table.db-student-directory-table.responsive-records tbody tr > td.wu-cell-actions > button {
+    width: auto !important;
+    min-width: 0;
+  }
+}
+</style>
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen antialiased selection:bg-purple-200 selection:text-purple-900">
 
