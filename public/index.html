@@ -4275,6 +4275,18 @@
       resetAdminModeSelections();
       adminEntryMode = 'time';
       customRanges = [];
+      // Apply role-based navigation visibility before revealing the app shell.
+      // This prevents restricted tabs from flashing while the first view loads.
+      const initialNav = document.getElementById('mainNavTabs');
+      initialNav?.querySelectorAll('.main-tab-btn').forEach(btn => {
+        const tabName = btn.dataset.tab;
+        const shouldHide = (tabName === 'work' && isChecker()) ||
+          (tabName === 'database' && !isAdmin()) ||
+          (tabName === 'alldata' && isUnitUser()) ||
+          (tabName === 'inbox' && !isAdmin() && !isChecker()) ||
+          (isUnitUser() && !['work', 'progress'].includes(tabName));
+        btn.classList.toggle('hidden', shouldHide);
+      });
       document.getElementById('loginView').classList.add('hidden');
       document.getElementById('appShell').classList.remove('hidden');
       initAppShell();
