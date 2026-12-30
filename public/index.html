@@ -2194,30 +2194,39 @@
 }
 </style>
 <style id="unit-header-actions-mobile-layout">
-/* Compact, balanced header action layout for sport/department accounts on phones. */
+/* Present sport/department header actions as one compact, evenly sized toolbar on phones. */
 @media (max-width: 480px) {
   #appShell > header #headerActions.unit-header-actions {
     width: 100%;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     align-items: stretch;
     justify-content: stretch;
-    gap: 8px;
+    gap: 6px;
     margin-left: 0;
   }
   #appShell #headerActions.unit-header-actions > button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     width: 100%;
     min-width: 0;
-    min-height: 42px;
-    padding: 9px 8px;
+    min-height: 44px;
+    padding: 7px 4px;
     text-align: center;
     white-space: normal;
-    line-height: 1.25;
-    border-radius: 12px;
+    overflow-wrap: anywhere;
+    font-size: clamp(10px, 2.8vw, 11.5px);
+    line-height: 1.2;
+    border-radius: 11px;
   }
   #appShell #headerActions.unit-header-actions > #logoutBtn {
-    grid-column: 1 / -1;
+    grid-column: auto;
     justify-self: stretch;
+  }
+  /* When the progress view hides two actions, let the remaining contact action use the full row. */
+  #appShell #headerActions.unit-header-actions:has(> #unitChangePassBtn.hidden) > #unitContactBtn {
+    grid-column: 1 / -1;
   }
 }
 </style>
