@@ -7242,41 +7242,44 @@
       return index;
     }
 
+    // Build lightweight search rows once; defer expensive work-plan rendering until a row is expanded.
+    let dbStudentDirectoryCache = null;
+    function buildDbStudentDirectoryCache() {
+      const unitIndex = buildStudentUnitCodesIndex();
+      const units = new Map(getAllUnits().map(unit => [unit.code, unit.name]));
+      return (state.students || []).map(student => {
+        const assigned = unitIndex.get(student.id);
+        const codes = assigned?.hasRows ? [...assigned.codes] : (student.unitCode ? [student.unitCode] : []);
+        const searchable = [student.id, student.name, student.firstName, student.lastName, student.faculty, student.phone, student.enrolledSport, ...codes, ...codes.map(code => units.get(code) || '')].filter(Boolean).join(' ').toLocaleLowerCase('th-TH');
+        return { student, codes, searchable, plan: null };
+      });
+    }
     function renderDbStudents() {
       const q = (document.getElementById('dbStuSearch')?.value || '').trim().toLocaleLowerCase('th-TH');
       const uf = document.getElementById('dbStuUnitFilter')?.value || 'ALL';
-      const unitIndex = buildStudentUnitCodesIndex();
-      const units = new Map(getAllUnits().map(unit => [unit.code, unit.name]));
-      const list = (state.students || []).map(student => {
-        const assigned = unitIndex.get(student.id);
-        const codes = assigned?.hasRows ? [...assigned.codes] : (student.unitCode ? [student.unitCode] : []);
-        const searchable = [student.id, student.name, student.firstName, student.lastName, student.faculty,
-          student.phone, student.enrolledSport, ...codes, ...codes.map(code => units.get(code) || '')]
-          .filter(Boolean).join(' ').toLocaleLowerCase('th-TH');
-        return { student, codes, searchable };
-      }).filter(item => (uf === 'ALL' || item.codes.includes(uf)) && (!q || item.searchable.includes(q)));
-
+      if (!dbStudentDirectoryCache || dbStudentDirectoryCache.length !== (state.students || []).length) dbStudentDirectoryCache = buildDbStudentDirectoryCache();
+      const list = dbStudentDirectoryCache.filter(item => (uf === 'ALL' || item.codes.includes(uf)) && (!q || item.searchable.includes(q)));
       const tbody = document.getElementById('dbStudentsTbody');
-      if (tbody) tbody.innerHTML = list.map(({student:s,codes}) => {
-        const plan = getStudentWorkPlan(s);
-        return `
-          <tr class="hover:bg-slate-50">
-            <td class="p-2.5">${renderStudentAssignedUnits(s,codes)}</td>
-            <td class="p-2.5 font-mono text-xs font-semibold">${escapeHtml(s.id)}</td>
-            <td class="p-2.5 font-medium">${escapeHtml(s.name || [s.firstName,s.lastName].filter(Boolean).join(' ') || '-')}</td>
-            <td class="p-2.5"><details class="text-xs"><summary class="cursor-pointer text-indigo-800 font-semibold">ดูด้านคะแนน ${Object.keys(plan).length} วัน</summary><div class="space-y-1 mt-1">${Object.entries(plan).map(([date,cat])=>`<div>${formatThaiDateShort(date)} • ${escapeHtml(cat)}</div>`).join('')}</div></details></td>
-            <td class="p-2.5">${renderCourseBadge(s.enrolledSport)}</td>
-            <td class="p-2.5"><div class="flex flex-wrap justify-end gap-1.5">
-              <button type="button" onclick="openEditStudentModal('${escapeHtml(s.id)}')" class="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-xs font-semibold text-amber-800">แก้ไข</button>
-              <button type="button" onclick="deleteStudent('${escapeHtml(s.id)}')" class="rounded-lg bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-700">ลบ</button>
-            </div></td>
-          </tr>`;
-      }).join('') || '<tr><td colspan="6" class="p-6 text-center text-slate-400">ไม่พบรายชื่อที่ตรงกับการค้นหาหรือหน่วยงานที่เลือก</td></tr>';
-
+      if (tbody) {
+        const html = [];
+        for (const item of list) {
+          const s = item.student, codes = item.codes;
+          const hasPlan = Boolean(s.workPlan && Object.keys(s.workPlan).length) || (state.studentAssignments || []).some(a => a.studentId === s.id && a.unitCode === s.unitCode && a.status !== 'cancelled');
+          html.push('<tr class="hover:bg-slate-50"><td class="p-2.5">' + renderStudentAssignedUnits(s,codes) + '</td><td class="p-2.5 font-mono text-xs font-semibold">' + escapeHtml(s.id) + '</td><td class="p-2.5 font-medium">' + escapeHtml(s.name || [s.firstName,s.lastName].filter(Boolean).join(' ') || '-') + '</td><td class="p-2.5"><details class="text-xs" ontoggle="if(this.open)renderDbStudentPlan(this,\'' + escapeHtml(s.id) + '\')"><summary class="cursor-pointer text-indigo-800 font-semibold">' + (hasPlan ? 'เปิดดูแผนคะแนน' : 'ยังไม่มีแผนคะแนน') + '</summary><div class="space-y-1 mt-1 text-slate-600">กดเพื่อโหลดแผนรายวัน</div></details></td><td class="p-2.5">' + renderCourseBadge(s.enrolledSport) + '</td><td class="p-2.5"><div class="flex flex-wrap justify-end gap-1.5"><button type="button" onclick="openEditStudentModal(\'' + escapeHtml(s.id) + '\')" class="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-xs font-semibold text-amber-800">แก้ไข</button><button type="button" onclick="deleteStudent(\'' + escapeHtml(s.id) + '\')" class="rounded-lg bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-700">ลบ</button></div></td></tr>');
+        }
+        tbody.innerHTML = html.join('') || '<tr><td colspan="6" class="p-6 text-center text-slate-400">ไม่พบรายชื่อที่ตรงกับการค้นหาหรือหน่วยงานที่เลือก</td></tr>';
+      }
       const count = document.getElementById('dbStudentResultCount');
       if (count) count.textContent = list.length.toLocaleString('th-TH') + ' จาก ' + (state.students || []).length.toLocaleString('th-TH') + ' รายชื่อ';
     }
-
+    function renderDbStudentPlan(details, studentId) {
+      if (!details?.open) return;
+      const item = dbStudentDirectoryCache?.find(row => row.student.id === studentId);
+      if (!item) return;
+      if (!item.plan) item.plan = getStudentWorkPlan(item.student);
+      const body = details.querySelector('div');
+      if (body) body.innerHTML = Object.entries(item.plan).map(([date,cat]) => '<div>' + formatThaiDateShort(date) + ' • ' + escapeHtml(cat) + '</div>').join('') || 'ไม่มีแผนคะแนนรายวัน';
+    }
     function addStudentManual() {
       const id = document.getElementById('addStuId').value.trim();
       const name = document.getElementById('addStuName').value.trim();
