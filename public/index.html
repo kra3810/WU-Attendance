@@ -2060,7 +2060,7 @@
 <style id="unit-students-mobile-two-column">
 /* Unit student list: show two student cards side-by-side on phones. */
 @media (max-width: 640px) {
-  #unitStudentsModal .wu-table-wrap:has(> table.unit-all-students-table) {
+  #unitStudentsModal .unit-all-students-wrap {
     overflow: visible !important;
     max-height: none !important;
     border: 0 !important;
@@ -2384,7 +2384,7 @@
       </div>
       <input id="unitAllStudentsSearch" aria-label="ค้นหารายชื่อนักศึกษาในหน่วยงาน" type="search" oninput="renderUnitAllStudents();" placeholder="ค้นหารหัสนักศึกษา หรือชื่อ-สกุล..."
         class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-purple-700 focus:outline-none" />
-      <div class="wu-table-wrap admin-directory-wrap rounded-2xl border border-slate-200">
+      <div class="wu-table-wrap admin-directory-wrap unit-all-students-wrap rounded-2xl border border-slate-200">
         <table class="admin-data-table unit-all-students-table w-full text-left text-xs sm:text-sm">
           <thead class="bg-slate-50 border-b border-slate-200 sticky top-0 z-10 shadow-sm">
             <tr>
