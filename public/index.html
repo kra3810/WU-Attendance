@@ -2047,7 +2047,6 @@
 #appShell.student-mode #userRoleBadge{display:none!important}
 #appShell.student-mode #headerActions{margin-left:auto;flex:0 0 auto}
 #appShell.student-mode #unitContactBtn,
-#appShell.student-mode #unitProgressBtn,
 #appShell.student-mode #unitChangePassBtn{display:none!important}
 @media(max-width:480px){
   #appShell.student-mode header>.mx-auto{align-items:flex-start}
@@ -2599,7 +2598,6 @@
         </div>
         <div id="headerActions" class="flex items-center gap-2">
           <button id="unitContactBtn" type="button" onclick="openContactLetter()" class="hidden rounded-xl bg-white/20 hover:bg-white/30 px-3.5 py-2 text-xs font-semibold transition">ติดต่อแอดมิน</button>
-          <button id="unitProgressBtn" type="button" onclick="openUnitProgress()" class="hidden rounded-xl bg-white/20 hover:bg-white/30 px-3.5 py-2 text-xs font-semibold transition">ความคืบหน้า</button>
           <button id="unitChangePassBtn" type="button" onclick="openChangePasswordModal()" class="hidden rounded-xl bg-amber-500/90 hover:bg-amber-600 px-3.5 py-2 text-xs font-semibold transition">เปลี่ยนรหัสผ่าน</button>
           <div id="userRoleBadge" class="shrink-0 rounded-xl bg-white/20 px-3 py-1.5 text-xs font-bold border border-white/20">ADMIN</div>
           <button id="logoutBtn" type="button" onclick="logout()" class="rounded-xl bg-rose-500/90 hover:bg-rose-600 px-3.5 py-2 text-xs font-semibold transition">ออกจากระบบ</button>
@@ -2608,7 +2606,7 @@
 
       <nav id="mainNavTabs" class="mx-auto max-w-7xl px-4 pb-2.5 flex gap-1.5 overflow-x-auto no-scrollbar">
         <button type="button" data-tab="work" onclick="switchTab('work')" class="main-tab-btn shrink-0 rounded-xl px-4 py-2 text-xs sm:text-sm font-semibold transition"><span class="wu-university-emblem wu-nav-emblem" aria-hidden="true"></span>ลงเวลาปฏิบัติงาน</button>
-        <button type="button" data-tab="progress" onclick="switchTab('progress')" class="main-tab-btn shrink-0 rounded-xl px-4 py-2 text-xs sm:text-sm font-semibold transition"><svg class="wu-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16v-4m5 4V7m5 9V4"/></svg>ความคืบหน้า</button>
+        <button type="button" data-tab="progress" onclick="openProgressNavigation()" class="main-tab-btn shrink-0 rounded-xl px-4 py-2 text-xs sm:text-sm font-semibold transition"><svg class="wu-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16v-4m5 4V7m5 9V4"/></svg>ความคืบหน้า</button>
         <button type="button" data-tab="alldata" onclick="switchTab('alldata')" class="main-tab-btn shrink-0 rounded-xl px-4 py-2 text-xs sm:text-sm font-semibold transition"><svg class="wu-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8m-8 4h8m-8 4h5"/></svg>ข้อมูลทั้งหมด</button>
         <button type="button" data-tab="inbox" onclick="switchTab('inbox')" class="main-tab-btn hidden shrink-0 rounded-xl px-4 py-2 text-xs sm:text-sm font-semibold transition">จดหมายติดต่อ</button>
         <button type="button" data-tab="database" onclick="switchTab('database')" class="main-tab-btn shrink-0 rounded-xl px-4 py-2 text-xs sm:text-sm font-semibold transition"><svg class="wu-nav-icon" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 4 16 4 16 0V6M4 12v6c0 4 16 4 16 0v-6"/></svg>ฐานข้อมูลและการตั้งค่า</button>
@@ -4229,19 +4227,17 @@
       const roleBadge = document.getElementById('userRoleBadge');
       const headerSub = document.getElementById('headerUserText');
       const nav = document.getElementById('mainNavTabs');
-      const unitProgBtn = document.getElementById('unitProgressBtn');
       const unitPassBtn = document.getElementById('unitChangePassBtn');
       const logoutBtn = document.getElementById('logoutBtn');
       document.getElementById('headerActions').classList.toggle('unit-header-actions', isUnitUser());
       document.getElementById('unitContactBtn').classList.toggle('hidden', !isUnitUser());
-      unitProgBtn.classList.toggle('hidden', !isUnitUser());
       unitPassBtn.classList.toggle('hidden', !isUnitUser());
       if (logoutBtn) logoutBtn.classList.remove('hidden');
 
       if (isUnitUser()) {
         roleBadge.classList.add('hidden');
         headerSub.classList.add('hidden');
-        nav.classList.add('hidden');
+        nav.classList.remove('hidden');
         refreshUnitSwitcher();
         switchTab('work');
         return;
@@ -4311,15 +4307,14 @@
       // Hide Change Password & Logout on #tab-unitprogress for Sport/Dept users; show them again on other tabs
       if (isUnitUser()) {
         const onUnitProgress = tab === 'unitprogress';
-        document.getElementById('unitProgressBtn')?.classList.remove('hidden');
         document.getElementById('unitChangePassBtn')?.classList.toggle('hidden', onUnitProgress);
         document.getElementById('logoutBtn')?.classList.toggle('hidden', onUnitProgress);
       }
 
       document.querySelectorAll('.main-tab-btn').forEach(btn => {
         const t = btn.dataset.tab;
-        const hidden = (t === 'work' && isChecker()) || (t === 'database' && !isAdmin()) || (t === 'alldata' && isUnitUser()) || (t === 'inbox' && !isAdmin() && !isChecker());
-        const active = t === tab;
+        const hidden = (t === 'work' && isChecker()) || (t === 'database' && !isAdmin()) || (t === 'alldata' && isUnitUser()) || (t === 'inbox' && !isAdmin() && !isChecker()) || (isUnitUser() && !['work', 'progress'].includes(t));
+        const active = t === tab || (isUnitUser() && t === 'progress' && tab === 'unitprogress');
         if (active) btn.setAttribute('aria-current', 'page'); else btn.removeAttribute('aria-current');
         btn.className = `main-tab-btn shrink-0 rounded-xl px-4 py-2 text-xs sm:text-sm font-semibold transition ${hidden ? 'hidden ' : ''}${active ? 'bg-white text-purple-900 shadow' : 'bg-white/10 text-white hover:bg-white/20'}`;
       });
@@ -5312,6 +5307,10 @@
 
     // ---------- UNIT PROGRESS (SPORT/DEPT) ----------
     function openUnitProgress() { if (!isUnitUser()) return; unitProgressDate = ''; switchTab('unitprogress'); }
+    function openProgressNavigation() {
+      if (isUnitUser()) return openUnitProgress();
+      return switchTab('progress');
+    }
     function selectUnitProgressDate(date) { if (!isUnitUser() || !isIsoDate(date)) return; unitProgressDate = date; renderUnitProgress(); }
     function openUnitStudentsModal() {
       if (!isUnitUser()) return;
