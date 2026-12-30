@@ -2302,17 +2302,22 @@
           <p id="contactLetterSender" class="text-xs text-slate-600 mt-1"></p></div>
         <button type="button" onclick="closeContactLetter()" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-semibold">ปิด</button>
       </div>
-      <section id="contactAdminInfo" class="rounded-2xl border border-indigo-100 bg-indigo-50/70 p-4 space-y-3">
-        <h3 id="contactAdminTitle" class="text-base font-bold text-slate-900">ช่องทางติดต่อแอดมิน</h3>
-        <p id="contactAdminDetails" class="hidden whitespace-pre-line text-sm leading-relaxed text-slate-700"></p>
-        <div id="contactAdminPhoneRow" class="rounded-xl border border-indigo-100 bg-white/80 px-3 py-3">
-          <p class="text-[11px] font-semibold text-slate-500">เบอร์ติดต่อ</p>
-          <a id="contactAdminPhone" class="mt-1 hidden break-all text-base font-bold text-indigo-700 underline decoration-indigo-300 underline-offset-2"></a>
-          <p id="contactAdminPhoneEmpty" class="mt-1 text-sm text-slate-500">ยังไม่ได้ระบุเบอร์ติดต่อ</p>
+      <section class="rounded-2xl border border-indigo-100 bg-indigo-50/70 p-4 space-y-3">
+        <div>
+          <h3 class="text-sm font-bold text-slate-900">ข้อมูลสำหรับให้แอดมินติดต่อกลับ</h3>
+          <p class="mt-1 text-xs leading-relaxed text-slate-600">กรอกเบอร์โทรศัพท์และรายละเอียดการติดต่อของคุณ ไม่ต้องกรอกชื่อ ระบบจะแสดงชื่อและรหัสจากบัญชีที่เข้าสู่ระบบให้อัตโนมัติ</p>
         </div>
+        <label for="senderContactPhone" class="block space-y-1.5">
+          <span class="text-xs font-semibold text-slate-700">เบอร์โทรศัพท์ของคุณ</span>
+          <input id="senderContactPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" placeholder="กรอกเบอร์ที่แอดมินสามารถติดต่อกลับได้" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm" oninput="saveContactLetterDraft()" />
+        </label>
+        <label for="senderContactDetails" class="block space-y-1.5">
+          <span class="text-xs font-semibold text-slate-700">รายละเอียดการติดต่อเพิ่มเติม</span>
+          <textarea id="senderContactDetails" rows="2" maxlength="500" placeholder="เช่น ช่วงเวลาที่สะดวก หรือช่องทางที่สะดวกให้ติดต่อกลับ" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm" oninput="saveContactLetterDraft()"></textarea>
+        </label>
       </section>
       <label for="studentLetterText" class="block text-xs font-semibold text-slate-700">ข้อความถึงแอดมิน</label>
-      <textarea id="studentLetterText" rows="7" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" placeholder="พิมพ์คำถามหรือแจ้งปัญหาที่นี่" oninput="saveContactLetterDraft()"></textarea>
+      <textarea id="studentLetterText" rows="5" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" placeholder="พิมพ์คำถามหรือแจ้งปัญหาที่นี่" oninput="saveContactLetterDraft()"></textarea>
       <p id="studentLetterStatus" role="status" class="text-xs text-slate-600"></p>
       <div class="flex justify-end">
         <button id="sendStudentLetterBtn" type="button" onclick="sendContactLetter()" class="rounded-xl bg-purple-700 hover:bg-purple-800 px-5 py-2 text-sm font-semibold text-white">ส่งข้อความ</button>
@@ -3678,31 +3683,6 @@
                 <button type="button" onclick="saveDefaultSlots()" class="rounded-xl bg-purple-700 hover:bg-purple-800 text-white px-5 py-2 text-xs sm:text-sm font-semibold shadow">บันทึกช่วงเวลาหลัก</button>
               </div>
             </div>
-            <div class="rounded-2xl border border-indigo-100 bg-white p-4 sm:p-5 space-y-4">
-              <div>
-                <h3 class="text-sm sm:text-base font-bold text-slate-900">ข้อมูลติดต่อแอดมิน</h3>
-                <p class="mt-1 text-xs leading-relaxed text-slate-500">กรอกหัวข้อ รายละเอียด และเบอร์ที่ต้องการให้แสดงในหน้าติดต่อแอดมิน ผู้ดูแลกำหนดข้อมูลเองได้ และไม่ต้องระบุชื่อบุคคล</p>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <label class="block min-w-0 space-y-1.5">
-                  <span class="text-xs font-semibold text-slate-700">หัวข้อหลัก</span>
-                  <input id="contactAdminTitleInput" type="text" maxlength="120" placeholder="เช่น ช่องทางติดต่อสอบถาม" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-indigo-500 focus:outline-none" />
-                </label>
-                <label class="block min-w-0 space-y-1.5 rounded-xl border border-indigo-100 bg-indigo-50/60 p-3">
-                  <span class="text-xs font-bold text-slate-800">เบอร์ติดต่อแอดมิน</span>
-                  <input id="contactAdminPhoneInput" type="tel" inputmode="tel" maxlength="30" autocomplete="tel" placeholder="กรอกหมายเลขโทรศัพท์ที่ต้องการให้ติดต่อ" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-indigo-500 focus:outline-none" />
-                  <span class="text-[11px] leading-relaxed text-slate-500">เมื่อบันทึกแล้ว เบอร์นี้จะแสดงในหน้าติดต่อแอดมินและกดเพื่อโทรออกได้</span>
-                </label>
-                <label class="block min-w-0 space-y-1.5 sm:col-span-2">
-                  <span class="text-xs font-semibold text-slate-700">รายละเอียด</span>
-                  <textarea id="contactAdminDetailsInput" rows="3" maxlength="1000" placeholder="ระบุรายละเอียดหรือช่วงเวลาที่สะดวกให้ติดต่อ" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-indigo-500 focus:outline-none"></textarea>
-                </label>
-              </div>
-              <div class="flex flex-wrap items-center justify-between gap-3">
-                <p class="text-[11px] text-slate-500">ข้อมูลจะแสดงให้ผู้ใช้เห็นในหน้าติดต่อแอดมินหลังบันทึก</p>
-                <button type="button" onclick="saveContactAdminSettings()" class="rounded-xl bg-indigo-700 hover:bg-indigo-800 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-sm">บันทึกข้อมูลติดต่อ</button>
-              </div>
-            </div>
           </div>
         </div>
       </section>
@@ -4126,7 +4106,7 @@
         { id: 's3', label: 'ช่วงที่ 3', start: '17:00', end: '22:00' }
       ];
 
-      const settings = { dailyMax: 15, categoryCaps: [...DEFAULT_CAPS], contactAdmin: { title: '', details: '', phone: '' } };
+
       const unitSchedules = {};
       const dailyNotes = {
         G01: { '2027-01-19': 'รวมพลหน้าสนามกีฬากลาง เวลา 06:45 น. แต่งกายด้วยเสื้อสตาฟสีม่วง' },
@@ -4188,17 +4168,7 @@
           if (!Array.isArray(state.settings.categoryCaps) || state.settings.categoryCaps.length !== 5) {
             state.settings.categoryCaps = [...DEFAULT_CAPS];
           }
-          const savedContactAdmin = state.settings.contactAdmin && typeof state.settings.contactAdmin === 'object'
-            ? state.settings.contactAdmin : {};
-          state.settings = {
-            dailyMax: state.settings.dailyMax,
-            categoryCaps: state.settings.categoryCaps,
-            contactAdmin: {
-              title: String(savedContactAdmin.title || ''),
-              details: String(savedContactAdmin.details || ''),
-              phone: String(savedContactAdmin.phone || '')
-            }
-          };
+
           return;
         } catch (error) {}
       }
@@ -4534,43 +4504,24 @@
       }
       return null;
     }
-    function renderContactAdminInfo() {
-      const title = document.getElementById('contactAdminTitle');
-      const details = document.getElementById('contactAdminDetails');
-      const phoneLink = document.getElementById('contactAdminPhone');
-      const phoneEmpty = document.getElementById('contactAdminPhoneEmpty');
-      if (!title || !details || !phoneLink || !phoneEmpty) return;
-
-      const contact = state.settings?.contactAdmin || {};
-      const heading = String(contact.title || '').trim() || 'ช่องทางติดต่อแอดมิน';
-      const description = String(contact.details || '').trim();
-      const phone = String(contact.phone || '').trim();
-      const dialablePhone = phone.replace(/[^\d+]/g, '');
-
-      title.textContent = heading;
-      details.textContent = description;
-      details.classList.toggle('hidden', !description);
-      phoneLink.textContent = phone;
-      phoneLink.classList.toggle('hidden', !phone);
-      phoneEmpty.classList.toggle('hidden', Boolean(phone));
-      if (/^\+?\d{6,15}$/.test(dialablePhone)) {
-        phoneLink.href = 'tel:' + dialablePhone;
-        phoneLink.classList.remove('pointer-events-none', 'no-underline');
-      } else {
-        phoneLink.removeAttribute('href');
-        phoneLink.classList.add('pointer-events-none', 'no-underline');
-      }
-    }
-
     function openContactLetter() {
       const sender = getContactSender();
       if (!sender) return showToast('ไม่พบข้อมูลผู้ส่ง', 'error');
       activeContactSender = sender;
-      renderContactAdminInfo();
       document.getElementById('contactLetterSender').textContent = sender.studentId
         ? sender.studentName + ' · ' + sender.studentId + ' · ' + sender.unitType + ' ' + sender.unitCode
         : sender.unitType + ' ' + sender.unitCode;
-      document.getElementById('studentLetterText').value = safeGetStorage(letterDraftKey(sender.draftId)) || '';
+      let draft = {};
+      const savedDraft = safeGetStorage(letterDraftKey(sender.draftId));
+      if (savedDraft) {
+        try {
+          const parsed = JSON.parse(savedDraft);
+          draft = parsed && typeof parsed === 'object' ? parsed : { message: savedDraft };
+        } catch (error) { draft = { message: savedDraft }; }
+      }
+      document.getElementById('senderContactPhone').value = String(draft.phone || '');
+      document.getElementById('senderContactDetails').value = String(draft.contactDetails || '');
+      document.getElementById('studentLetterText').value = String(draft.message || '');
       document.getElementById('studentLetterStatus').textContent = usesLetterSheet()
         ? 'เมื่อส่งสำเร็จ จดหมายจะถูกบันทึกลง Google Sheets'
         : window.sharedOfflineCopy ? 'จดหมายในสำเนานี้เก็บในเบราว์เซอร์เท่านั้น' : 'จดหมายจะถูกส่งไปยังฐานข้อมูลกลางเมื่อเชื่อมต่อสำเร็จ';
@@ -4580,10 +4531,14 @@
     function saveContactLetterDraft() {
       const sender = activeContactSender;
       if (!sender) return;
-      const text = document.getElementById('studentLetterText').value;
+      const draft = {
+        phone: document.getElementById('senderContactPhone').value.trim(),
+        contactDetails: document.getElementById('senderContactDetails').value.trim(),
+        message: document.getElementById('studentLetterText').value
+      };
       clearTimeout(letterDraftTimers.get(sender.draftId));
       letterDraftTimers.set(sender.draftId, setTimeout(() => {
-        const saved = safeSetStorage(letterDraftKey(sender.draftId), text);
+        const saved = safeSetStorage(letterDraftKey(sender.draftId), JSON.stringify(draft));
         letterDraftTimers.delete(sender.draftId);
         if (!saved && activeContactSender?.key === sender.key) {
           document.getElementById('studentLetterStatus').textContent = 'เก็บฉบับร่างในเบราว์เซอร์ไม่ได้ กรุณาเปิดหน้านี้ไว้จนส่งสำเร็จ';
@@ -4596,7 +4551,11 @@
       if (sender) {
         clearTimeout(letterDraftTimers.get(sender.draftId));
         letterDraftTimers.delete(sender.draftId);
-        if (persist) safeSetStorage(letterDraftKey(sender.draftId), document.getElementById('studentLetterText').value);
+        if (persist) safeSetStorage(letterDraftKey(sender.draftId), JSON.stringify({
+          phone: document.getElementById('senderContactPhone').value.trim(),
+          contactDetails: document.getElementById('senderContactDetails').value.trim(),
+          message: document.getElementById('studentLetterText').value
+        }));
       }
       document.getElementById('contactLetterDialog').close();
       activeContactSender = null;
@@ -4620,13 +4579,24 @@
       const status = document.getElementById('studentLetterStatus');
       const button = document.getElementById('sendStudentLetterBtn');
       const message = field.value;
+      const phone = document.getElementById('senderContactPhone').value.trim();
+      const contactDetails = document.getElementById('senderContactDetails').value.trim();
+      const dialablePhone = phone.replace(/[^\d+]/g, '');
+      if (phone && !/^\+?\d{6,15}$/.test(dialablePhone)) {
+        status.textContent = 'กรุณาตรวจสอบรูปแบบเบอร์โทรศัพท์อีกครั้ง'; return;
+      }
       if (!message.trim()) { status.textContent = 'กรุณาพิมพ์ข้อความก่อนส่ง'; return; }
+      const payloadKey = JSON.stringify({ message, phone, contactDetails });
       const pending = pendingLetterIds.get(sender.key);
-      const id = pending?.message === message ? pending.id : makeLetterId();
-      pendingLetterIds.set(sender.key, { id, message });
+      const id = pending?.payloadKey === payloadKey ? pending.id : makeLetterId();
+      pendingLetterIds.set(sender.key, { id, payloadKey });
       const letter = { id, sentAt: new Date().toISOString(), unitCode: sender.unitCode,
-        unitType: sender.unitType, studentId: sender.studentId, studentName: sender.studentName, message };
-      contactSending = true; button.disabled = true; field.disabled = true; status.textContent = 'กำลังบันทึกจดหมาย...';
+        unitType: sender.unitType, studentId: sender.studentId, studentName: sender.studentName,
+        phone, contactDetails, message };
+      contactSending = true; button.disabled = true;
+      document.getElementById('senderContactPhone').disabled = true;
+      document.getElementById('senderContactDetails').disabled = true;
+      field.disabled = true; status.textContent = 'กำลังบันทึกข้อความ...';
       try {
         if (usesLetterSheet()) {
           await callLetterService('storeStudentLetter', letter);
@@ -4643,18 +4613,24 @@
         }
         safeRemoveStorage(letterDraftKey(sender.draftId)); pendingLetterIds.delete(sender.key);
         field.value = '';
+        document.getElementById('senderContactPhone').value = '';
+        document.getElementById('senderContactDetails').value = '';
         contactSending = false; closeContactLetter(false);
         showToast(usesLetterSheet() ? 'ส่งและบันทึกข้อความลงชีตเรียบร้อย' : window.sharedOfflineCopy
           ? 'บันทึกจดหมายในสำเนาออฟไลน์แล้ว' : 'ส่งและบันทึกจดหมายกลางเรียบร้อย');
       } catch (error) {
         status.textContent = 'ส่งไม่สำเร็จ ข้อความยังอยู่ในช่อง กรุณาลองใหม่ • ' + error.message;
-        safeSetStorage(letterDraftKey(sender.draftId), message);
+        safeSetStorage(letterDraftKey(sender.draftId), JSON.stringify({ phone, contactDetails, message }));
       } finally {
-        contactSending = false; button.disabled = false; field.disabled = false;
+        contactSending = false; button.disabled = false;
+        document.getElementById('senderContactPhone').disabled = false;
+        document.getElementById('senderContactDetails').disabled = false;
+        field.disabled = false;
       }
     }
     function letterMatches(letter, query) {
-      return !query || [letter.unitCode, letter.unitType, letter.studentId, letter.studentName, letter.message]
+      return !query || [letter.unitCode, letter.unitType, letter.studentId, letter.studentName,
+        letter.phone, letter.contactDetails, letter.message]
         .some(v => String(v || '').toLowerCase().includes(query));
     }
     async function fetchLetterPage(offset, query) {
@@ -4678,7 +4654,10 @@
           '<div class="text-xs text-slate-600">' + escapeHtml(l.unitType) + ' ' + escapeHtml(l.unitCode) +
           ' · ' + escapeHtml(formatLetterTime(l.sentAt)) + '</div>' +
           '<div class="text-xs text-slate-700 break-words">' + escapeHtml(preview) + (Array.from(String(l.message || '')).length > 120 ? '…' : '') + '</div></summary>' +
-          '<div class="mt-3 border-t border-slate-200 pt-3 text-sm whitespace-pre-wrap break-words">' + escapeHtml(l.message) + '</div></details>';
+          '<div class="mt-3 border-t border-slate-200 pt-3 space-y-2 text-sm">' +
+          (l.phone ? '<p><span class="font-semibold text-slate-600">เบอร์ติดต่อกลับ: </span><a class="font-semibold text-indigo-700 underline" href="tel:' + escapeHtml(String(l.phone).replace(/[^\d+]/g, '')) + '">' + escapeHtml(l.phone) + '</a></p>' : '') +
+          (l.contactDetails ? '<p class="whitespace-pre-wrap break-words"><span class="font-semibold text-slate-600">รายละเอียดการติดต่อ: </span>' + escapeHtml(l.contactDetails) + '</p>' : '') +
+          '<p class="whitespace-pre-wrap break-words"><span class="font-semibold text-slate-600">ข้อความ: </span>' + escapeHtml(l.message) + '</p></div></details>';
       }).join('') || '<p class="text-sm text-slate-500">ยังไม่มีจดหมายที่ตรงกับเงื่อนไข</p>';
     }
     async function loadStudentInbox(more = false) {
@@ -4723,8 +4702,8 @@
         } while (offset !== null);
         if (!rows.length) { status.textContent = 'ไม่มีจดหมายสำหรับส่งออก'; return; }
         downloadCsvFile('student-letters-' + new Date().toISOString().slice(0, 10) + '.csv', [
-          ['เวลาส่ง', 'รหัสหน่วยงาน', 'ประเภทหน่วยงาน', 'รหัสนักศึกษา', 'ชื่อสกุล', 'ข้อความ'],
-          ...rows.map(l => [l.sentAt, l.unitCode, l.unitType, l.studentId, l.studentName, l.message])
+          ['เวลาส่ง', 'รหัสหน่วยงาน', 'ประเภทหน่วยงาน', 'รหัสนักศึกษา', 'ชื่อสกุล', 'เบอร์ติดต่อกลับ', 'รายละเอียดการติดต่อ', 'ข้อความ'],
+          ...rows.map(l => [l.sentAt, l.unitCode, l.unitType, l.studentId, l.studentName, l.phone || '', l.contactDetails || '', l.message])
         ]);
         status.textContent = 'เตรียม CSV ' + rows.length + ' จดหมายเรียบร้อย';
       } catch (error) { status.textContent = 'ส่งออกไม่สำเร็จ • ' + error.message; }
@@ -6013,7 +5992,6 @@
       renderDbStudents();
       renderDefaultSlotsEditor();
       renderSystemSettingsForm();
-      renderContactAdminSettingsForm();
       renderEventAdminForms();
     }
 
@@ -7786,33 +7764,6 @@
       const legacyDailyMax = document.getElementById('setDailyMax');
       if (legacyDailyMax) legacyDailyMax.value = state.settings?.dailyMax ?? 15;
       if (capsEditor || legacyDailyMax) applyDraftGroup('settings');
-    }
-
-    function renderContactAdminSettingsForm() {
-      const contact = state.settings?.contactAdmin || {};
-      const title = document.getElementById('contactAdminTitleInput');
-      const details = document.getElementById('contactAdminDetailsInput');
-      const phone = document.getElementById('contactAdminPhoneInput');
-      if (title) title.value = String(contact.title || '');
-      if (details) details.value = String(contact.details || '');
-      if (phone) phone.value = String(contact.phone || '');
-    }
-
-    function saveContactAdminSettings() {
-      const title = document.getElementById('contactAdminTitleInput')?.value.trim() || '';
-      const details = document.getElementById('contactAdminDetailsInput')?.value.trim() || '';
-      const phone = document.getElementById('contactAdminPhoneInput')?.value.trim() || '';
-      const dialablePhone = phone.replace(/[^\d+]/g, '');
-      if (phone && !/^\+?\d{6,15}$/.test(dialablePhone))
-        return showToast('กรุณาตรวจสอบรูปแบบเบอร์ติดต่ออีกครั้ง', 'error');
-
-      state.settings = {
-        ...(state.settings || {}),
-        contactAdmin: { title, details, phone }
-      };
-      saveState();
-      renderContactAdminInfo();
-      showToast('บันทึกข้อมูลติดต่อแอดมินแล้ว');
     }
 
     function saveSystemSettings() {
