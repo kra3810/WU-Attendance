@@ -33,6 +33,7 @@ function setSharedBaseline(data, snapshotRevision, history = []) {
 function stripLogsForComparison(data) {
   const copy = sharedClone(data || {});
   copy.logs = [];
+  if (sharedLazyCollections.has('plannedActivities')) copy.plannedActivities = [];
   return copy;
 }
 
@@ -369,10 +370,13 @@ async function flushShared() {
           sharedPending = true;
         }
       } else {
+        const preserveCollections = sharedLazyCollections.has('plannedActivities')
+          ? ['plannedActivities'] : [];
         const result = await sharedRequest('POST', {
           baseRevision: sharedSnapshotRevision,
           data: sent,
-          history
+          history,
+          preserveCollections
         });
         if (result.conflict) {
           sharedConflict = true; sharedPending = true; persistSharedPending();
@@ -449,6 +453,9 @@ async function pollShared() {
     businessHistory = mergeBusinessHistory(businessHistory, remote.history);
     setSharedBaseline(remote.data, sharedSnapshotRevision, businessHistory);
     persistBusinessHistory(); cacheSharedData(state); lastBusinessSnapshot = snapshotBusinessRecords();
+    if (currentUser?.role === 'student') await ensureSharedPlannedActivities('student');
+    else if (currentUser && ['admin', 'sport', 'dept'].includes(currentUser.role))
+      await ensureSharedPlannedActivitiesForWorkScope(getWorkScopeUnits());
     refreshSharedView(); sharedStatus('อัปเดตข้อมูลกลางแล้ว · รุ่นข้อมูล ' + sharedRevision);
   } catch { sharedStatus('ติดต่อข้อมูลกลางไม่ได้ จะลองใหม่อัตโนมัติ'); }
   finally { sharedPolling = false; }
