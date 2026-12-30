@@ -2193,6 +2193,34 @@
   top: auto !important;
 }
 </style>
+<style id="unit-header-actions-mobile-layout">
+/* Compact, balanced header action layout for sport/department accounts on phones. */
+@media (max-width: 480px) {
+  #appShell > header #headerActions.unit-header-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch;
+    justify-content: stretch;
+    gap: 8px;
+    margin-left: 0;
+  }
+  #appShell #headerActions.unit-header-actions > button {
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    padding: 9px 8px;
+    text-align: center;
+    white-space: normal;
+    line-height: 1.25;
+    border-radius: 12px;
+  }
+  #appShell #headerActions.unit-header-actions > #logoutBtn {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+  }
+}
+</style>
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen antialiased selection:bg-purple-200 selection:text-purple-900">
 
