@@ -129,10 +129,15 @@ async function fetchPlannedActivities(params) {
   return result;
 }
 async function ensureSharedPlannedActivities(scope = 'all', unitCode = '') {
-  if (!globalThis.WU_SERVER_AUTH_REQUIRED || currentUser?.role !== 'admin') return true;
+  if (!globalThis.WU_SERVER_AUTH_REQUIRED ||
+      !['admin', 'sport', 'dept', 'student'].includes(currentUser?.role)) return true;
   if (!sharedLazyCollections.has('plannedActivities')) return true;
-  const normalizedUnit = String(unitCode || '').trim().toUpperCase();
-  const requestedScope = scope === 'unit' ? 'unit:' + normalizedUnit : 'all';
+  const normalizedUnit = String(unitCode || currentUser?.code || '').trim().toUpperCase();
+  const studentId = String(currentUser?.studentId || currentUser?.code || '').trim();
+  const requestedScope = scope === 'student' ? 'student:' + studentId
+    : scope === 'unit' ? 'unit:' + normalizedUnit : 'all';
+  if (scope === 'all' && currentUser.role !== 'admin')
+    throw new Error('บัญชีนี้โหลดแผนทั้งหมดไม่ได้');
   if (requestedScope === sharedPlannedActivitiesScope) return true;
 
   if (sharedPending && !sharedConflict) {
@@ -152,7 +157,9 @@ async function ensureSharedPlannedActivities(scope = 'all', unitCode = '') {
   const task = (async () => {
     const params = scope === 'unit'
       ? { revision: String(revision), unitCode: normalizedUnit }
-      : { revision: String(revision), all: '1' };
+      : scope === 'student'
+        ? { revision: String(revision), studentId }
+        : { revision: String(revision), all: '1' };
     const result = await fetchPlannedActivities(params);
     if (Number(result.snapshotRevision) !== sharedSnapshotRevision) {
       throw new Error('รุ่นข้อมูลแผนกิจกรรมไม่ตรงกับข้อมูลหลัก กรุณาโหลดหน้าใหม่');
@@ -177,6 +184,9 @@ async function ensureSharedPlannedActivities(scope = 'all', unitCode = '') {
 }
 async function ensureSharedPlannedActivitiesForWorkScope(unitCodes) {
   const codes = [...new Set((unitCodes || []).filter(Boolean))];
+  if (currentUser?.role === 'student') return ensureSharedPlannedActivities('student');
+  if (currentUser && ['sport', 'dept'].includes(currentUser.role))
+    return ensureSharedPlannedActivities('unit', currentUser.code);
   if (codes.length === 1) return ensureSharedPlannedActivities('unit', codes[0]);
   return ensureSharedPlannedActivities('all');
 }
@@ -241,6 +251,14 @@ async function startSharedApp() {
         const auth = authResponse.ok ? await authResponse.json() : null;
         if (auth?.authenticated && auth.user && typeof globalThis.applyAuthenticatedUser === 'function') {
           globalThis.applyAuthenticatedUser(auth.user);
+          if (auth.user.role === 'student') {
+            try {
+              await ensureSharedPlannedActivities('student');
+              refreshSharedView();
+            } catch {
+              sharedStatus('โหลดแผนของนักศึกษาไม่สำเร็จ กรุณาโหลดหน้าใหม่', 'offline');
+            }
+          }
           sharedStatus('เข้าสู่ระบบแล้ว · จำกัดสิทธิ์ตามบัญชี');
         } else {
           sharedStatus('กรุณาเข้าสู่ระบบเพื่อดูข้อมูลที่ได้รับอนุญาต');
