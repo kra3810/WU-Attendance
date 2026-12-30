@@ -190,6 +190,75 @@ async function readLatest() {
   const rows = await resourceRows("state_revisions", "?select=revision,payload,history&order=revision.desc&limit=1");
   return unpack(rows[0]);
 }
+const STATE_CORE_KEYS = [
+  "event", "sports", "depts", "students", "logs", "letters", "defaultSlots",
+  "settings", "unitSchedules", "dailyNotes", "studentAssignments", "staffingTargets",
+  "unitBenefits", "scheduleEntries", "eventCalendar", "meritCategories", "importIssues"
+];
+async function readLatestCore() {
+  const projection = STATE_CORE_KEYS.map(key => key + ":payload->" + key).join(",");
+  const rows = await resourceRows(
+    "state_revisions",
+    "?select=revision,history," + projection + "&order=revision.desc&limit=1"
+  );
+  const row = rows[0];
+  if (!row) return { revision: 0, data: emptyState(), history: [] };
+  const data = emptyState();
+  for (const key of STATE_CORE_KEYS) {
+    if (row[key] !== undefined && row[key] !== null) data[key] = row[key];
+  }
+  return {
+    revision: Number(row.revision),
+    data,
+    history: Array.isArray(row.history) ? row.history : []
+  };
+}
+async function readPlannedActivitiesAtRevision(revision) {
+  const rows = await resourceRows(
+    "state_revisions",
+    "?select=revision,activities:payload->plannedActivities&revision=eq." +
+      encodeURIComponent(revision) + "&limit=1"
+  );
+  return rows.length && Array.isArray(rows[0].activities) ? rows[0].activities : null;
+}
+async function readUnitPlannedActivities(eventId, unitCode) {
+  const selected = [
+    "id", "event_id", "assignment_id", "student_id", "unit_code", "work_date",
+    "activity_type", "merit_category", "merit_category_code", "planned_points",
+    "expected_hours", "raw_value", "source_workbook", "source_sheet", "source_row",
+    "source_column", "status"
+  ].join(",");
+  const all = [];
+  const size = 1000;
+  for (let offset = 0; ; offset += size) {
+    const query = "?select=" + selected +
+      "&event_id=eq." + encodeURIComponent(eventId) +
+      "&unit_code=eq." + encodeURIComponent(unitCode) +
+      "&order=work_date.asc,id.asc&limit=" + size + "&offset=" + offset;
+    const rows = await resourceRows("assignment_activity_selections", query);
+    all.push(...rows.map(row => ({
+      id: row.id,
+      eventId: row.event_id,
+      assignmentId: row.assignment_id,
+      studentId: row.student_id,
+      unitCode: row.unit_code,
+      workDate: row.work_date,
+      activityType: row.activity_type,
+      meritCategory: row.merit_category,
+      meritCategoryCode: row.merit_category_code,
+      plannedPoints: row.planned_points === null ? null : Number(row.planned_points),
+      expectedHours: row.expected_hours === null ? null : Number(row.expected_hours),
+      rawValue: row.raw_value || "",
+      sourceWorkbook: row.source_workbook || "",
+      sourceSheet: row.source_sheet || "",
+      sourceRow: row.source_row === null ? null : Number(row.source_row),
+      sourceColumn: row.source_column || "",
+      status: row.status || "planned"
+    })));
+    if (rows.length < size) break;
+  }
+  return all;
+}
 async function readRevision(revision) {
   const rows = await resourceRows("state_revisions",
     "?select=revision,payload,history&revision=eq." + encodeURIComponent(revision) + "&limit=1");
@@ -226,8 +295,8 @@ async function readSyncHistory() {
   const rows = await resourceRows("app_sync_history", "?select=payload&order=event_at.desc&limit=500");
   return rows.map(row => row.payload).filter(Boolean);
 }
-async function getCurrentAppState() {
-  const latest = await readLatest();
+async function getCurrentAppState({ includePlannedActivities = true } = {}) {
+  const latest = includePlannedActivities ? await readLatest() : await readLatestCore();
   const data = latest.data ? clone(latest.data) : emptyState();
   const [logs, revision, history] = await Promise.all([
     readAttendanceLogs(), readSyncRevision(), readSyncHistory()
@@ -235,7 +304,8 @@ async function getCurrentAppState() {
   data.logs = logs;
   return {
     revision, snapshotRevision: latest.revision, data,
-    history: historyUnion(latest.history, history)
+    history: historyUnion(latest.history, history),
+    ...(includePlannedActivities ? {} : { lazyCollections: ["plannedActivities"] })
   };
 }
 async function applyAttendanceBatch(batch) {
@@ -261,13 +331,19 @@ async function pruneOld(latestRevision) {
   if (cutoff <= 1) return;
   try { await resourceRequest("state_revisions", "?revision=lt." + cutoff, { method: "DELETE" }); } catch {}
 }
-async function commitState({ baseRevision, data: inputData, history: inputHistory }) {
+async function commitState({ baseRevision, data: inputData, history: inputHistory, preserveCollections = [] }) {
   let cachedBase = null;
   for (let attempt = 0; attempt < 64; attempt++) {
     const current = await readLatest();
     if (baseRevision === 0 && current.revision > 0)
       return { conflict: true, message: "มีข้อมูลกลางแล้ว", current };
     let data = inputData;
+    if (preserveCollections.includes("plannedActivities")) {
+      data = {
+        ...inputData,
+        plannedActivities: clone(current.data?.plannedActivities || [])
+      };
+    }
     if (baseRevision !== current.revision) {
       if (!cachedBase) cachedBase = await readRevision(baseRevision);
       if (!cachedBase.data) return { conflict: true, message: "สำเนาต้นทางหมดอายุ", current };
@@ -523,8 +599,10 @@ async function login(input, req) {
     };
   } else if (role === "student") {
     const studentId = String(input?.studentId || "").trim();
-    const latest = await readLatest();
-    const student = (latest.data?.students || []).find(row => row.id === studentId);
+    const rows = studentId
+      ? await resourceRows("students", "?select=id,name&id=eq." + encodeURIComponent(studentId) + "&limit=1")
+      : [];
+    const student = rows[0];
     if (student) user = { role: "student", code: student.id, studentId: student.id, name: student.name };
   }
   if (!user) {
@@ -674,6 +752,50 @@ async function handleApi(req) {
     });
   }
 
+  if (route === "/api/planned-activities" && method === "GET") {
+    const session = await getSession(req);
+    if (!session) return jsonResponse(req, 401, { message: "กรุณาเข้าสู่ระบบใหม่" });
+    if (session.role !== "admin") return jsonResponse(req, 403, { message: "บัญชีนี้ไม่มีสิทธิ์ดูแผนกิจกรรมทั้งหมด" });
+    const requestedRevision = Number(url.searchParams.get("revision"));
+    if (!Number.isSafeInteger(requestedRevision) || requestedRevision < 1)
+      return jsonResponse(req, 400, { message: "รุ่นข้อมูลไม่ถูกต้อง" });
+    const latestRevision = await readLatestRevision();
+    if (latestRevision !== requestedRevision)
+      return jsonResponse(req, 409, { message: "ข้อมูลมีการเปลี่ยนแปลง กรุณาโหลดข้อมูลล่าสุด" });
+
+    if (url.searchParams.get("all") === "1") {
+      const activities = await readPlannedActivitiesAtRevision(requestedRevision);
+      if (!activities) return jsonResponse(req, 404, { message: "ไม่พบแผนกิจกรรมในรุ่นข้อมูลนี้" });
+      if (await readLatestRevision() !== requestedRevision)
+        return jsonResponse(req, 409, { message: "ข้อมูลมีการเปลี่ยนแปลง กรุณาโหลดข้อมูลล่าสุด" });
+      return jsonResponse(req, 200, {
+        snapshotRevision: requestedRevision, scope: "all", plannedActivities: activities
+      });
+    }
+
+    const unitCode = String(url.searchParams.get("unitCode") || "").trim().toUpperCase();
+    if (!/^[A-Z0-9_-]{1,20}$/.test(unitCode))
+      return jsonResponse(req, 400, { message: "รหัสหน่วยงานไม่ถูกต้อง" });
+    const rows = await resourceRows(
+      "state_revisions",
+      "?select=revision,event:payload->event,sports:payload->sports,depts:payload->depts&revision=eq." +
+        encodeURIComponent(requestedRevision) + "&limit=1"
+    );
+    const snapshot = rows[0];
+    if (!snapshot) return jsonResponse(req, 404, { message: "ไม่พบข้อมูลรุ่นที่ร้องขอ" });
+    const units = [...(snapshot.sports || []), ...(snapshot.depts || [])];
+    if (!units.some(unit => unit.code === unitCode))
+      return jsonResponse(req, 404, { message: "ไม่พบหน่วยงานที่ร้องขอ" });
+    const eventId = String(snapshot.event?.id || "");
+    if (!eventId) return jsonResponse(req, 409, { message: "ไม่พบกิจกรรมหลักในข้อมูลรุ่นนี้" });
+    const activities = await readUnitPlannedActivities(eventId, unitCode);
+    if (await readLatestRevision() !== requestedRevision)
+      return jsonResponse(req, 409, { message: "ข้อมูลมีการเปลี่ยนแปลง กรุณาโหลดข้อมูลล่าสุด" });
+    return jsonResponse(req, 200, {
+      snapshotRevision: requestedRevision, scope: "unit", unitCode, plannedActivities: activities
+    });
+  }
+
   if (route === "/api/state" && method === "GET") {
     const session = await getSession(req);
     const since = url.searchParams.get("since");
@@ -687,11 +809,13 @@ async function handleApi(req) {
       const currentSyncRevision = await readSyncRevision();
       if (Number(since) === currentSyncRevision) return noContent(req);
     }
-    const latest = await getCurrentAppState();
+    const includePlannedActivities = !["admin", "checker"].includes(session.role);
+    const latest = await getCurrentAppState({ includePlannedActivities });
     if (since !== null && Number(since) === latest.revision) return noContent(req);
     return jsonResponse(req, 200, {
       revision: latest.revision, snapshotRevision: latest.snapshotRevision,
-      data: scopeState(latest.data, session), history: scopeHistory(latest.history, session)
+      data: scopeState(latest.data, session), history: scopeHistory(latest.history, session),
+      ...(latest.lazyCollections ? { lazyCollections: latest.lazyCollections } : {})
     });
   }
 
@@ -712,24 +836,31 @@ async function handleApi(req) {
     }
     candidate = clone(candidate);
     candidate.logs = [];
+    const preserveCollections = session.role === "admin" && Array.isArray(input.preserveCollections)
+      ? [...new Set(input.preserveCollections.filter(key => key === "plannedActivities"))]
+      : [];
+    const includePlannedActivities = !preserveCollections.includes("plannedActivities");
     const result = await commitState({
       baseRevision: input.baseRevision, data: candidate,
-      history: session.role === "admin" ? input.history : []
+      history: session.role === "admin" ? input.history : [],
+      preserveCollections
     });
     if (result.conflict) {
-      const current = await getCurrentAppState();
+      const current = await getCurrentAppState({ includePlannedActivities });
       return jsonResponse(req, 409, {
         message: result.message,
         current: {
           revision: current.revision, snapshotRevision: current.snapshotRevision,
-          data: scopeState(current.data, session), history: scopeHistory(current.history, session)
+          data: scopeState(current.data, session), history: scopeHistory(current.history, session),
+          ...(current.lazyCollections ? { lazyCollections: current.lazyCollections } : {})
         }
       });
     }
-    const current = await getCurrentAppState();
+    const current = await getCurrentAppState({ includePlannedActivities });
     return jsonResponse(req, 200, {
       revision: current.revision, snapshotRevision: result.revision,
-      data: scopeState(current.data, session), history: scopeHistory(current.history, session)
+      data: scopeState(current.data, session), history: scopeHistory(current.history, session),
+      ...(current.lazyCollections ? { lazyCollections: current.lazyCollections } : {})
     });
   }
 
