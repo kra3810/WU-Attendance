@@ -24,7 +24,9 @@ create table if not exists public.state_revisions (
   revision   bigint primary key check (revision >= 1),
   saved_at   timestamptz not null default now(),
   payload    jsonb not null,
-  history    jsonb not null default '[]'::jsonb
+  history    jsonb not null default '[]'::jsonb,
+  -- Snapshot without plannedActivities; the API reads this instead of the full payload.
+  payload_core jsonb generated always as (payload - 'plannedActivities'::text) stored
 );
 
 create index if not exists idx_state_revisions_saved_at
