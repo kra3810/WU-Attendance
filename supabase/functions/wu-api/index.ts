@@ -221,7 +221,7 @@ async function readPlannedActivitiesAtRevision(revision) {
   );
   return rows.length && Array.isArray(rows[0].activities) ? rows[0].activities : null;
 }
-async function readUnitPlannedActivities(eventId, unitCode) {
+async function readPlannedActivitiesByFilter(eventId, filterName, filterValue) {
   const selected = [
     "id", "event_id", "assignment_id", "student_id", "unit_code", "work_date",
     "activity_type", "merit_category", "merit_category_code", "planned_points",
@@ -233,7 +233,7 @@ async function readUnitPlannedActivities(eventId, unitCode) {
   for (let offset = 0; ; offset += size) {
     const query = "?select=" + selected +
       "&event_id=eq." + encodeURIComponent(eventId) +
-      "&unit_code=eq." + encodeURIComponent(unitCode) +
+      "&" + filterName + "=eq." + encodeURIComponent(filterValue) +
       "&order=work_date.asc,id.asc&limit=" + size + "&offset=" + offset;
     const rows = await resourceRows("assignment_activity_selections", query);
     all.push(...rows.map(row => ({
@@ -755,7 +755,8 @@ async function handleApi(req) {
   if (route === "/api/planned-activities" && method === "GET") {
     const session = await getSession(req);
     if (!session) return jsonResponse(req, 401, { message: "กรุณาเข้าสู่ระบบใหม่" });
-    if (session.role !== "admin") return jsonResponse(req, 403, { message: "บัญชีนี้ไม่มีสิทธิ์ดูแผนกิจกรรมทั้งหมด" });
+    if (!["admin", "unit", "student"].includes(session.role))
+      return jsonResponse(req, 403, { message: "บัญชีนี้ไม่มีสิทธิ์ดูแผนกิจกรรม" });
     const requestedRevision = Number(url.searchParams.get("revision"));
     if (!Number.isSafeInteger(requestedRevision) || requestedRevision < 1)
       return jsonResponse(req, 400, { message: "รุ่นข้อมูลไม่ถูกต้อง" });
@@ -764,6 +765,8 @@ async function handleApi(req) {
       return jsonResponse(req, 409, { message: "ข้อมูลมีการเปลี่ยนแปลง กรุณาโหลดข้อมูลล่าสุด" });
 
     if (url.searchParams.get("all") === "1") {
+      if (session.role !== "admin")
+        return jsonResponse(req, 403, { message: "โหลดแผนทั้งหมดได้เฉพาะผู้ดูแลระบบ" });
       const activities = await readPlannedActivitiesAtRevision(requestedRevision);
       if (!activities) return jsonResponse(req, 404, { message: "ไม่พบแผนกิจกรรมในรุ่นข้อมูลนี้" });
       if (await readLatestRevision() !== requestedRevision)
@@ -773,26 +776,48 @@ async function handleApi(req) {
       });
     }
 
-    const unitCode = String(url.searchParams.get("unitCode") || "").trim().toUpperCase();
-    if (!/^[A-Z0-9_-]{1,20}$/.test(unitCode))
-      return jsonResponse(req, 400, { message: "รหัสหน่วยงานไม่ถูกต้อง" });
     const rows = await resourceRows(
       "state_revisions",
-      "?select=revision,event:payload->event,sports:payload->sports,depts:payload->depts&revision=eq." +
+      "?select=revision,event:payload->event&revision=eq." +
         encodeURIComponent(requestedRevision) + "&limit=1"
     );
     const snapshot = rows[0];
     if (!snapshot) return jsonResponse(req, 404, { message: "ไม่พบข้อมูลรุ่นที่ร้องขอ" });
-    const units = [...(snapshot.sports || []), ...(snapshot.depts || [])];
-    if (!units.some(unit => unit.code === unitCode))
-      return jsonResponse(req, 404, { message: "ไม่พบหน่วยงานที่ร้องขอ" });
     const eventId = String(snapshot.event?.id || "");
     if (!eventId) return jsonResponse(req, 409, { message: "ไม่พบกิจกรรมหลักในข้อมูลรุ่นนี้" });
-    const activities = await readUnitPlannedActivities(eventId, unitCode);
+
+    let filterName, filterValue, scope, unitCode = "";
+    if (session.role === "admin") {
+      unitCode = String(url.searchParams.get("unitCode") || "").trim().toUpperCase();
+      if (!/^[A-Z0-9_-]{1,20}$/.test(unitCode))
+        return jsonResponse(req, 400, { message: "รหัสหน่วยงานไม่ถูกต้อง" });
+      const unitRows = await resourceRows(
+        "state_revisions",
+        "?select=revision,sports:payload->sports,depts:payload->depts&revision=eq." +
+          encodeURIComponent(requestedRevision) + "&limit=1"
+      );
+      const units = [...(unitRows[0]?.sports || []), ...(unitRows[0]?.depts || [])];
+      if (!units.some(unit => unit.code === unitCode))
+        return jsonResponse(req, 404, { message: "ไม่พบหน่วยงานที่ร้องขอ" });
+      filterName = "unit_code"; filterValue = unitCode; scope = "unit";
+    } else if (session.role === "unit") {
+      unitCode = String(url.searchParams.get("unitCode") || "").trim().toUpperCase();
+      if (unitCode !== session.unitCode)
+        return jsonResponse(req, 403, { message: "บัญชีนี้โหลดแผนได้เฉพาะหน่วยงานของตนเอง" });
+      filterName = "unit_code"; filterValue = session.unitCode; scope = "unit";
+    } else {
+      const studentId = String(url.searchParams.get("studentId") || "").trim();
+      if (studentId !== session.studentId)
+        return jsonResponse(req, 403, { message: "บัญชีนี้โหลดแผนได้เฉพาะของนักศึกษาตนเอง" });
+      filterName = "student_id"; filterValue = session.studentId; scope = "student";
+    }
+
+    const activities = await readPlannedActivitiesByFilter(eventId, filterName, filterValue);
     if (await readLatestRevision() !== requestedRevision)
       return jsonResponse(req, 409, { message: "ข้อมูลมีการเปลี่ยนแปลง กรุณาโหลดข้อมูลล่าสุด" });
     return jsonResponse(req, 200, {
-      snapshotRevision: requestedRevision, scope: "unit", unitCode, plannedActivities: activities
+      snapshotRevision: requestedRevision, scope, ...(unitCode ? { unitCode } : {}),
+      plannedActivities: activities
     });
   }
 
@@ -809,7 +834,7 @@ async function handleApi(req) {
       const currentSyncRevision = await readSyncRevision();
       if (Number(since) === currentSyncRevision) return noContent(req);
     }
-    const includePlannedActivities = !["admin", "checker"].includes(session.role);
+    const includePlannedActivities = false;
     const latest = await getCurrentAppState({ includePlannedActivities });
     if (since !== null && Number(since) === latest.revision) return noContent(req);
     return jsonResponse(req, 200, {
