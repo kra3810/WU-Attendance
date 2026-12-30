@@ -1,0 +1,45 @@
+name: WU Attendance authenticated state load test (1000 VUs)
+
+on:
+  push:
+    paths:
+      - ".github/workflows/wu-authenticated-state-load-1000.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wu-attendance-authenticated-state-load-test
+  cancel-in-progress: false
+
+jobs:
+  load-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      WU_LOADTEST_ADMIN_PASSWORD: ${{ secrets.WU_LOADTEST_ADMIN_PASSWORD }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up k6
+        uses: grafana/setup-k6-action@v1
+
+      - name: Verify test credential is available
+        run: |
+          if [ -z "$WU_LOADTEST_ADMIN_PASSWORD" ]; then
+            echo "::error::Repository secret WU_LOADTEST_ADMIN_PASSWORD is not configured."
+            exit 1
+          fi
+
+      - name: Run authenticated 1000-user state load test
+        run: k6 run tests/load/wu-authenticated-state-1000.js
+
+      - name: Upload test summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wu-authenticated-state-load-test-summary
+          path: summary.json
+          if-no-files-found: ignore
+          retention-days: 7
