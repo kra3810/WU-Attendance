@@ -7,6 +7,9 @@ let sharedConfirmedLogIds = new Set();
 let sharedSnapshotRevision = 0;
 let sharedConfirmedState = null;
 let sharedConfirmedHistoryIds = new Set();
+let sharedLazyCollections = new Set();
+let sharedPlannedActivitiesScope = "all";
+let sharedPlannedActivitiesLoading = null;
 function setSharedConfirmedLogs(data) {
   sharedConfirmedLogIds = new Set((data?.logs || []).map(log => log.id));
 }
@@ -112,6 +115,71 @@ async function sharedRequest(method = 'GET', payload = null, since = null) {
   if (!response.ok) throw new Error(result.message || 'เชื่อมต่อข้อมูลกลางไม่สำเร็จ');
   return result;
 }
+function updateSharedLazyCollections(remote) {
+  sharedLazyCollections = new Set(Array.isArray(remote?.lazyCollections) ? remote.lazyCollections : []);
+  sharedPlannedActivitiesScope = sharedLazyCollections.has('plannedActivities') ? 'none' : 'all';
+}
+async function fetchPlannedActivities(params) {
+  const query = new URLSearchParams(params).toString();
+  const response = await fetch('./api/planned-activities?' + query, { cache: 'no-store' });
+  const result = await response.json().catch(() => ({}));
+  if (response.status === 409) throw new Error(result.message || 'ข้อมูลเปลี่ยนแปลง กรุณาโหลดข้อมูลใหม่');
+  if (!response.ok) throw new Error(result.message || 'โหลดแผนกิจกรรมไม่สำเร็จ');
+  if (!Array.isArray(result.plannedActivities)) throw new Error('รูปแบบข้อมูลแผนกิจกรรมไม่ถูกต้อง');
+  return result;
+}
+async function ensureSharedPlannedActivities(scope = 'all', unitCode = '') {
+  if (!globalThis.WU_SERVER_AUTH_REQUIRED || currentUser?.role !== 'admin') return true;
+  if (!sharedLazyCollections.has('plannedActivities')) return true;
+  const normalizedUnit = String(unitCode || '').trim().toUpperCase();
+  const requestedScope = scope === 'unit' ? 'unit:' + normalizedUnit : 'all';
+  if (requestedScope === sharedPlannedActivitiesScope) return true;
+
+  if (sharedPending && !sharedConflict) {
+    const saved = await flushShared();
+    if (!saved || sharedConflict) throw new Error('มีข้อมูลที่ยังบันทึกไม่สำเร็จ กรุณาตรวจสอบก่อนโหลดแผน');
+    if (!sharedLazyCollections.has('plannedActivities')) return true;
+    if (requestedScope === sharedPlannedActivitiesScope) return true;
+  }
+  if (sharedConflict) throw new Error('มีรายการแก้ไขชนกัน กรุณาจัดการรายการที่ชนก่อน');
+
+  if (sharedPlannedActivitiesLoading) {
+    await sharedPlannedActivitiesLoading;
+    return ensureSharedPlannedActivities(scope, unitCode);
+  }
+
+  const revision = sharedSnapshotRevision;
+  const task = (async () => {
+    const params = scope === 'unit'
+      ? { revision: String(revision), unitCode: normalizedUnit }
+      : { revision: String(revision), all: '1' };
+    const result = await fetchPlannedActivities(params);
+    if (Number(result.snapshotRevision) !== sharedSnapshotRevision) {
+      throw new Error('รุ่นข้อมูลแผนกิจกรรมไม่ตรงกับข้อมูลหลัก กรุณาโหลดหน้าใหม่');
+    }
+    state.plannedActivities = result.plannedActivities;
+    if (sharedConfirmedState) sharedConfirmedState.plannedActivities = sharedClone(result.plannedActivities);
+    if (scope === 'unit') {
+      sharedPlannedActivitiesScope = 'unit:' + normalizedUnit;
+    } else {
+      sharedLazyCollections.delete('plannedActivities');
+      sharedPlannedActivitiesScope = 'all';
+    }
+    cacheSharedData(state);
+    return true;
+  })();
+  sharedPlannedActivitiesLoading = task;
+  try {
+    return await task;
+  } finally {
+    if (sharedPlannedActivitiesLoading === task) sharedPlannedActivitiesLoading = null;
+  }
+}
+async function ensureSharedPlannedActivitiesForWorkScope(unitCodes) {
+  const codes = [...new Set((unitCodes || []).filter(Boolean))];
+  if (codes.length === 1) return ensureSharedPlannedActivities('unit', codes[0]);
+  return ensureSharedPlannedActivities('all');
+}
 function readSharedPending() {
   try { return JSON.parse(safeGetStorage(SHARED_PENDING_KEY) || 'null'); } catch { return null; }
 }
@@ -145,6 +213,7 @@ async function startSharedApp() {
       const initial = await sharedRequest('POST', { baseRevision: 0, data: buildDefaultState(), history: [] });
       remote = initial.conflict ? initial.current : initial;
     }
+    updateSharedLazyCollections(remote);
     setSharedBaseline(remote.data, remote.snapshotRevision ?? remote.revision, remote.history || []);
     const pending = globalThis.WU_SERVER_AUTH_REQUIRED ? null : readSharedPending();
     if (pending && validBackupData(pending.data)) {
@@ -248,16 +317,20 @@ async function flushShared() {
         }
 
         if (masterChanged) {
+          const preserveCollections = sharedLazyCollections.has('plannedActivities')
+            ? ['plannedActivities'] : [];
           const result = await sharedRequest('POST', {
             baseRevision: sharedSnapshotRevision,
             data: sent,
-            history
+            history,
+            preserveCollections
           });
           if (result.conflict) {
             sharedConflict = true; sharedPending = true; persistSharedPending();
             sharedStatus('ข้อมูลหลักมีการแก้ไขชนกัน ข้อมูลเครื่องนี้ยังอยู่ กรุณาดาวน์โหลดสำเนา', 'conflict');
             return false;
           }
+          updateSharedLazyCollections(result);
           let merged;
           try {
             merged = sharedMerge.mergeState(sent, state, result.data);
@@ -297,6 +370,7 @@ async function flushShared() {
           sharedStatus('มีการแก้ไขชนกันระหว่างส่ง กรุณาดาวน์โหลดสำเนา', 'conflict');
           return false;
         }
+        updateSharedLazyCollections(result);
         const changed = JSON.stringify(state) !== JSON.stringify(merged);
         state = merged;
         sharedRevision = Number(result.revision || sharedRevision);
@@ -351,6 +425,7 @@ async function pollShared() {
     const remote = await sharedRequest('GET', null, sharedRevision);
     if (!remote || sharedPending || sharedBusy || sharedEditing || remote.revision <= sharedRevision) return;
     state = remote.data;
+    updateSharedLazyCollections(remote);
     sharedRevision = Number(remote.revision || sharedRevision);
     sharedSnapshotRevision = Number(remote.snapshotRevision ?? sharedRevision);
     businessHistory = mergeBusinessHistory(businessHistory, remote.history);
@@ -366,6 +441,7 @@ async function useSharedCopy(confirmBeforeLoad = true) {
     const remote = await sharedRequest();
     if (!remote.data) throw new Error('ยังไม่มีข้อมูลกลาง');
     state = remote.data;
+    updateSharedLazyCollections(remote);
     sharedRevision = Number(remote.revision || 0);
     sharedSnapshotRevision = Number(remote.snapshotRevision ?? sharedRevision);
     sharedPending = false;
