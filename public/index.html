@@ -4131,9 +4131,9 @@
       if (tab === 'database' && !isAdmin()) return;
       if (tab === 'inbox' && !isAdmin() && !isChecker()) return;
 
-      if (isAdmin() && typeof ensureSharedPlannedActivitiesForWorkScope === 'function') {
+      if ((isAdmin() || isUnitUser()) && typeof ensureSharedPlannedActivitiesForWorkScope === 'function') {
         try {
-          if (tab === 'database') await ensureSharedPlannedActivities('all');
+          if (tab === 'database' && isAdmin()) await ensureSharedPlannedActivities('all');
           else if (tab === 'work') await ensureSharedPlannedActivitiesForWorkScope(getWorkScopeUnits());
         } catch (error) {
           if (requestSequence === mainTabSwitchSequence)
